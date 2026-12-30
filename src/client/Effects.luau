@@ -134,7 +134,8 @@ local function updateInvisible(model: Model, rig, t: number)
 	local on = (model:GetAttribute("InvisibleUntil") or 0) > t
 	if on then
 		rig.hidden = rig.hidden or {}
-		local value = if model:GetAttribute("Team") == player:GetAttribute("MatchTeam") then 0.7 else 1
+		local seen = (model:GetAttribute("SeenUntil") or 0) > t
+		local value = if model:GetAttribute("Team") == player:GetAttribute("MatchTeam") then 0.7 elseif seen then 0.5 else 1
 		for _, item in model:GetDescendants() do
 			if item:IsA("BasePart") or item:IsA("Decal") then
 				if rig.hidden[item] == nil then

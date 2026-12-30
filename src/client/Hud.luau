@@ -193,9 +193,9 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 			local ally = model:GetAttribute("Team") == player:GetAttribute("MatchTeam")
 			local class = Config.Classes[model:GetAttribute("Class")]
 			-- 적이 투명이거나 쓰러지면 이름표도 숨김
-			item.board.Enabled = other.Health > 0 and (ally or (model:GetAttribute("InvisibleUntil") or 0) <= t)
+			item.board.Enabled = other.Health > 0 and (ally or (model:GetAttribute("InvisibleUntil") or 0) <= t or (model:GetAttribute("SeenUntil") or 0) > t)
 			item.board.AlwaysOnTop = ally
-			item.label.Text = class.Name .. "  " .. (model:GetAttribute("Label") or "")
+			item.label.Text = (if ally then "우리 팀  " else "") .. class.Name .. "  " .. (model:GetAttribute("Label") or "")
 			item.label.TextColor3 = if ally then ALLY else PAPER
 			item.fill.BackgroundColor3 = if ally then ALLY else ENEMY
 			item.fill.Size = UDim2.fromScale(math.clamp(other.Health / math.max(1, other.MaxHealth), 0, 1), 1)

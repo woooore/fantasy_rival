@@ -69,6 +69,16 @@ function Combat.clearView(from: Vector3, to: Vector3): boolean
 	return Workspace:Raycast(from, to - from, mapParams) == nil
 end
 
+-- 몸이 조금이라도 보이면 닿는 것으로 봅니다. 가슴끼리만 보면 낮은 난간이나 언덕에 가려 헛칩니다
+local HEAD = Vector3.new(0, 1.6, 0)
+local function exposed(from: Vector3, target): boolean
+	local chest = target.root.Position
+	return Combat.clearView(from, chest) or Combat.clearView(from, chest + HEAD)
+end
+local function reaches(f, target): boolean
+	return exposed(f.root.Position, target) or exposed(f.root.Position + HEAD, target)
+end
+
 function Combat.newFighter(match, team: number, model: Model, class: string, player: Player?, look: any?)
 	local cfg = Config.Classes[class]
 	local hum = model:WaitForChild("Humanoid") :: Humanoid
@@ -207,24 +217,42 @@ local function damage(target, amount: number, from: Vector3, kind: string): bool
 		end
 	end
 	target.hum.Health -= amount
+	if now() < target.invisibleUntil then
+		target.model:SetAttribute("SeenUntil", now() + 0.8) -- 맞은 순간에는 모습과 체력이 잠깐 드러납니다
+	end
 	fx(target, "Hit", target.model, math.max(1, math.round(amount)), if blocked then "Block" else kind)
 	return blocked
 end
 
-local function meleeHit(f, slot, amount: number, kind: string)
+-- already: 이번 휘두르기에 이미 맞은 상대. 한 번에 한 대만 맞게 합니다
+local function meleeHit(f, slot, amount: number, kind: string, already: { [any]: boolean })
 	local origin = f.root.Position
 	local look = flatUnit(f.root.CFrame.LookVector, Vector3.zAxis)
 	local minDot = math.cos(math.rad(slot.ArcDegrees / 2))
 	for _, target in f.match.fighters do
-		if target.team ~= f.team and Combat.isAlive(target) then
+		if target.team ~= f.team and not already[target] and Combat.isAlive(target) then
 			local offset = target.root.Position - origin
 			local dist = flat(offset).Magnitude
-			if dist <= slot.Range and math.abs(offset.Y) < 6
+			if dist <= slot.Range and math.abs(offset.Y) < 8
 				and (dist < 2 or look:Dot(flat(offset).Unit) >= minDot)
-				and Combat.clearView(origin, target.root.Position) then
+				and reaches(f, target) then
+				already[target] = true
 				damage(target, amount, origin, kind)
 			end
 		end
+	end
+end
+
+-- 무기가 지나가는 동안 계속 확인합니다. 한 순간만 보면 화면에서는 닿았는데 안 맞을 수 있습니다
+local function sweep(f, slot, amount: number, kind: string)
+	local already = {}
+	local myToken, finish = f.match.token, now() + slot.Swing
+	while f.match.token == myToken and f.match.live and Combat.isAlive(f) and now() >= f.stunUntil do
+		meleeHit(f, slot, amount, kind, already)
+		if now() >= finish then
+			break
+		end
+		task.wait()
 	end
 end
 
@@ -247,7 +275,7 @@ local function explode(shot, position: Vector3, direct)
 	for _, target in shot.owner.match.fighters do
 		if target.team ~= shot.owner.team and target ~= direct and Combat.isAlive(target)
 			and (target.root.Position - position).Magnitude <= shot.splashRadius
-			and Combat.clearView(position, target.root.Position) then
+			and exposed(position, target) then
 			damage(target, shot.splash, position, "Melee")
 		end
 	end
@@ -376,7 +404,7 @@ handlers.Sword = {
 		setCooldown(f, slotName, slot.Interval[i])
 		fx(f, "Swing", f.model, "Sword" .. i, slot.Interval[i])
 		after(f, slot.Windup, function()
-			meleeHit(f, slot, slot.Damage[i], if i == #slot.Damage then "Heavy" else "Melee")
+			sweep(f, slot, slot.Damage[i], if i == #slot.Damage then "Heavy" else "Melee")
 		end)
 	end,
 }
@@ -398,7 +426,7 @@ handlers.Charge = {
 					if target.team ~= f.team and Combat.isAlive(target) then
 						local offset = target.root.Position - f.root.Position
 						if offset.Magnitude <= slot.HitRadius and flat(offset):Dot(dir) > -0.5
-							and Combat.clearView(f.root.Position, target.root.Position) then
+							and reaches(f, target) then
 							if not damage(target, slot.Damage, f.root.Position, "Heavy") then
 								stun(target, slot.Stun)
 							end
@@ -427,8 +455,8 @@ handlers.Slam = {
 			for _, target in f.match.fighters do
 				if target.team ~= f.team and Combat.isAlive(target) then
 					local offset = target.root.Position - origin
-					if flat(offset).Magnitude <= slot.Radius and math.abs(offset.Y) < 5
-						and Combat.clearView(origin, target.root.Position) then
+					if flat(offset).Magnitude <= slot.Radius and math.abs(offset.Y) < 7
+						and reaches(f, target) then
 						if not damage(target, slot.Damage, origin, "Heavy") then
 							slow(target, slot.SlowMul, slot.SlowTime)
 						end
@@ -474,7 +502,7 @@ handlers.Bash = {
 		f.busyUntil = now() + slot.Windup + 0.1
 		fx(f, "Swing", f.model, "Bash", 0.4)
 		after(f, slot.Windup, function()
-			meleeHit(f, slot, slot.Damage, "Melee")
+			sweep(f, slot, slot.Damage, "Melee")
 		end)
 	end,
 }

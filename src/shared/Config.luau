@@ -39,7 +39,7 @@ Config.Classes = {
 				Kind = "Sword", Name = "베기",
 				Damage = { 12, 12, 18 }, -- 3연속 공격
 				Interval = { 0.55, 0.55, 0.9 },
-				Windup = 0.16, Range = 9.5, ArcDegrees = 110, ComboReset = 1.3,
+				Windup = 0.16, Swing = 0.18, Range = 9.5, ArcDegrees = 110, ComboReset = 1.3,
 			},
 			Secondary = {
 				Kind = "Shield", Name = "방패 막기",
@@ -71,7 +71,7 @@ Config.Classes = {
 			},
 			Secondary = {
 				Kind = "Bash", Name = "활 후려치기", Cooldown = 0.65,
-				Damage = 12, Windup = 0.1, Range = 6.5, ArcDegrees = 100,
+				Damage = 12, Windup = 0.1, Swing = 0.15, Range = 6.5, ArcDegrees = 100,
 			},
 			Skill1 = {
 				-- 움직이는 방향으로 아주 높이 뜁니다. 성벽이나 지붕까지 갈 수 있습니다
