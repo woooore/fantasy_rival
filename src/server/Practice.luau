@@ -177,13 +177,25 @@ end
 
 -- 한 판: 쓰러지거나, 무언가를 바꾸거나, 나갈 때까지
 local function play(s)
+	local firstLoad = not s.loadedOnce
+	s.loadedOnce = true
 	s.change = false
-	s.state:SetAttribute("Phase", "Loading") -- 고르는 화면을 바로 닫습니다
+	s.state:SetAttribute("Phase", "Loading") -- 고르는 화면을 바로 닫고 TIP 로딩 화면을 보여 줍니다
 	clear(s)
+	local prevMap = s.arena and s.arena.map
 	if not enter(s) then
 		error("빈 투기장이 없음")
 	end
 	s.state:SetAttribute("Foe", if s.options.target then "Target" else "Bot")
+	if firstLoad or prevMap ~= s.arena.map then
+		local waitEnd = os.clock() + 1.15
+		while not gone(s) and not s.change and os.clock() < waitEnd do
+			task.wait(0.05)
+		end
+		if gone(s) or s.change then
+			return
+		end
+	end
 	local me = spawnPlayer(s)
 	if s.options.target then
 		for _, info in TARGETS do
@@ -195,16 +207,24 @@ local function play(s)
 		spawnBot(s, me)
 	end
 	me.root.Anchored = false
+	s.foughtAt = s.foughtAt or os.clock()
 	s.match.live = true
 	s.state:SetAttribute("Phase", "Fight")
 	local nextBotAt: number? = nil
 	while not gone(s) and not s.change do
 		if not Combat.isAlive(me) then
-			-- 쓰러짐: 화면에서 무엇으로 다시 할지 고를 때까지 기다립니다
+			-- 쓰러짐: 화면에서 무엇으로 다시 할지 고를 때까지 기다리되, 오래 방치하면 투기장을 비웁니다
 			s.match.live = false
 			count(s, "Deaths")
 			s.state:SetAttribute("Phase", "Down")
+			s.state:SetAttribute("EndsAt", Workspace:GetServerTimeNow() + Config.PracticeDownTimeout)
+			local idleDeadline = os.clock() + Config.PracticeDownTimeout
 			while not gone(s) and not s.change do
+				if os.clock() >= idleDeadline then
+					s.left = true
+					ReplicatedStorage.Remotes.Lobby:FireClient(s.player, "Toast", "오랫동안 움직임이 없어 대기실로 돌아왔어요")
+					return
+				end
 				task.wait(0.05)
 			end
 			return
@@ -269,7 +289,10 @@ function Practice.start(player: Player, value: any): boolean
 		if s.arena then
 			Arenas.release(s.arena)
 		end
-		Match.sendBack(player)
+		local usedTrial = (state:GetAttribute("Kills") or 0) > 0
+			or (state:GetAttribute("Deaths") or 0) > 0
+			or (s.foughtAt and os.clock() - s.foughtAt > 12)
+		Match.sendBack(player, usedTrial == true)
 		state:Destroy()
 	end)
 	return true

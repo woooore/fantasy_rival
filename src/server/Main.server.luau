@@ -1,4 +1,4 @@
--- 시작점: 접속 처리, PVP 대기열, 플레이어 요청 처리
+-- 시작점: 접속 처리, PVP 대기열, 솔로 모험, 플레이어 요청 처리
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -9,6 +9,7 @@ if Workspace:GetAttribute("BalanceTest") then
 end
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Adventure = require(script.Parent.Adventure)
 local Combat = require(script.Parent.Combat)
 local Lobby = require(script.Parent.Lobby)
 local Match = require(script.Parent.Match)
@@ -46,6 +47,10 @@ function actions.Map(player: Player, map: any)
 	Lobby.maps[player] = if type(map) == "string" and table.find(Config.MapOrder, map) then map else nil
 end
 
+function actions.VoteMap(player: Player, map: any)
+	Match.vote(player, map)
+end
+
 function actions.Queue(player: Player, size: any)
 	toast(player, Queue.join(player, size))
 end
@@ -69,9 +74,45 @@ function actions.Practice(player: Player, options: any)
 	end
 end
 
+-- 솔로 모험(RPG) 시작 또는 재도전
+function actions.Adventure(player: Player, options: any)
+	local currentId = player:GetAttribute("MatchId")
+	if Lobby.spawning[player] or (currentId and tostring(currentId):sub(1, 1) ~= "A") then
+		return
+	end
+	Queue.leave(player)
+	if not Adventure.start(player, options) then
+		toast(player, "빈 투기장이 없어요. 잠시 후 다시 해 주세요")
+	end
+end
+
+function actions.AdventureRevive(player: Player, useGems: any)
+	toast(player, Adventure.revive(player, useGems == true))
+end
+
+function actions.AwakeTrial(player: Player)
+	local _, text = Profile.toggleAwakeTrial(player)
+	toast(player, text)
+end
+
+function actions.BuyAwake(player: Player, class: any)
+	local _, text = Profile.buyInstantAwake(player, class)
+	toast(player, text)
+end
+
+function actions.Trial(player: Player, itemId: any)
+	local ok, text, itemClass = Profile.startTrial(player, itemId, Lobby.picks[player])
+	if ok and itemClass and Config.Classes[itemClass] then
+		Lobby.picks[player] = itemClass
+		Lobby.showWeapon(player)
+	end
+	toast(player, text)
+end
+
 function actions.Leave(player: Player)
 	Match.leave(player)
 	Practice.leave(player)
+	Adventure.leave(player)
 end
 
 function actions.Invite(player: Player, userId: any)
@@ -82,7 +123,7 @@ function actions.JoinParty(player: Player, leaderId: any)
 	Queue.leave(player)
 	local leader = type(leaderId) == "number" and Players:GetPlayerByUserId(leaderId)
 	if leader then
-		Queue.leave(leader) -- 인원이 바뀌므로 다시 줄을 서야 합니다
+		Queue.leave(leader)
 	end
 	toast(player, Party.join(player, leaderId))
 end
@@ -130,19 +171,26 @@ function actions.Gems(player: Player, id: any)
 	toast(player, Profile.buyGems(player, id))
 end
 
-local lastAction: { [Player]: number } = {}
+-- 액션별로 과도한 연타만 막아 서로 다른 버튼 클릭이 씹히지 않게 합니다
+local INSTANT = { Pick = true, Map = true, VoteMap = true, Equip = true, Trial = true }
+local lastAction: { [Player]: { [string]: number } } = {}
 Remotes.Lobby.OnServerEvent:Connect(function(player, name, value)
 	local action = type(name) == "string" and actions[name]
-	-- 직업과 맵 선택, 그리고 바로 이어지는 입장은 막지 않고, 나머지는 너무 빠른 반복을 무시합니다
-	if name ~= "Pick" and name ~= "Map" then
-		if os.clock() - (lastAction[player] or 0) < 0.2 then
+	if not action then
+		return
+	end
+	if not INSTANT[name] then
+		local perPlayer = lastAction[player]
+		if not perPlayer then
+			perPlayer = {}
+			lastAction[player] = perPlayer
+		end
+		if os.clock() - (perPlayer[name] or 0) < 0.12 then
 			return
 		end
-		lastAction[player] = os.clock()
+		perPlayer[name] = os.clock()
 	end
-	if action then
-		action(player, value)
-	end
+	action(player, value)
 end)
 
 Remotes.Action.OnServerEvent:Connect(function(player, slot, down, aim)
@@ -154,7 +202,7 @@ Remotes.Action.OnServerEvent:Connect(function(player, slot, down, aim)
 	end
 	local f = Combat.fighterOf(player)
 	if f and slot == "Aim" then
-		f.aim = aim -- 누르고 있는 동안 조준점만 갱신
+		f.aim = aim
 	elseif f then
 		Combat.input(f, slot, down, aim)
 	end
@@ -170,6 +218,8 @@ for _, player in Players:GetPlayers() do
 end
 Players.PlayerRemoving:Connect(function(player)
 	Queue.leave(player)
+	Adventure.leave(player)
+	Practice.leave(player)
 	Party.forget(player)
 	Lobby.picks[player] = nil
 	Lobby.maps[player] = nil

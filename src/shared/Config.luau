@@ -5,9 +5,12 @@ Config.Match = {
 	WinsNeeded = 3, -- 먼저 3라운드 이기면 승리
 	MaxRounds = 7,
 	RoundTime = 100,
+	VoteTime = 8, -- 시작 전 맵 투표 시간
 	PickTime = 8, -- 라운드 사이 직업 변경 시간
 	Countdown = 3,
 }
+
+Config.PracticeDownTimeout = 60 -- 연습 중 쓰러진 채 방치 시 대기실 복귀 시간(초)
 
 -- 게임 안에서만 쓰는 무료 골드
 Config.Economy = {
@@ -18,8 +21,8 @@ Config.Economy = {
 	Practice = { Kill = 2 }, -- 연습에서 봇을 쓰러뜨릴 때마다
 }
 
--- 뽑기 가격. 확률과 스킨 목록은 Items.luau에 있습니다. 무료 뽑기는 하루에 한 번
-Config.Draw = { Gold = 300, Gems = 50, Gems10 = 450 }
+-- 뽑기 가격. 확률과 스킨 목록은 Items.luau에 있습니다. 무료 뽑기는 하루에 한 번, Pity 횟수마다 전설 확정
+Config.Draw = { Gold = 300, Gems = 50, Gems10 = 450, Pity = 30 }
 
 Config.Slots = { "Primary", "Secondary", "Skill1", "Skill2" }
 

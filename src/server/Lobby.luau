@@ -138,8 +138,8 @@ function Lobby.setup()
 	local lobby = Workspace:WaitForChild("Lobby")
 	local gates = {
 		{ "Practice", "혼자 연습", "봇 또는 과녁", "연습하기" },
-		{ "PVP", "플레이어와 대전", "다른 사람과 겨루기", "대전하기" },
-		{ "RPG", "모험", "준비 중", "살펴보기" },
+		{ "PVP", "플레이어와 대전", "투표로 맵 결정", "대전하기" },
+		{ "RPG", "솔로 모험", "직업 퀘스트와 각성", "모험하기" },
 	}
 	for _, gate in gates do
 		write(lobby:WaitForChild("GatePlaque_" .. gate[1]) :: BasePart, gate[2])
@@ -156,15 +156,39 @@ function Lobby.setup()
 	local mirror = lobby:WaitForChild("ClosetMirror") :: BasePart
 	floating(mirror, "내 옷장", 7.5)
 	prompt(mirror, "옷장 열기", "Closet")
-	write(lobby:WaitForChild("BigScreen") :: BasePart, "FANTASY RIVAL", "직업을 골라 겨뤄 보세요")
+	local bigScreen = lobby:WaitForChild("BigScreen") :: BasePart
+	write(bigScreen, "FANTASY RIVAL", "여러 사람과 함께 대기실을 쓰고 겨뤄 보세요")
+	task.spawn(function()
+		local board = bigScreen:FindFirstChildOfClass("SurfaceGui")
+		local labels = {}
+		if board then
+			for _, child in board:GetChildren() do
+				if child:IsA("TextLabel") then
+					table.insert(labels, child)
+				end
+			end
+		end
+		local sub = labels[2]
+		while bigScreen.Parent do
+			if sub then
+				local total = #Players:GetPlayers()
+				local fighting = #ReplicatedStorage.Matches:GetChildren()
+				local openText = ReplicatedStorage:GetAttribute("QueueNotice")
+				sub.Text = if type(openText) == "string" and openText ~= ""
+					then openText
+					else string.format("현재 대기실 서버 %d명 접속 중  ·  진행 중인 전투 %d개", total, fighting)
+			end
+			task.wait(1.5)
+		end
+	end)
 
-	-- 상점 앞 진열: 물건을 입은 마네킹
+	-- 상점 앞 진열: 이색 유료 스킨과 전설 스킨을 입은 마네킹
 	local spot = (lobby:WaitForChild("ShopSpot") :: BasePart).Position
 	local west = Vector3.new(-1, 0, 0)
 	local figures = {
-		{ "상점 주인", "Mage", { Hat = "Hat_Wizard", Armor = "Armor_Robe", Weapon = "Mage_Star" }, spot + Vector3.new(0, 3, 0) },
-		{ "진열 1", "Warrior", { Hat = "Hat_Knight", Armor = "Armor_Knight", Weapon = "Warrior_Aurora", Shield = "Shield_Aurora", Aura = "Aura_Aurora" }, spot + Vector3.new(-13, 3.2, -11) },
-		{ "진열 2", "Rogue", { Hat = "Hat_Horns", Armor = "Armor_Dragon", Weapon = "Rogue_Shadow", Aura = "Aura_Dark" }, spot + Vector3.new(-13, 3.2, 11) },
+		{ "상점 주인", "Mage", { Hat = "Hat_Wizard", Armor = "Armor_Robe", Weapon = "Mage_Boba" }, spot + Vector3.new(0, 3, 0) },
+		{ "진열 1", "Warrior", { Hat = "Hat_Crown", Armor = "Armor_Knight", Weapon = "Warrior_Glowstick", Shield = "Shield_Tambourine", Aura = "Aura_Aurora" }, spot + Vector3.new(-13, 3.2, -11) },
+		{ "진열 2", "Rogue", { Hat = "Hat_Horns", Armor = "Armor_Dragon", Weapon = "Rogue_Pizza", Aura = "Aura_Fire" }, spot + Vector3.new(-13, 3.2, 11) },
 	}
 	for _, info in figures do
 		task.spawn(function()

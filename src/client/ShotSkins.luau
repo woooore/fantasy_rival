@@ -15,6 +15,7 @@ local EFFECTS = {
 	Phoenix = { Main = rgb(255, 80, 40), Second = rgb(255, 205, 80), Texture = "fire_main.dds", Size = 1 }, -- 불사조
 	Raven = { Main = rgb(50, 30, 75), Second = rgb(175, 90, 255), Texture = "smoke_main.dds", Size = 0.9 }, -- 까마귀
 	Galaxy = { Main = rgb(150, 110, 255), Second = rgb(120, 230, 255), Texture = "sparkles_main.dds", Size = 0.6 }, -- 은하
+	Idol = { Main = rgb(255, 90, 205), Second = rgb(95, 245, 255), Texture = "sparkles_main.dds", Size = 0.65 }, -- 콘서트 네온
 }
 
 function ShotSkins.get(effect: string?)

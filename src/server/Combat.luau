@@ -2,6 +2,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local AdventureConfig = require(ReplicatedStorage.Shared.AdventureConfig)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Push = require(ReplicatedStorage.Shared.Push)
 local Cosmetics = require(ReplicatedStorage.Shared.Cosmetics)
@@ -80,19 +81,40 @@ local function reaches(f, target): boolean
 	return exposed(f.root.Position, target) or exposed(f.root.Position + HEAD, target)
 end
 
-function Combat.newFighter(match, team: number, model: Model, class: string, player: Player?, look: any?)
+function Combat.newFighter(match, team: number, model: Model, class: string, player: Player?, look: any?, advOptions: any?)
 	local cfg = Config.Classes[class]
 	local hum = model:WaitForChild("Humanoid") :: Humanoid
-	hum.MaxHealth = cfg.Health
-	hum.Health = cfg.Health
+	local hpScale = if advOptions then (advOptions.hpMul or 1) * (if advOptions.level then (1 + (advOptions.level - 1) * 0.08) else 1) else 1
+	local maxHp = math.max(10, math.round(cfg.Health * hpScale))
+	hum.MaxHealth = maxHp
+	hum.Health = maxHp
 	hum.WalkSpeed = 0
 	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	model:SetAttribute("Team", team)
 	model:SetAttribute("Class", class)
 	Cosmetics.apply(model, class, look)
-	local effect = Items.weapon(class, look and look.Weapon).Effect -- 전설 무기의 이펙트 (피해는 같음)
+	local weaponItem = Items.weapon(class, look and look.Weapon)
+	local effect = weaponItem.Effect -- 전설/특수 무기의 이펙트 (피해는 같음)
+	local shotForm = weaponItem.ShotForm -- 투사체 외형 스킨 (짱돌, 피자, 버블티 등)
+	local finisher = look and look.Finisher -- 처치 연출 스킨
 	model:SetAttribute("Effect", effect)
+	if advOptions then
+		local advClass = AdventureConfig.Classes[class]
+		if advOptions.level then
+			model:SetAttribute("AdvLevel", advOptions.level)
+		end
+		if advOptions.move and advClass then
+			model:SetAttribute("AdvMove", advClass.Move.Name)
+			model:SetAttribute("AdvMoveCD", advClass.Move.Cooldown)
+		end
+		if advOptions.awake and advClass then
+			model:SetAttribute("AdvAwake", advClass.Awake.Name)
+		end
+		if advOptions.boss then
+			model:SetAttribute("Boss", true)
+		end
+	end
 
 	local shield = cfg.Slots.Secondary.MaxGuard
 	local f = {
@@ -103,6 +125,10 @@ function Combat.newFighter(match, team: number, model: Model, class: string, pla
 		root = model:WaitForChild("HumanoidRootPart") :: BasePart,
 		class = class,
 		effect = effect,
+		shotForm = shotForm,
+		finisher = finisher,
+		adventure = advOptions,
+		dmgMul = if advOptions then (advOptions.dmgMul or 1) * (if advOptions.level then (1 + (advOptions.level - 1) * 0.06) else 1) else 1,
 		cfg = cfg,
 		player = player,
 		hold = {}, -- 누르고 있는 버튼
@@ -114,6 +140,7 @@ function Combat.newFighter(match, team: number, model: Model, class: string, pla
 		stunUntil = 0,
 		slowUntil = 0,
 		slowMul = 1,
+		hasteUntil = 0,
 		drawStart = nil,
 		guarding = false,
 		guard = shield,
@@ -225,6 +252,7 @@ local function damage(attacker, weapon: string, target, amount: number, from: Ve
 	if not target.match.live or not Combat.isAlive(target) then
 		return false
 	end
+	amount *= (attacker and attacker.dmgMul or 1)
 	local blocked = false
 	if target.guarding then
 		local shield = target.cfg.Slots.Secondary
@@ -235,6 +263,9 @@ local function damage(attacker, weapon: string, target, amount: number, from: Ve
 			target.guard -= amount
 			target.guardHitAt = now()
 			amount *= 1 - shield.Reduction
+			if target.adventure and target.adventure.onEvent then
+				target.adventure.onEvent("Block", attacker)
+			end
 			if target.guard <= 0 then
 				target.guard = 0
 				target.guardBrokenUntil = now() + shield.BreakTime
@@ -245,10 +276,31 @@ local function damage(attacker, weapon: string, target, amount: number, from: Ve
 			target.model:SetAttribute("Guard", target.guard)
 		end
 	end
+	if not blocked and attacker and attacker.adventure and attacker.adventure.onEvent then
+		if kind == "Head" then
+			attacker.adventure.onEvent("Head", target)
+		elseif kind == "Back" then
+			attacker.adventure.onEvent("Back", target)
+		elseif weapon == "화염구 폭발" or weapon == "얼음 덩어리" then
+			attacker.adventure.onEvent("Spell", target)
+		end
+	end
 	if not target.isTarget then
 		target.hum.Health -= amount
 		if target.hum.Health <= 0 then
 			fx(target, "Kill", who(attacker), who(target), weapon)
+			if attacker and attacker.finisher then
+				fx(target, "Finisher", target.root.Position, attacker.finisher)
+			end
+			if attacker and attacker.adventure then
+				if attacker.adventure.awake and Combat.isAlive(attacker) then
+					local heal = if attacker.class == "Warrior" then 18 else 12
+					attacker.hum.Health = math.min(attacker.hum.MaxHealth, attacker.hum.Health + heal)
+				end
+				if attacker.adventure.onEvent then
+					attacker.adventure.onEvent("Kill", target)
+				end
+			end
 		end
 	end
 	if now() < target.invisibleUntil then
@@ -306,11 +358,12 @@ local function explode(shot, position: Vector3, direct)
 		return
 	end
 	fx(shot.owner, "Explode", position, shot.splashRadius, shot.owner.effect)
+	local splashName = if shot.name == "화염구" then "화염구 폭발" else shot.name
 	for _, target in shot.owner.match.fighters do
 		if target.team ~= shot.owner.team and target ~= direct and Combat.isAlive(target)
 			and (target.root.Position - position).Magnitude <= shot.splashRadius
 			and exposed(position, target) then
-			damage(shot.owner, shot.name, target, shot.splash, position, "Melee")
+			damage(shot.owner, splashName, target, shot.splash, position, "Melee")
 		end
 	end
 end
@@ -320,7 +373,6 @@ local function hitTarget(shot, target, from: Vector3, head: boolean)
 	if head and shot.headMul then
 		mul, kind = shot.headMul, "Head"
 	end
-	-- 날아가는 방향과 상대가 보는 방향이 비슷하면 등을 맞힌 것
 	local dir = flatUnit(shot.vel, Vector3.zAxis)
 	if shot.backMul and shot.backMul > mul and dir:Dot(flatUnit(target.root.CFrame.LookVector, -dir)) > 0.5 then
 		mul, kind = shot.backMul, "Back"
@@ -329,10 +381,23 @@ local function hitTarget(shot, target, from: Vector3, head: boolean)
 	if shot.frost and not blocked then
 		slow(target, shot.frost.SlowMul, shot.frost.SlowTime)
 	end
+	-- 도적 모험 각성: 명중 시 주변 적에게 연쇄 충격 피해
+	if not blocked and shot.owner.adventure and shot.owner.adventure.awake and shot.owner.class == "Rogue" then
+		local bounced = 0
+		for _, other in shot.owner.match.fighters do
+			if other ~= target and other.team ~= shot.owner.team and Combat.isAlive(other)
+				and (other.root.Position - target.root.Position).Magnitude <= 10 then
+				bounced += 1
+				damage(shot.owner, "연쇄 칼날", other, 7, target.root.Position, "Arrow")
+				if bounced >= 2 then
+					break
+				end
+			end
+		end
+	end
 end
 
--- 날아가는 것 전부 (화살, 표창, 단검, 화염구, 얼음 덩어리)
--- info: name(기술 이름), kind, speed, amount, gravity, headMul?, backMul?, frost?, splash?, splashRadius?, radius?
+-- 날아가는 것 전부 (화살, 표창, 단검, 화염구, 얼음 덩어리, 검기)
 local function shoot(f, aim: Vector3, info)
 	local origin = f.root.Position + Vector3.new(0, 1.5, 0)
 	local delta = aim - origin
@@ -343,7 +408,7 @@ local function shoot(f, aim: Vector3, info)
 		amount = info.amount, gravity = info.gravity, headMul = info.headMul, backMul = info.backMul, frost = info.frost,
 		splash = info.splash, splashRadius = info.splashRadius, name = info.name,
 	}
-	fx(f, "Arrow", shot.id, origin, shot.vel, info.kind, info.gravity, f.effect)
+	fx(f, "Arrow", shot.id, origin, shot.vel, info.kind, info.gravity, f.effect, f.shotForm)
 	-- 바로 앞에 붙은 적은 겹쳐서 지나갈 수 있어 따로 처리
 	for _, target in f.match.fighters do
 		if target.team ~= f.team and Combat.isAlive(target) then
@@ -438,6 +503,11 @@ handlers.Sword = {
 		setCooldown(f, slotName, slot.Interval[i])
 		fx(f, "Swing", f.model, "Sword" .. i, slot.Interval[i])
 		after(f, slot.Windup, function()
+			if i == #slot.Damage and f.adventure and f.adventure.awake then
+				shoot(f, currentAim(f), {
+					name = "검기 폭발", kind = "Wave", gravity = 0, speed = 125, amount = 22, radius = 1.6,
+				})
+			end
 			sweep(f, slot, slot.Damage[i], if i == #slot.Damage then "Heavy" else "Melee")
 		end)
 	end,
@@ -520,11 +590,22 @@ handlers.Bow = {
 			return -- 거의 당기지 않고 놓으면 취소
 		end
 		fx(f, "Swing", f.model, "Shoot", 0.25)
+		local spd = slot.MinSpeed + (slot.MaxSpeed - slot.MinSpeed) * power
+		local dmg = slot.MinDamage + (slot.MaxDamage - slot.MinDamage) * power
 		shoot(f, aim, {
 			name = slot.Name, kind = "Arrow", gravity = Config.ArrowGravity, headMul = slot.HeadMul,
-			speed = slot.MinSpeed + (slot.MaxSpeed - slot.MinSpeed) * power,
-			amount = slot.MinDamage + (slot.MaxDamage - slot.MinDamage) * power,
+			speed = spd, amount = dmg,
 		})
+		if f.adventure and f.adventure.awake then
+			local origin = f.root.Position + Vector3.new(0, 1.5, 0)
+			for _, deg in { -6, 6 } do
+				local turn = CFrame.Angles(0, math.rad(deg), 0)
+				shoot(f, origin + turn:VectorToWorldSpace(aim - origin), {
+					name = "삼연사", kind = "Arrow", gravity = Config.ArrowGravity, headMul = slot.HeadMul,
+					speed = spd, amount = dmg * 0.65,
+				})
+			end
+		end
 	end,
 }
 
@@ -615,9 +696,10 @@ handlers.Fireball = {
 		f.busyUntil = now() + slot.Windup
 		fx(f, "Swing", f.model, "Cast", 0.45)
 		after(f, slot.Windup, function()
+			local radiusMul = if f.adventure and f.adventure.awake then 1.4 else 1
 			shoot(f, currentAim(f), {
 				name = slot.Name, kind = "Fireball", gravity = slot.Gravity, speed = slot.Speed, amount = slot.Damage,
-				splash = slot.Splash, splashRadius = slot.SplashRadius,
+				splash = slot.Splash, splashRadius = slot.SplashRadius * radiusMul,
 			})
 		end)
 	end,
@@ -632,14 +714,26 @@ handlers.Vanish = {
 	end,
 }
 
+local function safeBlinkDistance(from: Vector3, dir: Vector3, wanted: number): number
+	local ray = Workspace:Raycast(from, dir * wanted, mapParams)
+	local sphere = Workspace:Spherecast(from, 1.3, dir * wanted, mapParams)
+	local distance = wanted
+	if ray then
+		distance = math.min(distance, math.max(0, ray.Distance - 1.5))
+	end
+	if sphere then
+		distance = math.min(distance, math.max(0, sphere.Distance - 0.8))
+	end
+	return distance
+end
+
 handlers.Blink = {
 	silent = true, -- 써도 투명이 풀리지 않습니다
 	use = function(f, slotName, slot)
 		setCooldown(f, slotName, slot.Cooldown)
 		local from = f.root.Position
 		local dir = moveDirection(f)
-		local wall = Workspace:Spherecast(from, 1.4, dir * slot.Distance, mapParams)
-		local distance = if wall then math.max(0, wall.Distance - 0.8) else slot.Distance
+		local distance = safeBlinkDistance(from, dir, slot.Distance)
 		f.root.CFrame = f.root.CFrame.Rotation + from + dir * distance
 		if not Combat.isInvisible(f) then
 			fx(f, "Puff", from)
@@ -654,13 +748,99 @@ handlers.IceBall = {
 		f.busyUntil = now() + slot.Windup + 0.1
 		fx(f, "Swing", f.model, "Cast", 0.5)
 		after(f, slot.Windup, function()
-			shoot(f, currentAim(f), {
-				name = slot.Name, kind = "IceBall", gravity = slot.Gravity, speed = slot.Speed, amount = slot.Damage,
-				radius = slot.Radius, frost = slot,
-			})
+			local aim = currentAim(f)
+			local origin = f.root.Position + Vector3.new(0, 1.5, 0)
+			local angles = if f.adventure and f.adventure.awake then { -9, 0, 9 } else { 0 }
+			for _, deg in angles do
+				local turn = CFrame.Angles(0, math.rad(deg), 0)
+				shoot(f, origin + turn:VectorToWorldSpace(aim - origin), {
+					name = slot.Name, kind = "IceBall", gravity = slot.Gravity, speed = slot.Speed,
+					amount = if deg == 0 then slot.Damage else slot.Damage * 0.65,
+					radius = slot.Radius, frost = slot,
+				})
+			end
 		end)
 	end,
 }
+
+-- 솔로 모험 전용 특수 이동기 (F 키 / Skill3). PVP와 일반 연습에서는 절대 실행되지 않습니다
+local function tryAdventureMove(f): boolean
+	if not f.adventure or not f.adventure.move or not f.match.live or not Combat.isAlive(f) then
+		return false
+	end
+	if now() < f.stunUntil or now() < f.busyUntil or not isReady(f, "Skill3") then
+		return false
+	end
+	local moveCfg = AdventureConfig.Classes[f.class].Move
+	setCooldown(f, "Skill3", moveCfg.Cooldown)
+	reveal(f)
+
+	if f.class == "Warrior" then
+		setGuarding(f, false)
+		push(f, moveDirection(f) * 52 + Vector3.new(0, 56, 0), 0.55, "Launch")
+		fx(f, "Leap", f.model)
+		after(f, 0.55, function()
+			local origin = f.root.Position
+			fx(f, "Slam", origin - Vector3.new(0, 2.8, 0), 12)
+			for _, target in f.match.fighters do
+				if target.team ~= f.team and Combat.isAlive(target) then
+					local offset = target.root.Position - origin
+					if flat(offset).Magnitude <= 12 and math.abs(offset.Y) < 9 then
+						if not damage(f, moveCfg.Name, target, 28, origin, "Heavy") then
+							stun(target, 0.8)
+						end
+					end
+				end
+			end
+		end)
+	elseif f.class == "Archer" then
+		cancelDraw(f)
+		f.ready.Primary = 0
+		f.hasteUntil = now() + 2.5
+		push(f, moveDirection(f) * 60 + Vector3.new(0, 32, 0), 0.36, "Launch")
+		fx(f, "Leap", f.model)
+	elseif f.class == "Rogue" then
+		local best, bestDist = nil, 48
+		local aimDir = flatUnit(currentAim(f) - f.root.Position, f.root.CFrame.LookVector)
+		for _, target in f.match.fighters do
+			if target.team ~= f.team and Combat.isAlive(target) then
+				local offset = target.root.Position - f.root.Position
+				local d = offset.Magnitude
+				if d < bestDist and flatUnit(offset, aimDir):Dot(aimDir) > 0.15 then
+					best, bestDist = target, d
+				end
+			end
+		end
+		fx(f, "Puff", f.root.Position)
+		if best then
+			local backDir = -flatUnit(best.root.CFrame.LookVector, Vector3.zAxis)
+			local dist = safeBlinkDistance(best.root.Position, backDir, 3.8)
+			local dest = best.root.Position + backDir * dist
+			f.root.CFrame = CFrame.lookAt(dest, Vector3.new(best.root.Position.X, dest.Y, best.root.Position.Z))
+			fx(f, "Puff", dest)
+		else
+			push(f, moveDirection(f) * 64, 0.32)
+		end
+		f.ready.Primary, f.ready.Secondary = 0, 0
+		f.model:SetAttribute("CD_Primary", 0)
+		f.model:SetAttribute("CD_Secondary", 0)
+	elseif f.class == "Mage" then
+		local from = f.root.Position
+		local dir = moveDirection(f)
+		local dest = from + dir * safeBlinkDistance(from, dir, 26)
+		f.root.CFrame = f.root.CFrame.Rotation + dest
+		fx(f, "Puff", from)
+		fx(f, "Explode", dest, 8, "Storm")
+		for _, target in f.match.fighters do
+			if target.team ~= f.team and Combat.isAlive(target) and (target.root.Position - dest).Magnitude <= 9 then
+				if not damage(f, moveCfg.Name, target, 15, dest, "Melee") then
+					slow(target, 0.5, 2.5)
+				end
+			end
+		end
+	end
+	return true
+end
 
 local function tryUse(f, slotName: string): boolean
 	local slot = f.cfg.Slots[slotName]
@@ -680,6 +860,15 @@ end
 
 -- 플레이어와 봇이 똑같이 사용하는 입력 함수
 function Combat.input(f, slotName: string, down: boolean, aim: Vector3?)
+	if slotName == "Skill3" then
+		if aim then
+			f.aim = aim
+		end
+		if down then
+			tryAdventureMove(f)
+		end
+		return
+	end
 	local slot = f.cfg.Slots[slotName]
 	if not slot then
 		return
@@ -741,6 +930,9 @@ local function stepFighter(f, dt: number)
 	end
 	if (f.climbUntil or 0) > t then
 		speed *= slots.Skill1.SpeedMul
+	end
+	if (f.hasteUntil or 0) > t then
+		speed *= 1.45
 	end
 	if t < f.slowUntil then
 		speed *= f.slowMul

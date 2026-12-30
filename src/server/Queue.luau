@@ -35,6 +35,31 @@ local function find(player: Player): (number?, number?)
 	return nil, nil
 end
 
+local function publishNotice()
+	local bestSize, bestCount, leaderName = nil, 0, ""
+	for _, size in { 1, 3, 4, 5 } do
+		local entries = waiting[size]
+		local total = 0
+		for _, entry in entries do
+			total += #entry.players
+		end
+		if total > 0 and not bestSize then
+			bestSize, bestCount = size, total
+			local first = entries[1] and entries[1].players[1]
+			leaderName = if first then first.DisplayName else ""
+		end
+	end
+	if bestSize then
+		ReplicatedStorage:SetAttribute("OpenQueueSize", bestSize)
+		ReplicatedStorage:SetAttribute("OpenQueueCount", bestCount)
+		ReplicatedStorage:SetAttribute("QueueNotice", string.format("%s님 등 %d명이 %d대%d 대전을 기다리고 있어요!", leaderName, bestCount, bestSize, bestSize))
+	else
+		ReplicatedStorage:SetAttribute("OpenQueueSize", nil)
+		ReplicatedStorage:SetAttribute("OpenQueueCount", nil)
+		ReplicatedStorage:SetAttribute("QueueNotice", "")
+	end
+end
+
 function Queue.leave(player: Player)
 	local size, i = find(player)
 	if size and i then
@@ -43,6 +68,7 @@ function Queue.leave(player: Player)
 			member:SetAttribute("QueueSize", nil)
 		end
 		table.remove(waiting[size], i)
+		publishNotice()
 	end
 end
 
@@ -79,6 +105,7 @@ function Queue.join(player: Player, size: any): string?
 		member:SetAttribute("Queued", Workspace:GetServerTimeNow())
 		member:SetAttribute("QueueSize", size)
 	end
+	publishNotice()
 	return nil
 end
 
@@ -100,6 +127,7 @@ local function launch(size: number, entries: { Entry }, a: { Player }, b: { Play
 			table.remove(waiting[size], i)
 		end
 	end
+	publishNotice()
 	return true
 end
 

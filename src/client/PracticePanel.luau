@@ -64,11 +64,12 @@ local foeRow, foeClassButtons = choices(324, 46, foes, function(id)
 	foeClass = id
 end)
 local mapLabel = label(382, "맵")
-local mapRow = MapPicker.new(frame, 406, 704, 58, 28)
+local mapPicker = MapPicker.new(frame, 406, 704, 58, 28, false)
+local mapRow = mapPicker.row
 local hint = Ui.text(frame, { Position = UDim2.fromOffset(28, 324), Size = UDim2.fromOffset(704, 110), TextSize = 17, Font = Enum.Font.GothamMedium, TextColor3 = MUTED, TextWrapped = true, Text = "과녁 연습장으로 가요. 과녁은 반격하지 않고, 몇 개는 움직여요.\n궁수와 도적은 가운데 금색을 맞히면 피해가 더 커요." })
 
 local function go()
-	Remote:FireServer("Practice", { foe = foe, foeClass = foeClass, class = mine, map = MapPicker.get() })
+	Remote:FireServer("Practice", { foe = foe, foeClass = foeClass, class = mine, map = mapPicker.get() })
 	Panel.onClose()
 end
 local main = Ui.button(frame, { Position = UDim2.fromOffset(28, 506), Size = UDim2.fromOffset(300, 62), TextSize = 23 }, go)

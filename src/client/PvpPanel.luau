@@ -46,8 +46,8 @@ local start = button(frame, { Position = UDim2.fromOffset(28, 500), Size = UDim2
 	end
 end)
 
-text(frame, { Position = UDim2.fromOffset(28, 386), Size = UDim2.fromOffset(764, 26), Text = "맵 (상대와 다르게 고르면 둘 중 하나로 정해져요)", TextSize = 15, TextColor3 = MUTED, TextXAlignment = LEFT })
-MapPicker.new(frame, 418, 764, 62, 28)
+text(frame, { Position = UDim2.fromOffset(28, 386), Size = UDim2.fromOffset(764, 26), Text = "선호 맵 미리 고르기 (대전이 잡히면 참가자 실시간 투표 후 추첨으로 결정돼요)", TextSize = 15, TextColor3 = MUTED, TextXAlignment = LEFT })
+MapPicker.new(frame, 418, 764, 62, 28, true)
 
 ---------------------------------------------------------------- 파티
 local partyTitle = text(frame, { Position = UDim2.fromOffset(410, 76), Size = UDim2.fromOffset(240, 30), TextSize = 20, TextXAlignment = LEFT })

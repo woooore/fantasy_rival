@@ -33,7 +33,7 @@ end)
 
 ---------------------------------------------------------------- 결과 카드
 local header = text(frame, { Position = UDim2.fromOffset(28, 70), Size = UDim2.fromOffset(500, 26), TextSize = 17, TextXAlignment = LEFT, TextColor3 = MUTED })
-local grid = make("Frame", { Position = UDim2.fromOffset(28, 102), Size = UDim2.fromOffset(500, 304), BackgroundTransparency = 1 }, frame)
+local grid = make("Frame", { Position = UDim2.fromOffset(28, 96), Size = UDim2.fromOffset(500, 290), BackgroundTransparency = 1 }, frame)
 local showId = 0
 
 local function card(index: number, item, note: string, delay: number, id: number)
@@ -82,18 +82,28 @@ function Draw.drawn(results: any)
 	local id = reset("뽑기 결과")
 	for i, result in results do
 		local item = Items.ById[result.id]
-		card(i, item, if result.back then "중복 +" .. result.back .. "골드" else Items.Rarities[item.Draw].Name .. " 획득!", (i - 1) * 0.12, id)
+		local label = if result.back then "중복 +" .. result.back .. "골드"
+			elseif result.pity then "★ 천장 확정!"
+			else Items.Rarities[item.Draw].Name .. " 획득!"
+		card(i, item, label, (i - 1) * 0.12, id)
 	end
 end
 
+---------------------------------------------------------------- 전설 확정 천장 게이지
+local pityBack = make("Frame", { Position = UDim2.fromOffset(28, 392), Size = UDim2.fromOffset(500, 20), BackgroundColor3 = CARD, BorderSizePixel = 0 }, frame)
+round(pityBack, 6)
+local pityFill = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = GOLD, BorderSizePixel = 0 }, pityBack)
+round(pityFill, 6)
+local pityText = text(pityBack, { Size = UDim2.fromScale(1, 1), TextSize = 12, ZIndex = 2, TextStrokeTransparency = 0.5 })
+
 ---------------------------------------------------------------- 뽑기 버튼과 보석
 local function drawButton(x: number, y: number, kind: string)
-	return button(frame, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(245, 46), TextSize = 17 }, function()
+	return button(frame, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(245, 44), TextSize = 17 }, function()
 		Remote:FireServer("Draw", kind)
 	end)
 end
-local free = drawButton(28, 418, "Free")
-local gold = drawButton(283, 418, "Gold")
+local free = drawButton(28, 420, "Free")
+local gold = drawButton(283, 420, "Gold")
 local one = drawButton(28, 472, "Gems")
 local ten = drawButton(283, 472, "Gems10")
 gold.Text = "골드 " .. Config.Draw.Gold .. "으로 1번"
@@ -148,6 +158,10 @@ function Draw.update(open: boolean)
 		return
 	end
 	local g, gems = player:GetAttribute("Gold") or 0, player:GetAttribute("Gems") or 0
+	local pity = player:GetAttribute("Pity") or 0
+	local target = Config.Draw.Pity
+	pityFill.Size = UDim2.fromScale(math.clamp(pity / target, 0, 1), 1)
+	pityText.Text = string.format("★ 전설 확정 천장까지 %d번 남음  (%d / %d)", math.max(1, target - pity), pity, target)
 	purse.Text = "골드 " .. g .. "    보석 " .. gems
 	local used = (player:GetAttribute("DrawDay") or 0) >= os.time() // 86400
 	free.Text = if used then "오늘 무료 뽑기를 했어요" else "오늘의 무료 뽑기!"

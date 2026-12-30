@@ -259,7 +259,8 @@ def lobby():
         p("City", [x,(top-80)/2,z], [w,top+80,d], col, "Glass" if rng.random() < .4 else "Concrete", CanQuery=False)
         for y in range(int(top)-8, -45, -11): p("CityWindow", [x,y,z], [w+.4,3.2,d+.4], rng.choice(([.70,.86,.96],[.95,.90,.72],[.30,.40,.52])), "Glass", CastShadow=False, **GHOST)
         if rng.random() < .35: glow("CityGlow", [x,top+.3,z], [w+.6,.7,d+.6], rng.choice((CYAN,PINK,VIOLET)))
-    p("LobbySpawn", [0,.1,34], [12,.2,8], CYAN, "Neon", cls="SpawnLocation", Transparency=.5, CanCollide=False, Neutral=True, Duration=0)
+    for i, (sx, sz, w, d) in enumerate(((-18,34,10,8),(0,36,12,8),(18,34,10,8),(0,25,10,7))):
+        p(f"LobbySpawn{i+1}" if i else "LobbySpawn", [sx,.1,sz], [w,.2,d], CYAN, "Neon", cls="SpawnLocation", Transparency=.5, CanCollide=False, Neutral=True, Duration=0)
     for sx in (1,-1): p("LobbyBarrier", [sx*60.5,34,0], [1,68,98], WHITE, Transparency=1, CastShadow=False)
     for sz in (1,-1): p("LobbyBarrier", [0,34,sz*45.6], [122,68,1], WHITE, Transparency=1, CastShadow=False)
 # ------------------------------------------------------------------ 과녁 연습장. 과녁은 src/server/Practice.luau가 세웁니다

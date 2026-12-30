@@ -22371,6 +22371,45 @@
    "properties": {
     "Anchored": true,
     "Size": [
+     10,
+     0.2,
+     8
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -18,
+     0.1,
+     -666,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "Transparency": 0.5,
+    "CanCollide": false,
+    "Neutral": true,
+    "Duration": 0
+   },
+   "children": []
+  },
+  {
+   "name": "LobbySpawn2",
+   "className": "SpawnLocation",
+   "properties": {
+    "Anchored": true,
+    "Size": [
      12,
      0.2,
      8
@@ -22386,7 +22425,85 @@
     "CFrame": [
      0,
      0.1,
+     -664,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "Transparency": 0.5,
+    "CanCollide": false,
+    "Neutral": true,
+    "Duration": 0
+   },
+   "children": []
+  },
+  {
+   "name": "LobbySpawn3",
+   "className": "SpawnLocation",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     10,
+     0.2,
+     8
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     18,
+     0.1,
      -666,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "Transparency": 0.5,
+    "CanCollide": false,
+    "Neutral": true,
+    "Duration": 0
+   },
+   "children": []
+  },
+  {
+   "name": "LobbySpawn4",
+   "className": "SpawnLocation",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     10,
+     0.2,
+     7
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     0,
+     0.1,
+     -675,
      1.0,
      0,
      0.0,

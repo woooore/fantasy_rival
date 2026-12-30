@@ -1,4 +1,4 @@
--- 상점과 내 옷장 화면: 왼쪽은 입어보기, 오른쪽은 물건 목록. 옷장은 가진 것만 보여 주고 누르면 바로 입습니다
+-- 상점과 내 옷장 화면: 입어보기, 하루 1판 무료 스킨 체험, 99로벅스 스타터 팩, 체험 종료 후 구매 제안 팝업
 local HttpService = game:GetService("HttpService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
@@ -15,14 +15,15 @@ local player = Players.LocalPlayer
 local make, round, text, button = Ui.make, Ui.round, Ui.text, Ui.button
 local INK, PAPER, GOLD, MUTED, LINE = Ui.INK, Ui.PAPER, Ui.GOLD, Ui.MUTED, Ui.LINE
 local GREEN, CARD = Color3.fromRGB(120, 180, 125), Color3.fromRGB(38, 35, 47)
+local PINK = Color3.fromRGB(240, 88, 165)
 local LEFT = Enum.TextXAlignment.Left
 
 local Shop = {}
--- 로벅스 모양(로블록스 글꼴에 들어 있음)과 가격
 function Shop.robux(price: number): string
 	return utf8.char(0xE002) .. " " .. price .. " 로벅스"
 end
 Shop.gems = function() end -- 보석 사기 화면 열기 (Menu에서 연결)
+Shop.onPickClass = function(_class: string) end
 
 local function decode(name: string): any
 	local ok, value = pcall(function()
@@ -32,7 +33,6 @@ local function decode(name: string): any
 end
 
 ---------------------------------------------------------------- 마네킹
--- 손을 얼마나 들고 있을지 (오른손, 왼손)
 local HOLD = { Warrior = { 65, 0 }, Archer = { 20, 80 }, Rogue = { 35, 35 }, Mage = { 75, 0 } }
 local function mannequin(class: string): Model
 	local model = Instance.new("Model")
@@ -75,11 +75,24 @@ end
 
 -- 물건 하나만 보여 주는 작은 그림
 local function thumbnail(view: ViewportFrame, item)
+	for _, child in view:GetChildren() do
+		if not child:IsA("Camera") and not child:IsA("UICorner") then
+			child:Destroy()
+		end
+	end
+	local camera = view.CurrentCamera :: Camera
+	if item.Slot == "Finisher" then
+		local holder = Instance.new("Model")
+		local root = make("Part", { Size = Vector3.one, Transparency = 1, Anchored = true, CFrame = CFrame.identity }, holder)
+		Cosmetics.finisherPreview(holder, root, item)
+		holder.Parent = view
+		camera.CFrame = CFrame.lookAt(Vector3.new(3.2, 2.2, -5.8), Vector3.new(0, 0.2, 0))
+		return
+	end
 	local class = item.Class or (if item.Slot == "Shield" then "Warrior" else "Mage")
 	local model = mannequin(class)
 	Cosmetics.apply(model, class, { [item.Slot] = item.Id })
 	local holder = model:FindFirstChild("Weapon") :: Model
-	local camera = view.CurrentCamera :: Camera
 	model.Parent = view
 	if item.Slot == "Weapon" or item.Slot == "Shield" then
 		local shield = item.Slot == "Shield"
@@ -94,7 +107,6 @@ local function thumbnail(view: ViewportFrame, item)
 		local from = Vector3.new(if shield then -1 else 1, 0.15, -0.5).Unit
 		camera.CFrame = CFrame.lookAt(center.Position + from * math.max(size.X, size.Y, size.Z) * 1.7, center.Position)
 	else
-		-- 들고 있는 지팡이는 치우고 해당 부위를 크게
 		for _, name in { "Staff", "StaffRing", "Orb" } do
 			local part = holder:FindFirstChild(name)
 			if part then
@@ -111,30 +123,39 @@ Shop.viewport, Shop.thumbnail = viewport, thumbnail
 
 ---------------------------------------------------------------- 틀
 local gui = Ui.screen("Shop", 6)
-local frame = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(1040, 600), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, gui)
+local frame = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(1040, 624), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, gui)
 round(frame, 14)
 Ui.scaled(frame)
-local closet = false -- 지금 옷장으로 열려 있는지
-local title = text(frame, { Position = UDim2.fromOffset(28, 18), Size = UDim2.fromOffset(300, 38), TextSize = 28, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = LEFT })
-local purse = text(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -130, 0, 20), Size = UDim2.fromOffset(400, 38), TextColor3 = GOLD, TextSize = 20, TextXAlignment = Enum.TextXAlignment.Right })
-button(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0, 20), Size = UDim2.fromOffset(84, 38), Text = "닫기", TextSize = 16, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
+local closet = false
+local title = text(frame, { Position = UDim2.fromOffset(28, 16), Size = UDim2.fromOffset(260, 38), TextSize = 28, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = LEFT })
+local starterBtn = button(frame, {
+	Position = UDim2.fromOffset(210, 16), Size = UDim2.fromOffset(420, 40), TextSize = 15,
+	BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1),
+	Text = "🔥 첫 결제 스타터 팩 (형광봉+방패+150보석)  " .. Shop.robux(Items.StarterPack.Robux),
+}, function()
+	Remote:FireServer("Buy", Items.StarterPack.Id)
+end)
+local purse = text(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -124, 0, 18), Size = UDim2.fromOffset(280, 38), TextColor3 = GOLD, TextSize = 19, TextXAlignment = Enum.TextXAlignment.Right })
+button(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0, 18), Size = UDim2.fromOffset(84, 38), Text = "닫기", TextSize = 16, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
 	Shop.close()
 end)
 
 local slot, class = "Weapon", "Warrior"
-local selected: any = Items.ById.Warrior_Aurora -- 옷장에서는 없을 수 있음
+local selected: any = Items.ById.Warrior_Glowstick
 
 -- 입어보기
-local big = viewport(frame, { Position = UDim2.fromOffset(28, 72), Size = UDim2.fromOffset(300, 350) })
-local nameText = text(frame, { Position = UDim2.fromOffset(28, 430), Size = UDim2.fromOffset(300, 30), TextSize = 22, Font = Enum.Font.GothamBlack })
-local note = text(frame, { Position = UDim2.fromOffset(28, 460), Size = UDim2.fromOffset(300, 22), TextSize = 14, Font = Enum.Font.Gotham, TextColor3 = MUTED })
-local prices: { [string]: number } = {} -- 게임패스의 실제 가격
+local big = viewport(frame, { Position = UDim2.fromOffset(28, 70), Size = UDim2.fromOffset(300, 326) })
+local nameText = text(frame, { Position = UDim2.fromOffset(28, 402), Size = UDim2.fromOffset(300, 28), TextSize = 21, Font = Enum.Font.GothamBlack })
+local note = text(frame, { Position = UDim2.fromOffset(28, 430), Size = UDim2.fromOffset(300, 36), TextSize = 13, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextWrapped = true })
+local prices: { [string]: number } = {}
 
 local function owns(item, mine): boolean
 	return item.Gold == 0 or mine[item.Id] == true
 end
 local function priceText(item): string
-	if item.Gold then
+	if item.QuestReward then
+		return "모험 퀘스트 보상"
+	elseif item.Gold then
 		return item.Gold .. " 골드"
 	elseif item.Gems then
 		return "보석 " .. item.Gems .. "개"
@@ -154,20 +175,36 @@ end
 local function wearing(item): boolean
 	return (wornNow[Items.key(item)] or (item.Gold == 0 and item.Id)) == item.Id
 end
-local action = button(frame, { Position = UDim2.fromOffset(28, 492), Size = UDim2.fromOffset(300, 54), TextSize = 21 }, function()
+
+local action = button(frame, { Position = UDim2.fromOffset(28, 472), Size = UDim2.fromOffset(300, 50), TextSize = 20 }, function()
+	if not selected then
+		return
+	end
+	if not owns(selected, mineNow) and selected.Gems and (player:GetAttribute("Gems") or 0) < selected.Gems then
+		Shop.gems()
+		return
+	end
 	Remote:FireServer(if owns(selected, mineNow) then "Equip" else "Buy", selected.Id)
 end)
-local gift = button(frame, { Position = UDim2.fromOffset(28, 554), Size = UDim2.fromOffset(300, 34), TextSize = 15 }, function()
+local trialBtn = button(frame, { Position = UDim2.fromOffset(28, 528), Size = UDim2.fromOffset(300, 38), TextSize = 15, BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1) }, function()
+	if selected and selected.Slot == "Weapon" then
+		if selected.Class then
+			Shop.onPickClass(selected.Class)
+		end
+		Remote:FireServer("Trial", selected.Id)
+	end
+end)
+local gift = button(frame, { Position = UDim2.fromOffset(28, 572), Size = UDim2.fromOffset(300, 34), TextSize = 14 }, function()
 	Remote:FireServer(if closet then "Undress" else "Gift")
 end)
 
 local shownKey = ""
 local function paintBig()
 	local look = Items.look(wornNow, class)
-	if not closet then
+	if not closet and selected then
 		look[selected.Slot] = selected.Id
 	end
-	local key = class .. HttpService:JSONEncode(look)
+	local key = class .. HttpService:JSONEncode(look) .. tostring(selected and selected.Id)
 	if key == shownKey then
 		return
 	end
@@ -179,6 +216,14 @@ local function paintBig()
 	end
 	local model = mannequin(class)
 	Cosmetics.apply(model, class, look)
+	if selected and selected.Slot == "Finisher" then
+		local holder = model:FindFirstChild("Weapon") :: Model?
+		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if holder and root then
+			local prop = make("Part", { Size = Vector3.one, Transparency = 1, Anchored = true, CFrame = CFrame.new(2.6, 0, -0.5) }, holder)
+			Cosmetics.finisherPreview(holder, prop, selected)
+		end
+	end
 	model.Parent = big
 	local aura = look.Aura and Items.ById[look.Aura]
 	big.BackgroundColor3 = backdrop((selected and selected.Style) or (aura and aura.Style))
@@ -193,7 +238,6 @@ local function choose(nextSlot: string, nextClass: string, item: any?)
 		return
 	end
 	if closet then
-		-- 옷장에서는 지금 입고 있는 것부터 보여 줍니다
 		selected = nil
 		for _, other in Items.List do
 			if other.Slot == slot and (not other.Class or other.Class == class) and owns(other, mineNow) and wearing(other) then
@@ -202,53 +246,56 @@ local function choose(nextSlot: string, nextClass: string, item: any?)
 		end
 		return
 	end
-	-- 분류를 바꾸면 그 분류의 가장 화려한 물건을 먼저 보여 줍니다
 	local best = nil
 	for _, other in Items.List do
-		if other.Slot == slot and (not other.Class or other.Class == class) and (not best or (other.Robux or 0) > (best.Robux or 0)) then
-			best = other
+		if other.Slot == slot and (not other.Class or other.Class == class) then
+			local score = (if other.Form or other.ShotForm then 500 else 0) + (other.Robux or 0) + (if other.Draw == "Legendary" then 600 else 0)
+			local bestScore = if best then (if best.Form or best.ShotForm then 500 else 0) + (best.Robux or 0) + (if best.Draw == "Legendary" then 600 else 0) else -1
+			if score > bestScore then
+				best = other
+			end
 		end
 	end
 	selected = best
 end
+
 for i, id in Items.Slots do
-	slotTabs[id] = button(frame, { Position = UDim2.fromOffset(352 + (i - 1) * 132, 72), Size = UDim2.fromOffset(124, 42), Text = Items.SlotNames[id], TextSize = 18 }, function()
+	slotTabs[id] = button(frame, { Position = UDim2.fromOffset(352 + (i - 1) * 112, 70), Size = UDim2.fromOffset(104, 42), Text = Items.SlotNames[id], TextSize = 16 }, function()
 		choose(id, if id == "Shield" then "Warrior" else class)
 	end)
 end
 for i, id in Config.Order do
-	classTabs[id] = button(frame, { Position = UDim2.fromOffset(352 + (i - 1) * 108, 124), Size = UDim2.fromOffset(100, 32), Text = Config.Classes[id].Name, TextSize = 15 }, function()
+	classTabs[id] = button(frame, { Position = UDim2.fromOffset(352 + (i - 1) * 108, 122), Size = UDim2.fromOffset(100, 32), Text = Config.Classes[id].Name, TextSize = 15 }, function()
 		choose(slot, id, if slot ~= "Weapon" then selected else nil)
 	end)
 end
-local classNote = text(frame, { Position = UDim2.fromOffset(796, 124), Size = UDim2.fromOffset(216, 32), TextSize = 13, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextXAlignment = Enum.TextXAlignment.Right, Text = "성능은 모두 같아요" })
+local classNote = text(frame, { Position = UDim2.fromOffset(788, 122), Size = UDim2.fromOffset(224, 32), TextSize = 13, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextXAlignment = Enum.TextXAlignment.Right, Text = "외형만 바뀌고 피해량은 같아요" })
 
--- 무엇으로 사는지에 따라 골라 보기
 local filter = "All"
 local filterTabs = {}
 for i, info in { { "All", "전체" }, { "Pass", "로벅스" }, { "Gems", "보석" }, { "Gold", "골드" } } do
-	filterTabs[info[1]] = button(frame, { Position = UDim2.fromOffset(352 + (i - 1) * 132, 166), Size = UDim2.fromOffset(124, 32), Text = info[2], TextSize = 15 }, function()
+	filterTabs[info[1]] = button(frame, { Position = UDim2.fromOffset(352 + (i - 1) * 132, 164), Size = UDim2.fromOffset(124, 32), Text = info[2], TextSize = 15 }, function()
 		filter = info[1]
 	end)
 end
-local charge = button(frame, { Position = UDim2.fromOffset(880, 166), Size = UDim2.fromOffset(124, 32), Text = "보석 충전", TextSize = 15, BackgroundColor3 = Color3.fromRGB(110, 205, 255) }, function()
+local charge = button(frame, { Position = UDim2.fromOffset(880, 164), Size = UDim2.fromOffset(132, 32), Text = "보석 충전", TextSize = 15, BackgroundColor3 = Color3.fromRGB(110, 205, 255) }, function()
 	Shop.gems()
 end)
 
 ---------------------------------------------------------------- 목록
-local list = make("ScrollingFrame", { Position = UDim2.fromOffset(348, 208), Size = UDim2.fromOffset(672, 380), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new() }, frame)
+local list = make("ScrollingFrame", { Position = UDim2.fromOffset(348, 206), Size = UDim2.fromOffset(672, 400), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new() }, frame)
 make("UIGridLayout", { CellSize = UDim2.fromOffset(208, 200), CellPadding = UDim2.fromOffset(12, 12), SortOrder = Enum.SortOrder.LayoutOrder }, list)
 make("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 4) }, list)
-local empty = text(frame, { Position = UDim2.fromOffset(348, 340), Size = UDim2.fromOffset(672, 40), Text = "여기에는 아직 없어요", TextColor3 = MUTED, Visible = false })
+local empty = text(frame, { Position = UDim2.fromOffset(348, 350), Size = UDim2.fromOffset(672, 40), Text = "여기에는 아직 없어요", TextColor3 = MUTED, Visible = false })
 local tiles = {}
 
 local function build()
 	for i, item in Items.List do
-		local tile = make("TextButton", { LayoutOrder = i + (if item.Gold == 0 then 0 elseif item.Pass then 1000 elseif item.Gems then 2000 else 3000), BackgroundColor3 = CARD, Text = "", BorderSizePixel = 0, AutoButtonColor = false, Visible = false }, list)
+		local order = i + (if item.Pass and (item.Form or item.ShotForm or item.Slot == "Finisher") then -500 elseif item.Gold == 0 then 0 elseif item.Pass then 1000 elseif item.Gems then 2000 else 3000)
+		local tile = make("TextButton", { LayoutOrder = order, BackgroundColor3 = CARD, Text = "", BorderSizePixel = 0, AutoButtonColor = false, Visible = false }, list)
 		round(tile, 12)
 		local stroke = make("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = LINE }, tile)
 		local view = viewport(tile, { Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 128), BackgroundColor3 = backdrop(item.Style) })
-		-- 그림은 한꺼번에 만들면 멈칫하므로 조금씩 나눠 만듭니다
 		task.delay((i // 6) * 0.04, thumbnail, view, item)
 		text(tile, { Position = UDim2.fromOffset(12, 140), Size = UDim2.new(1, -24, 0, 26), Text = item.Name, TextSize = 16, TextXAlignment = LEFT, TextTruncate = Enum.TextTruncate.AtEnd })
 		local price = text(tile, { Position = UDim2.fromOffset(12, 166), Size = UDim2.new(1, -24, 0, 24), TextSize = 15, TextXAlignment = LEFT })
@@ -274,6 +321,60 @@ local function build()
 	end)
 end
 
+---------------------------------------------------------------- 1판 무료 체험 종료 후 구매 유도 팝업
+local offerGui = Ui.screen("TrialOffer", 16)
+local offerFrame = make("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(520, 460),
+	BackgroundColor3 = INK, BackgroundTransparency = 0.02, BorderSizePixel = 0, Visible = false, Active = true,
+}, offerGui)
+round(offerFrame, 16)
+Ui.scaled(offerFrame)
+make("UIStroke", { Color = GOLD, Thickness = 2 }, offerFrame)
+local offerTitle = text(offerFrame, { Position = UDim2.fromOffset(24, 18), Size = UDim2.new(1, -48, 0, 34), TextSize = 23, Font = Enum.Font.GothamBlack, TextColor3 = GOLD })
+local offerSub = text(offerFrame, { Position = UDim2.fromOffset(24, 54), Size = UDim2.new(1, -48, 0, 42), TextSize = 14, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextWrapped = true })
+local offerView = viewport(offerFrame, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 104), Size = UDim2.fromOffset(240, 166) })
+local offerItem: any = nil
+local offerBuy = button(offerFrame, { Position = UDim2.fromOffset(34, 286), Size = UDim2.new(1, -68, 0, 52), TextSize = 20 }, function()
+	if not offerItem then
+		return
+	end
+	offerFrame.Visible = false
+	if offerItem.Gems and (player:GetAttribute("Gems") or 0) < offerItem.Gems then
+		Shop.gems()
+	else
+		Remote:FireServer("Buy", offerItem.Id)
+	end
+end)
+local offerStarter = button(offerFrame, {
+	Position = UDim2.fromOffset(34, 346), Size = UDim2.new(1, -68, 0, 44), TextSize = 16, BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1),
+	Text = "🔥 99 로벅스 첫 결제 스타터 팩으로 특가 획득!",
+}, function()
+	offerFrame.Visible = false
+	Remote:FireServer("Buy", Items.StarterPack.Id)
+end)
+button(offerFrame, { Position = UDim2.fromOffset(34, 398), Size = UDim2.new(1, -68, 0, 40), Text = "내일 또 체험할게요 (닫기)", TextSize = 15, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
+	offerFrame.Visible = false
+end)
+
+function Shop.showTrialOffer(itemId: string)
+	local item = Items.ById[itemId]
+	if not item then
+		return
+	end
+	refresh()
+	if owns(item, mineNow) then
+		return
+	end
+	offerItem = item
+	offerTitle.Text = "방금 써 본 [" .. item.Name .. "] 어떠셨나요?"
+	offerSub.Text = "오늘의 1판 무료 스킨 체험을 마쳤어요!\n지금 영구 소장하면 횟수 제한 없이 언제든 착용하고 싸울 수 있어요."
+	offerView.BackgroundColor3 = backdrop(item.Style)
+	thumbnail(offerView, item)
+	offerBuy.Text = "지금 영구 소장하기 · " .. priceText(item)
+	offerStarter.Visible = player:GetAttribute("StarterOwned") ~= true
+	offerFrame.Visible = true
+end
+
 ---------------------------------------------------------------- 갱신
 local paintAt = 0
 function Shop.open(pickedClass: string, asCloset: boolean)
@@ -288,11 +389,10 @@ function Shop.open(pickedClass: string, asCloset: boolean)
 	for _, tab in filterTabs do
 		tab.Visible = not closet
 	end
-	-- 옷장에는 고르는 줄이 하나 적어 목록을 더 크게 보여 줍니다
-	list.Position = UDim2.fromOffset(348, if closet then 166 else 208)
-	list.Size = UDim2.fromOffset(672, if closet then 422 else 380)
+	list.Position = UDim2.fromOffset(348, if closet then 164 else 206)
+	list.Size = UDim2.fromOffset(672, if closet then 442 else 400)
 	if #tiles == 0 then
-		build() -- 처음 열 때만 만듭니다
+		build()
 	end
 	choose(slot, if slot == "Shield" then "Warrior" else pickedClass)
 	paintAt = 0
@@ -309,7 +409,7 @@ function Shop.update()
 	end
 	local a = math.sin(os.clock() * 0.7) * 0.9
 	local camera = big.CurrentCamera :: Camera
-	local far = if class == "Warrior" then 14.5 else 11.5 -- 긴 칼이 화면 밖으로 나가지 않게
+	local far = if class == "Warrior" then 14.5 else 11.5
 	camera.CFrame = CFrame.lookAt(Vector3.new(math.sin(a) * far, 1.6, -math.cos(a) * far), Vector3.new(0, 0.4, 0))
 	if os.clock() < paintAt then
 		return
@@ -319,17 +419,20 @@ function Shop.update()
 	refresh()
 	local gold = player:GetAttribute("Gold") or 0
 	local gems = player:GetAttribute("Gems") or 0
-	purse.Text = "골드 " .. gold .. "    보석 " .. gems
+	local trialId = player:GetAttribute("TrialItem")
+	local trialUsed = (player:GetAttribute("TrialDay") or 0) >= os.time() // 86400
+	starterBtn.Visible = not closet and player:GetAttribute("StarterOwned") ~= true
+	purse.Text = "골드 " .. gold .. "   보석 " .. gems
 	for id, tab in slotTabs do
 		tab.BackgroundColor3 = if id == slot then GOLD else LINE
 		tab.TextColor3 = if id == slot then INK else PAPER
 	end
 	for id, tab in classTabs do
-		tab.Visible = slot ~= "Shield"
+		tab.Visible = slot ~= "Shield" and slot ~= "Finisher"
 		tab.BackgroundColor3 = if id == class then PAPER else CARD
 		tab.TextColor3 = if id == class then INK else PAPER
 	end
-	classNote.Text = if slot == "Shield" then "방패는 전사만 들어요" elseif closet then "누르면 바로 입어요" else "성능은 모두 같아요"
+	classNote.Text = if slot == "Shield" then "방패는 전사만 들어요" elseif slot == "Finisher" then "적을 쓰러뜨릴 때 나오는 연출이에요" elseif closet then "누르면 바로 입어요" else "외형만 바뀌고 피해량은 같아요"
 	for id, tab in filterTabs do
 		tab.BackgroundColor3 = if id == filter then PAPER else CARD
 		tab.TextColor3 = if id == filter then INK else PAPER
@@ -343,14 +446,16 @@ function Shop.update()
 			empty.Visible = false
 		end
 		local on = wearing(item)
-		tile.price.Text = if on then "장착 중" elseif owns(item, mineNow) then "보유" else (if item.Draw then Items.Rarities[item.Draw].Name .. "  " else "") .. priceText(item)
-		tile.price.TextColor3 = if on then GREEN elseif owns(item, mineNow) then MUTED elseif item.Draw then Items.Rarities[item.Draw].Color else GOLD
+		local trialing = trialId == item.Id
+		tile.price.Text = if trialing then "🎁 1판 체험 중" elseif on then "장착 중" elseif owns(item, mineNow) then "보유" else (if item.Draw then Items.Rarities[item.Draw].Name .. "  " else "") .. priceText(item)
+		tile.price.TextColor3 = if trialing then PINK elseif on then GREEN elseif owns(item, mineNow) then MUTED elseif item.Draw then Items.Rarities[item.Draw].Color else GOLD
 		tile.stroke.Color = if item == selected then GOLD else LINE
 		tile.stroke.Thickness = if item == selected then 3 else 1
 	end
 
 	action.Visible = selected ~= nil
 	if closet then
+		trialBtn.Visible = false
 		gift.Text = "무기만 남기고 모두 벗기"
 		gift.BackgroundColor3, gift.TextColor3 = LINE, PAPER
 	end
@@ -363,14 +468,31 @@ function Shop.update()
 	local has = owns(selected, mineNow)
 	local on = wearing(selected)
 	nameText.Text = selected.Name
-	note.Text = if selected.Pass == 0 and not has and RunService:IsStudio() then "상품 ID가 아직 없어 시험용으로 지급돼요" elseif player:GetAttribute("SaveOn") == false then "저장이 꺼져 있어 나가면 처음으로 돌아가요" elseif selected.Effect then "공격 모션과 이펙트도 바뀌어요 (피해는 같음)" elseif selected.Draw then "뽑기에서도 나와요. 겉모습만 바뀌어요" else "겉모습만 바뀌어요"
-	local afford = if selected.Gold then gold >= selected.Gold elseif selected.Gems then gems >= selected.Gems else true
-	action.Text = if on then (if selected.Slot == "Weapon" then "장착 중" else "벗기") elseif has then "장착하기" else priceText(selected)
-	action.BackgroundColor3 = if on then GREEN elseif has then PAPER elseif afford then GOLD else LINE
-	action.TextColor3 = if has or afford then INK else MUTED
+	note.Text = if selected.QuestReward then "솔로 모험 직업 퀘스트를 끝까지 깨면 무료 획득!"
+		elseif selected.Pass == 0 and not has and RunService:IsStudio() then "상품 ID가 아직 없어 스튜디오 시험용으로 지급돼요"
+		elseif selected.ShotForm then "날아가는 투사체 모양까지 바뀌어요! (피해량은 같음)"
+		elseif selected.Effect then "공격 모션과 이펙트도 바뀌어요! (피해량은 같음)"
+		elseif selected.Slot == "Finisher" then "적을 쓰러뜨리는 순간 상대 화면에도 멋지게 터져요"
+		else "겉모습만 바뀌고 성능은 공정하게 같아요"
+	local afford = if selected.QuestReward then false elseif selected.Gold then gold >= selected.Gold elseif selected.Gems then gems >= selected.Gems else true
+	action.Text = if on then (if selected.Slot == "Weapon" then "장착 중" else "벗기")
+		elseif has then "장착하기"
+		elseif selected.Gems and gems < selected.Gems then priceText(selected) .. " (보석 충전)"
+		else priceText(selected)
+	action.BackgroundColor3 = if on then GREEN elseif has then PAPER elseif afford or selected.Gems then GOLD else LINE
+	action.TextColor3 = if has or afford or selected.Gems then INK else MUTED
 	if closet then
 		paintBig()
 		return
+	end
+	local canTrial = not has and selected.Slot == "Weapon" and not selected.QuestReward and (selected.Pass ~= nil or selected.Gems ~= nil)
+	trialBtn.Visible = canTrial
+	if canTrial then
+		local active = trialId == selected.Id
+		trialBtn.Text = if active then "🎁 1판 무료 체험 적용 중 (누르면 해제)"
+			elseif trialUsed then "오늘 무료 체험 완료 · 영구 소장해 보세요!"
+			else "🎁 오늘 1판 무료로 써 보기 (하루 1회)"
+		trialBtn.BackgroundColor3 = if active then GREEN elseif trialUsed then LINE else PINK
 	end
 	local given = (player:GetAttribute("GiftDay") or 0) >= os.time() // 86400
 	gift.Text = if given then "오늘 선물을 받았어요" else "매일 무료 선물 (" .. Config.Economy.DailyGift .. "골드)"

@@ -3,8 +3,8 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Arenas = {}
-local MAX = 8
-local SPACING = 500
+local MAX = 16
+local SPACING = 550
 
 local templates = ServerStorage:WaitForChild("Maps")
 local folder = Workspace:WaitForChild("Arenas")
@@ -91,6 +91,22 @@ local function buildGround(name: string, center: Vector3)
 	})
 end
 
+function Arenas.setMap(arena, map: string?)
+	local name = if map and templates:FindFirstChild(map) then map else "Castle"
+	if arena.map ~= name then
+		if arena.model then
+			arena.model:Destroy()
+		end
+		local model = templates[name]:Clone()
+		model:TranslateBy(arena.center)
+		buildGround(name, arena.center)
+		model.Parent = folder
+		hingeSeesaws(model)
+		arena.model, arena.map = model, name
+	end
+	return arena
+end
+
 function Arenas.acquire(map: string?)
 	local name = if map and templates:FindFirstChild(map) then map else "Castle"
 	-- 같은 맵이 비어 있으면 그대로 쓰고, 없으면 빈자리의 맵을 바꿉니다
@@ -107,17 +123,7 @@ function Arenas.acquire(map: string?)
 		arena = { center = Vector3.new(SPACING * #pool, 0, 0) }
 		table.insert(pool, arena)
 	end
-	if arena.map ~= name then
-		if arena.model then
-			arena.model:Destroy()
-		end
-		local model = templates[name]:Clone()
-		model:TranslateBy(arena.center)
-		buildGround(name, arena.center)
-		model.Parent = folder
-		hingeSeesaws(model)
-		arena.model, arena.map = model, name
-	end
+	Arenas.setMap(arena, name)
 	arena.busy = true
 	return arena
 end

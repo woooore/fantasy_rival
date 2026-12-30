@@ -1,4 +1,4 @@
--- 골드, 산 물건, 게임패스 확인. 화면에는 플레이어 속성(Attribute)으로 전달합니다
+-- 골드, 보석, 산 물건, 게임패스, 하루 1판 스킨 체험, 천장 뽑기, 모험 성장 저장
 local DataStoreService = game:GetService("DataStoreService")
 local HttpService = game:GetService("HttpService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -7,15 +7,15 @@ local PolicyService = game:GetService("PolicyService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local AdventureConfig = require(ReplicatedStorage.Shared.AdventureConfig)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Items = require(ReplicatedStorage.Shared.Items)
 
 local Profile = {}
 local rng = Random.new()
 local profiles: { [Player]: any } = {}
-Profile.changed = nil :: ((player: Player) -> ())? -- 장착이 바뀌었을 때
+Profile.changed = nil :: ((player: Player) -> ())? -- 장착이나 체험 스킨이 바뀌었을 때
 
--- 게시하지 않은 게임에서는 저장소를 쓸 수 없어 이번 접속 동안만 유지됩니다
 local store: DataStore? = nil
 pcall(function()
 	store = DataStoreService:GetDataStore("ClassArena_v1")
@@ -25,17 +25,43 @@ local function key(player: Player): string
 	return "player_" .. player.UserId
 end
 
+local function todayNumber(): number
+	return os.time() // 86400
+end
+
+local function ensureAdventure(raw: any)
+	local adv = if type(raw) == "table" then raw else {}
+	adv.maxChapter = tonumber(adv.maxChapter) or 0
+	adv.classes = if type(adv.classes) == "table" then adv.classes else {}
+	for _, class in Config.Order do
+		local c = if type(adv.classes[class]) == "table" then adv.classes[class] else {}
+		adv.classes[class] = {
+			kills = tonumber(c.kills) or 0,
+			special = tonumber(c.special) or 0,
+			bosses = tonumber(c.bosses) or 0,
+			boughtAwake = c.boughtAwake == true,
+		}
+	end
+	return adv
+end
+
 local function owns(profile, item): boolean
 	return item.Gold == 0 or profile.passes[item.Id] == true or table.find(profile.data.owned, item.Id) ~= nil
+end
+
+local function grantOwned(profile, id: string)
+	if not table.find(profile.data.owned, id) then
+		table.insert(profile.data.owned, id)
+	end
 end
 
 -- 가지고 있는 것만 골라낸 장착 상태
 local function worn(profile): { [string]: string }
 	local result = {}
-	for key, id in profile.data.equipped do
+	for slotKey, id in profile.data.equipped do
 		local item = Items.ById[id]
-		if item and Items.key(item) == key and owns(profile, item) then
-			result[key] = id
+		if item and Items.key(item) == slotKey and owns(profile, item) then
+			result[slotKey] = id
 		end
 	end
 	return result
@@ -44,14 +70,40 @@ end
 local function publish(player: Player, profile)
 	local list = table.clone(profile.data.owned)
 	for id in profile.passes do
-		table.insert(list, id)
+		if not table.find(list, id) then
+			table.insert(list, id)
+		end
 	end
 	player:SetAttribute("Gold", profile.data.gold)
 	player:SetAttribute("Gems", profile.data.gems)
 	player:SetAttribute("GiftDay", profile.data.giftDay)
 	player:SetAttribute("DrawDay", profile.data.drawDay)
+	player:SetAttribute("TrialDay", profile.data.trialDay)
+	player:SetAttribute("TrialItem", profile.trialItem)
+	player:SetAttribute("AwakeTrialDay", profile.data.awakeTrialDay)
+	player:SetAttribute("AwakeTrialOn", profile.awakeTrial == true)
+	player:SetAttribute("Pity", profile.data.pity)
+	player:SetAttribute("StarterOwned", profile.data.starter == true)
 	player:SetAttribute("Owned", HttpService:JSONEncode(list))
 	player:SetAttribute("Worn", HttpService:JSONEncode(worn(profile)))
+	player:SetAttribute("Adventure", HttpService:JSONEncode(profile.data.adventure))
+end
+
+local function wear(profile, item)
+	profile.data.equipped[Items.key(item)] = item.Id
+end
+
+local function grantStarter(profile)
+	profile.data.starter = true
+	profile.data.gems += Items.StarterPack.Gems
+	profile.data.gold += Items.StarterPack.Gold
+	for _, id in Items.StarterPack.Rewards do
+		grantOwned(profile, id)
+		local item = Items.ById[id]
+		if item then
+			wear(profile, item)
+		end
+	end
 end
 
 -- 게임패스는 저장소가 아니라 로블록스 구매 기록으로 확인합니다
@@ -68,6 +120,16 @@ local function checkPasses(player: Player, profile)
 			end
 		end
 	end
+	if Items.StarterPack.Pass > 0 and not profile.data.starter then
+		local ok, has = pcall(function()
+			return MarketplaceService:UserOwnsGamePassAsync(player.UserId, Items.StarterPack.Pass)
+		end)
+		if ok and has then
+			grantStarter(profile)
+			profile.dirty = true
+			found = true
+		end
+	end
 	if found and profiles[player] == profile then
 		publish(player, profile)
 		if Profile.changed then
@@ -76,7 +138,6 @@ local function checkPasses(player: Player, profile)
 	end
 end
 
--- 유료 뽑기를 할 수 없는 나라나 계정인지 확인합니다. 확인하지 못하면 막아 둡니다
 local function checkPolicy(player: Player, profile)
 	local ok, info = pcall(function()
 		return PolicyService:GetPolicyInfoForPlayerAsync(player)
@@ -90,7 +151,21 @@ local function checkPolicy(player: Player, profile)
 end
 
 function Profile.load(player: Player)
-	local data = { gold = Config.Economy.StartGold, giftDay = 0, drawDay = 0, gems = 0, owned = {}, equipped = {}, receipts = {} }
+	local data = {
+		gold = Config.Economy.StartGold,
+		giftDay = 0,
+		drawDay = 0,
+		trialDay = 0,
+		awakeTrialDay = 0,
+		pity = 0,
+		starter = false,
+		gems = 0,
+		saveSeq = 0,
+		owned = {},
+		equipped = {},
+		receipts = {},
+		adventure = ensureAdventure(nil),
+	}
 	local canSave = false
 	if store then
 		for attempt = 1, 3 do
@@ -103,10 +178,16 @@ function Profile.load(player: Player)
 					data.gold = tonumber(saved.gold) or data.gold
 					data.giftDay = tonumber(saved.giftDay) or 0
 					data.drawDay = tonumber(saved.drawDay) or 0
+					data.trialDay = tonumber(saved.trialDay) or 0
+					data.awakeTrialDay = tonumber(saved.awakeTrialDay) or 0
+					data.pity = tonumber(saved.pity) or 0
+					data.starter = saved.starter == true
 					data.gems = tonumber(saved.gems) or 0
+					data.saveSeq = tonumber(saved.saveSeq) or 0
 					data.receipts = if type(saved.receipts) == "table" then saved.receipts else {}
 					data.owned = if type(saved.owned) == "table" then saved.owned else {}
 					data.equipped = if type(saved.equipped) == "table" then saved.equipped else {}
+					data.adventure = ensureAdventure(saved.adventure)
 				end
 				break
 			elseif attempt < 3 then
@@ -117,7 +198,15 @@ function Profile.load(player: Player)
 	if player.Parent ~= Players then
 		return
 	end
-	local profile = { data = data, passes = {}, canSave = canSave, dirty = false, limited = true }
+	local profile = {
+		data = data,
+		passes = {},
+		canSave = canSave,
+		dirty = false,
+		limited = true,
+		trialItem = nil :: string?,
+		awakeTrial = false,
+	}
 	profiles[player] = profile
 	player:SetAttribute("SaveOn", canSave)
 	publish(player, profile)
@@ -127,13 +216,19 @@ end
 
 function Profile.save(player: Player): boolean
 	local profile = profiles[player]
-	-- 불러오기에 실패했으면 기존 기록을 덮어쓰지 않도록 저장하지 않습니다
 	if not profile or not profile.canSave or not profile.dirty or not store then
 		return false
 	end
 	profile.dirty = false
+	profile.data.saveSeq = (profile.data.saveSeq or 0) + 1
+	local snapshot = profile.data
 	local ok, err = pcall(function()
-		(store :: DataStore):SetAsync(key(player), profile.data)
+		(store :: DataStore):UpdateAsync(key(player), function(old)
+			if type(old) == "table" and (tonumber(old.saveSeq) or 0) > snapshot.saveSeq then
+				return nil -- 더 최신 서버 기록이 있으면 덮어쓰지 않습니다
+			end
+			return snapshot
+		end)
 	end)
 	if not ok then
 		profile.dirty = true
@@ -160,24 +255,47 @@ function Profile.addGold(player: Player, amount: number)
 	end
 end
 
-local function wear(profile, item)
-	profile.data.equipped[Items.key(item)] = item.Id
+function Profile.buyStarter(player: Player): (boolean, string?)
+	local profile = profiles[player]
+	if not profile then
+		return false, "잠시 후 다시 시도해 주세요"
+	elseif profile.data.starter then
+		return false, "스타터 팩은 이미 받았어요"
+	end
+	local pack = Items.StarterPack
+	if pack.Pass > 0 then
+		MarketplaceService:PromptGamePassPurchase(player, pack.Pass)
+		return false, nil
+	elseif RunService:IsStudio() then
+		grantStarter(profile)
+		change(player, profile)
+		return true, "스타터 팩 지급! (형광봉 + 정지 방패 + 150보석 + 1,000골드)"
+	end
+	return false, "아직 판매 준비 중이에요"
 end
 
 function Profile.buy(player: Player, id: any): (boolean, string?)
+	if id == Items.StarterPack.Id then
+		return Profile.buyStarter(player)
+	end
 	local profile = profiles[player]
 	local item = type(id) == "string" and Items.ById[id]
 	if not profile or not item then
 		return false, "잠시 후 다시 시도해 주세요"
 	elseif owns(profile, item) then
 		return false, "이미 가지고 있어요"
+	elseif item.QuestReward then
+		return false, "솔로 모험 직업 퀘스트를 모두 깨면 무료로 얻어요!"
 	end
 	if item.Pass then
 		if item.Pass > 0 then
 			MarketplaceService:PromptGamePassPurchase(player, item.Pass)
-			return false, nil -- 결과는 구매 창이 닫힌 뒤에 처리
+			return false, nil
 		elseif RunService:IsStudio() then
 			profile.passes[item.Id] = true
+			if profile.trialItem == item.Id then
+				profile.trialItem = nil
+			end
 			wear(profile, item)
 			change(player, profile)
 			return true, "상품 ID가 아직 없어요. 스튜디오라 시험용으로 드렸어요"
@@ -189,16 +307,19 @@ function Profile.buy(player: Player, id: any): (boolean, string?)
 			return false, "보석이 " .. (item.Gems - profile.data.gems) .. "개 모자라요"
 		end
 		profile.data.gems -= item.Gems
-		table.insert(profile.data.owned, item.Id)
+		grantOwned(profile, item.Id)
+		if profile.trialItem == item.Id then
+			profile.trialItem = nil
+		end
 		wear(profile, item)
 		change(player, profile)
 		return true, item.Name .. " 구매 완료!"
 	end
-	if profile.data.gold < item.Gold then
-		return false, "골드가 " .. (item.Gold - profile.data.gold) .. " 모자라요"
+	if not item.Gold or profile.data.gold < item.Gold then
+		return false, "골드가 " .. ((item.Gold or 0) - profile.data.gold) .. " 모자라요"
 	end
 	profile.data.gold -= item.Gold
-	table.insert(profile.data.owned, item.Id)
+	grantOwned(profile, item.Id)
 	wear(profile, item)
 	change(player, profile)
 	return true, item.Name .. " 구매 완료!"
@@ -209,9 +330,21 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passI
 	if not purchased or not profile then
 		return
 	end
+	if Items.StarterPack.Pass > 0 and passId == Items.StarterPack.Pass and not profile.data.starter then
+		grantStarter(profile)
+		change(player, profile)
+		if Profile.changed then
+			Profile.changed(player)
+		end
+		ReplicatedStorage.Remotes.Lobby:FireClient(player, "Toast", "첫 결제 스타터 팩 구매 완료! 고마워요")
+		return
+	end
 	for _, item in Items.List do
 		if item.Pass and item.Pass > 0 and item.Pass == passId then
 			profile.passes[item.Id] = true
+			if profile.trialItem == item.Id then
+				profile.trialItem = nil
+			end
 			wear(profile, item)
 			change(player, profile)
 			if Profile.changed then
@@ -222,7 +355,68 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passI
 	end
 end)
 
--- 뽑기. 성공하면 나온 것들의 목록을 돌려줍니다
+---------------------------------------------------------------- 하루 1판 유료 스킨 무료 체험
+function Profile.startTrial(player: Player, id: any, fallbackClass: string?): (boolean, string?, string?)
+	local profile = profiles[player]
+	if not profile then
+		return false, "잠시 후 다시 시도해 주세요", nil
+	end
+	local targetId = if type(id) == "string" and Items.ById[id] then id else Items.TrialDefaults[fallbackClass or "Warrior"]
+	local item = Items.ById[targetId]
+	if not item or item.Slot ~= "Weapon" then
+		return false, "무기 스킨만 체험할 수 있어요", nil
+	end
+	if profile.trialItem == item.Id then
+		profile.trialItem = nil
+		publish(player, profile)
+		if Profile.changed then
+			Profile.changed(player)
+		end
+		return true, "무료 체험 선택을 해제했어요", item.Class
+	end
+	if owns(profile, item) then
+		wear(profile, item)
+		change(player, profile)
+		return true, "이미 보유한 스킨이라 바로 장착했어요!", item.Class
+	end
+	if profile.data.trialDay >= todayNumber() then
+		ReplicatedStorage.Remotes.Lobby:FireClient(player, "TrialOffer", item.Id)
+		return false, "오늘의 1판 무료 체험은 이미 썼어요! 상점에서 영구 소장해 보세요", nil
+	end
+	profile.trialItem = item.Id
+	publish(player, profile)
+	if Profile.changed then
+		Profile.changed(player)
+	end
+	return true, "🎁 [" .. item.Name .. "] 1판 무료 체험 적용! 이번 판 동안 직접 써 볼 수 있어요", item.Class
+end
+
+-- 한 판이 끝났을 때 무료 체험권을 소모하고 구매 유도 팝업을 띄웁니다
+function Profile.consumeTrial(player: Player)
+	local profile = profiles[player]
+	if not profile or not profile.trialItem then
+		return
+	end
+	local usedId = profile.trialItem
+	profile.trialItem = nil
+	local item = Items.ById[usedId]
+	if item and not owns(profile, item) then
+		profile.data.trialDay = todayNumber()
+		change(player, profile)
+		if Profile.changed then
+			Profile.changed(player)
+		end
+		task.delay(0.6, function()
+			if player.Parent == Players then
+				ReplicatedStorage.Remotes.Lobby:FireClient(player, "TrialOffer", usedId)
+			end
+		end)
+	else
+		publish(player, profile)
+	end
+end
+
+---------------------------------------------------------------- 뽑기 (30회 전설 확정 천장 포함)
 function Profile.draw(player: Player, kind: any): (string?, { any }?)
 	local profile = profiles[player]
 	if not profile then
@@ -231,7 +425,7 @@ function Profile.draw(player: Player, kind: any): (string?, { any }?)
 	local data = profile.data
 	local count = 1
 	if kind == "Free" then
-		local today = os.time() // 86400
+		local today = todayNumber()
 		if data.drawDay >= today then
 			return "오늘 무료 뽑기는 이미 했어요", nil
 		end
@@ -242,7 +436,6 @@ function Profile.draw(player: Player, kind: any): (string?, { any }?)
 		end
 		data.gold -= Config.Draw.Gold
 	elseif kind == "Gems" or kind == "Gems10" then
-		-- 보석은 로벅스로 사는 것이라 유료 뽑기 규칙을 따릅니다
 		if profile.limited then
 			return "이 계정에서는 보석 뽑기를 할 수 없어요", nil
 		end
@@ -257,14 +450,19 @@ function Profile.draw(player: Player, kind: any): (string?, { any }?)
 	end
 	local results = {}
 	for i = 1, count do
-		local item = Items.roll(rng)
+		data.pity = (data.pity or 0) + 1
+		local guaranteed = data.pity >= Config.Draw.Pity
+		local item = Items.roll(rng, guaranteed)
+		if item.Draw == "Legendary" then
+			data.pity = 0
+		end
 		if owns(profile, item) then
 			local back = Items.Rarities[item.Draw].Back
 			data.gold += back
-			results[i] = { id = item.Id, back = back }
+			results[i] = { id = item.Id, back = back, pity = guaranteed }
 		else
-			table.insert(data.owned, item.Id)
-			results[i] = { id = item.Id }
+			grantOwned(profile, item.Id)
+			results[i] = { id = item.Id, pity = guaranteed }
 		end
 	end
 	change(player, profile)
@@ -277,7 +475,7 @@ function Profile.buyGems(player: Player, id: any): string?
 		if profile and pack.Id == id then
 			if pack.Product > 0 then
 				MarketplaceService:PromptProductPurchase(player, pack.Product)
-				return nil -- 보석은 아래 ProcessReceipt에서 지급
+				return nil
 			elseif RunService:IsStudio() then
 				profile.data.gems += pack.Gems
 				change(player, profile)
@@ -289,7 +487,6 @@ function Profile.buyGems(player: Player, id: any): string?
 	return nil
 end
 
--- 보석 구매 처리. 저장까지 끝나야 완료로 답하고, 같은 영수증은 한 번만 지급합니다
 MarketplaceService.ProcessReceipt = function(receipt)
 	local player = Players:GetPlayerByUserId(receipt.PlayerId)
 	local profile = player and profiles[player]
@@ -316,25 +513,26 @@ MarketplaceService.ProcessReceipt = function(receipt)
 	return if Profile.save(player) then Enum.ProductPurchaseDecision.PurchaseGranted else Enum.ProductPurchaseDecision.NotProcessedYet
 end
 
--- 이미 장착한 것을 다시 누르면 벗습니다 (무기는 항상 하나를 듭니다)
 function Profile.equip(player: Player, id: any): (boolean, string?)
 	local profile = profiles[player]
 	local item = type(id) == "string" and Items.ById[id]
 	if not profile or not item or not owns(profile, item) then
 		return false, "가지고 있지 않아요"
 	end
-	local key = Items.key(item)
-	if profile.data.equipped[key] == item.Id and item.Slot ~= "Weapon" then
-		profile.data.equipped[key] = nil
+	local slotKey = Items.key(item)
+	if profile.data.equipped[slotKey] == item.Id and item.Slot ~= "Weapon" then
+		profile.data.equipped[slotKey] = nil
 		change(player, profile)
 		return true, item.Name .. " 해제"
+	end
+	if item.Slot == "Weapon" and profile.trialItem and Items.ById[profile.trialItem] and Items.ById[profile.trialItem].Class == item.Class then
+		profile.trialItem = nil
 	end
 	wear(profile, item)
 	change(player, profile)
 	return true, item.Name .. " 장착!"
 end
 
--- 무기만 남기고 모두 벗습니다
 function Profile.undress(player: Player)
 	local profile = profiles[player]
 	if profile then
@@ -349,7 +547,7 @@ end
 
 function Profile.gift(player: Player): (boolean, string)
 	local profile = profiles[player]
-	local today = os.time() // 86400
+	local today = todayNumber()
 	if not profile then
 		return false, "잠시 후 다시 시도해 주세요"
 	elseif profile.data.giftDay >= today then
@@ -361,9 +559,130 @@ function Profile.gift(player: Player): (boolean, string)
 	return true, "무료 선물 " .. Config.Economy.DailyGift .. "골드를 받았어요!"
 end
 
--- 스튜디오에서 아직 로벅스와 연결하지 않은 물건이 몇 개인지 출력 창에 알려 줍니다
+---------------------------------------------------------------- 솔로 모험 성장 & 퀘스트
+function Profile.adventureInfo(player: Player, class: string)
+	local profile = profiles[player]
+	local cfg = AdventureConfig.Classes[class]
+	if not profile or not cfg then
+		return { level = 1, move = false, awake = false, trial = false }
+	end
+	local stats = profile.data.adventure.classes[class]
+	local q1 = stats.boughtAwake or stats[cfg.Quests[1].Stat] >= cfg.Quests[1].Need
+	local q2 = stats.boughtAwake or stats[cfg.Quests[2].Stat] >= cfg.Quests[2].Need
+	local trial = profile.awakeTrial == true
+	return {
+		level = AdventureConfig.levelOf(stats.kills),
+		move = q1 or trial,
+		awake = q2 or trial,
+		trial = trial and not (q1 and q2),
+	}
+end
+
+function Profile.recordAdventure(player: Player, class: string, statName: string, add: number)
+	local profile = profiles[player]
+	local cfg = AdventureConfig.Classes[class]
+	if not profile or not cfg or add <= 0 then
+		return
+	end
+	local stats = profile.data.adventure.classes[class]
+	local before = {}
+	for i, q in cfg.Quests do
+		before[i] = stats[q.Stat] >= q.Need
+	end
+	stats[statName] = (stats[statName] or 0) + add
+	for i, q in cfg.Quests do
+		if not before[i] and stats[q.Stat] >= q.Need then
+			if i == 3 then
+				grantOwned(profile, "Aura_Master")
+			end
+			ReplicatedStorage.Remotes.Lobby:FireClient(player, "Toast", "🎉 퀘스트 완료! " .. q.Reward)
+		end
+	end
+	change(player, profile)
+end
+
+function Profile.clearChapter(player: Player, chapterId: number): boolean
+	local profile = profiles[player]
+	if not profile then
+		return false
+	end
+	local adv = profile.data.adventure
+	local first = chapterId > (adv.maxChapter or 0)
+	if first then
+		adv.maxChapter = chapterId
+	end
+	change(player, profile)
+	return first
+end
+
+function Profile.toggleAwakeTrial(player: Player): (boolean, string)
+	local profile = profiles[player]
+	if not profile then
+		return false, "잠시 후 다시 시도해 주세요"
+	end
+	if profile.awakeTrial then
+		profile.awakeTrial = false
+		publish(player, profile)
+		return true, "모험 각성 체험 선택을 해제했어요"
+	end
+	if profile.data.awakeTrialDay >= todayNumber() then
+		return false, "오늘의 모험 풀각성 무료 체험(1회)은 이미 사용했어요!"
+	end
+	profile.awakeTrial = true
+	publish(player, profile)
+	return true, "🔥 이번 모험 1판 동안 전용 이동기(F)와 각성 스킬이 모두 열립니다!"
+end
+
+function Profile.consumeAwakeTrial(player: Player)
+	local profile = profiles[player]
+	if profile and profile.awakeTrial then
+		profile.awakeTrial = false
+		profile.data.awakeTrialDay = todayNumber()
+		change(player, profile)
+	end
+end
+
+function Profile.buyInstantAwake(player: Player, class: any): (boolean, string)
+	local profile = profiles[player]
+	if not profile or type(class) ~= "string" or not AdventureConfig.Classes[class] then
+		return false, "잠시 후 다시 시도해 주세요"
+	end
+	local stats = profile.data.adventure.classes[class]
+	if stats.boughtAwake then
+		return false, "이미 모든 모험 스킬이 열려 있어요"
+	end
+	local cost = AdventureConfig.InstantAwakeGems
+	if profile.data.gems < cost then
+		return false, "보석이 " .. (cost - profile.data.gems) .. "개 모자라요"
+	end
+	profile.data.gems -= cost
+	stats.boughtAwake = true
+	change(player, profile)
+	return true, Config.Classes[class].Name .. " 모험 전용 이동기(F) + 각성 스킬 즉시 해금 완료!"
+end
+
+function Profile.spendRevive(player: Player, useGems: boolean): (boolean, string?)
+	local profile = profiles[player]
+	if not profile then
+		return false, "잠시 후 다시 시도해 주세요"
+	end
+	if useGems then
+		if profile.data.gems < AdventureConfig.ReviveGems then
+			return false, "보석이 부족해요"
+		end
+		profile.data.gems -= AdventureConfig.ReviveGems
+	else
+		if profile.data.gold < AdventureConfig.ReviveGold then
+			return false, "골드가 부족해요"
+		end
+		profile.data.gold -= AdventureConfig.ReviveGold
+	end
+	change(player, profile)
+	return true, nil
+end
+
 if RunService:IsStudio() then
-	local missing = 0
+	local missing = if Items.StarterPack.Pass == 0 then 1 else 0
 	for _, item in Items.List do
 		missing += if item.Pass == 0 then 1 else 0
 	end
@@ -377,7 +696,14 @@ end
 
 function Profile.look(player: Player, class: string)
 	local profile = profiles[player]
-	return Items.look(if profile then worn(profile) else {}, class)
+	local current = Items.look(if profile then worn(profile) else {}, class)
+	if profile and profile.trialItem then
+		local trial = Items.ById[profile.trialItem]
+		if trial and trial.Slot == "Weapon" and trial.Class == class and not owns(profile, trial) then
+			current.Weapon = trial.Id
+		end
+	end
+	return current
 end
 
 task.spawn(function()

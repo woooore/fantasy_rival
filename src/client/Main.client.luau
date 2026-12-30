@@ -29,10 +29,12 @@ local KEYS = {
 	[Enum.UserInputType.MouseButton2] = "Secondary",
 	[Enum.KeyCode.Q] = "Skill1",
 	[Enum.KeyCode.E] = "Skill2",
+	[Enum.KeyCode.F] = "Skill3",
 	[Enum.KeyCode.ButtonR2] = "Primary",
 	[Enum.KeyCode.ButtonL2] = "Secondary",
 	[Enum.KeyCode.ButtonL1] = "Skill1",
 	[Enum.KeyCode.ButtonR1] = "Skill2",
+	[Enum.KeyCode.ButtonY] = "Skill3",
 }
 
 local function parts(): (Model?, BasePart?, Humanoid?)

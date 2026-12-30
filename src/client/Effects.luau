@@ -281,10 +281,20 @@ function Effects.updateRigs(dt: number)
 	for i, part in CollectionService:GetTagged("Aurora") do
 		part.Color = Color3.fromHSV((part:GetAttribute("Hue") or 0.58) + 0.2 * math.sin(os.clock() * 1.6 + i * 0.7), 0.6, 1)
 	end
-	-- 새로 생긴 전투원을 찾습니다
+	-- 새로 생긴 전투원을 찾습니다 (내 카메라 주변 투기장/대기실만 추적해 멀리 떨어진 투기장 부하를 막습니다)
+	local camPos = Workspace.CurrentCamera.CFrame.Position
+	for model in rigs do
+		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and (root.Position - camPos).Magnitude > 300 then
+			rigs[model] = nil
+		end
+	end
 	for _, child in Workspace:GetChildren() do
 		if child:IsA("Model") and not rigs[child] and child:GetAttribute("Class") then
-			getRig(child)
+			local root = child:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if root and (root.Position - camPos).Magnitude <= 280 then
+				getRig(child)
+			end
 		end
 	end
 end
@@ -299,20 +309,100 @@ local SHOTS = {
 	Fireball = { Color3.fromRGB(255, 130, 50), Vector3.new(1.6, 1.6, 1.6) },
 }
 
-local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: string, gravity: number, effect: string?)
-	local color, size = SHOTS[kind][1], SHOTS[kind][2]
+local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: string, gravity: number, effect: string?, shotForm: string?)
+	local color, size = (SHOTS[kind] or SHOTS.Arrow)[1], (SHOTS[kind] or SHOTS.Arrow)[2]
 	-- 느려지게 하는 얼음 기술은 알아보기 쉽게 원래 모습을 지킵니다
-	local skin = if kind ~= "Frost" and kind ~= "IceBall" then ShotSkins.get(effect) else nil
+	local icy = kind == "Frost" or kind == "IceBall"
+	local custom = if not icy then shotForm else nil
+	local skin = if not icy then ShotSkins.get(effect) else nil
 	if skin then
 		color = skin.Second
 	end
+	if custom == "Stone" then
+		color = Color3.fromRGB(145, 142, 138)
+		size = if kind == "Dagger" then Vector3.new(0.7, 0.75, 1.35) else Vector3.new(1.15, 0.95, 1.2)
+	elseif custom == "Pizza" then
+		color = if kind == "Dagger" then Color3.fromRGB(255, 135, 40) else Color3.fromRGB(255, 205, 85)
+		size = if kind == "Dagger" then Vector3.new(0.45, 0.45, 2.1) else Vector3.new(1.6, 0.2, 1.8)
+	elseif custom == "Card" then
+		color = Color3.fromRGB(245, 245, 255)
+		size = Vector3.new(1.1, 0.08, 1.65)
+	elseif custom == "Note" then
+		color = Color3.fromRGB(95, 245, 255)
+		size = Vector3.new(0.7, 0.7, 0.7)
+	elseif custom == "Heart" then
+		color = Color3.fromRGB(255, 105, 165)
+		size = Vector3.new(0.22, 0.22, 2.6)
+	elseif custom == "Boba" then
+		color = Color3.fromRGB(58, 38, 28)
+		size = Vector3.new(1.75, 1.75, 1.75)
+	elseif custom == "StarCandy" then
+		color = Color3.fromRGB(255, 215, 95)
+		size = Vector3.new(1.45, 1.45, 1.45)
+	elseif custom == "Signal" then
+		local palette = { Color3.fromRGB(255, 70, 70), Color3.fromRGB(255, 215, 65), Color3.fromRGB(70, 235, 110) }
+		color = palette[(id % 3) + 1]
+		size = Vector3.new(1.6, 1.6, 1.6)
+	elseif kind == "Wave" then
+		color = Color3.fromRGB(255, 200, 85)
+		size = Vector3.new(4.2, 0.35, 1.4)
+	end
+
 	local shaft = effectPart(size, CFrame.lookAt(origin, origin + velocity), color)
 	local width = if kind == "Fireball" then 0.7 elseif kind == "Shuriken" then 0.55 elseif kind == "Dagger" then 0.3 elseif kind == "IceBall" then 1.2 else 0.12
 	local extra: Part? = nil
 	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 	a0.Position, a1.Position = Vector3.new(0, width, size.Z * 0.4), Vector3.new(0, -width, size.Z * 0.4)
-	if kind == "Shuriken" then
-		-- 빛나는 날 두 개를 십자로 겹쳐 크게 보이게 합니다
+
+	if custom == "Stone" then
+		shaft.Material = Enum.Material.Slate
+		extra = effectPart(size * 0.85, shaft.CFrame, Color3.fromRGB(118, 115, 112))
+		extra.Material = Enum.Material.Slate
+		extra.Parent = shaft
+	elseif custom == "Pizza" then
+		shaft.Material = Enum.Material.SmoothPlastic
+		if kind == "Dagger" then
+			-- 통당근 + 초록 꼭지
+			extra = effectPart(Vector3.new(0.32, 0.32, 0.65), shaft.CFrame, Color3.fromRGB(80, 180, 75))
+			extra.Material = Enum.Material.SmoothPlastic
+			extra.Parent = shaft
+		else
+			-- 페퍼로니 토핑
+			extra = effectPart(Vector3.new(0.55, 0.28, 0.55), shaft.CFrame, Color3.fromRGB(220, 55, 45))
+			extra.Shape = Enum.PartType.Cylinder
+			extra.Material = Enum.Material.SmoothPlastic
+			extra.Parent = shaft
+		end
+	elseif custom == "Card" then
+		extra = effectPart(Vector3.new(0.45, 0.12, 0.45), shaft.CFrame, Color3.fromRGB(255, 75, 165))
+		extra.Parent = shaft
+	elseif custom == "Note" then
+		shaft.Shape = Enum.PartType.Ball
+		extra = effectPart(Vector3.new(0.18, 1.3, 0.55), shaft.CFrame, Color3.fromRGB(255, 90, 205))
+		extra.Parent = shaft
+	elseif custom == "Heart" then
+		extra = effectPart(Vector3.new(0.75, 0.75, 0.75), shaft.CFrame, Color3.fromRGB(255, 85, 150))
+		extra.Shape = Enum.PartType.Ball
+		extra.Parent = shaft
+	elseif custom == "Boba" then
+		shaft.Shape = Enum.PartType.Ball
+		shaft.Material = Enum.Material.SmoothPlastic
+		extra = effectPart(Vector3.one * 0.55, shaft.CFrame, Color3.fromRGB(255, 225, 195))
+		extra.Shape = Enum.PartType.Ball
+		extra.Transparency = 0.35
+		extra.Parent = shaft
+	elseif custom == "StarCandy" then
+		shaft.Shape = Enum.PartType.Ball
+		extra = effectPart(Vector3.new(0.45, 2.1, 2.1), shaft.CFrame, Color3.fromRGB(255, 125, 195))
+		extra.Parent = shaft
+	elseif custom == "Signal" then
+		shaft.Shape = Enum.PartType.Ball
+		local light = Instance.new("PointLight")
+		light.Color = color
+		light.Range = 14
+		light.Brightness = 3
+		light.Parent = shaft
+	elseif kind == "Shuriken" then
 		extra = effectPart(Vector3.new(0.55, 0.16, 2.6), shaft.CFrame, Color3.new(1, 1, 1))
 		extra.Parent = shaft
 		local light = Instance.new("PointLight")
@@ -321,12 +411,10 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 		light.Brightness = 2.5
 		light.Parent = shaft
 	elseif kind == "Dagger" then
-		-- 짧은 칼날에 손잡이를 붙여 빙글빙글 돌며 날아갑니다
 		extra = effectPart(Vector3.new(0.3, 0.32, 0.9), shaft.CFrame, Color3.fromRGB(70, 45, 90))
 		extra.Material = Enum.Material.Fabric
 		extra.Parent = shaft
 	elseif kind == "IceBall" then
-		-- 얼음 덩이 두 개를 엇갈려 겹쳐 울퉁불퉁한 덩어리로 만듭니다
 		shaft.Material = Enum.Material.Ice
 		extra = effectPart(size * 0.95, shaft.CFrame, Color3.fromRGB(215, 245, 255))
 		extra.Material = Enum.Material.Ice
@@ -351,7 +439,7 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 	trail.Transparency = NumberSequence.new(0.35, 1)
 	trail.Lifetime = if kind == "IceBall" then 0.45 elseif kind == "Shuriken" or kind == "Dagger" then 0.32 else 0.22
 	trail.FaceCamera = true
-	trail.LightEmission = 0.6
+	trail.LightEmission = if custom == "Stone" or custom == "Boba" then 0.15 else 0.6
 	trail.Parent = shaft
 	local skinParts, skinUpdate = nil, nil
 	if skin and effect then
@@ -362,7 +450,8 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 	end
 	arrows[id] = {
 		skinParts = skinParts, skinUpdate = skinUpdate, effect = if skin then effect else nil, boom = kind == "Fireball",
-		part = shaft, pos = origin, vel = velocity, gravity = gravity, extra = extra, ice = kind == "IceBall", dagger = kind == "Dagger", life = Config.ArrowLife + 0.5,
+		part = shaft, pos = origin, vel = velocity, gravity = gravity, extra = extra, custom = custom,
+		ice = kind == "IceBall" or custom == "Stone", dagger = kind == "Dagger", life = Config.ArrowLife + 0.5,
 	}
 end
 
@@ -555,6 +644,74 @@ function handlers.GuardBreak(model: Model?)
 	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if root then
 		sound("Break", root.Position)
+	end
+end
+
+-- 적을 쓰러뜨렸을 때 터지는 유료/뽑기 처치 연출
+function handlers.Finisher(position: Vector3, finisherId: string?)
+	if finisherId == "Finisher_Tomb" then
+		local stone = effectPart(Vector3.new(3.2, 4.2, 1.1), CFrame.new(position + Vector3.new(0, 14, 0)), Color3.fromRGB(138, 142, 152))
+		stone.Material = Enum.Material.Slate
+		TweenService:Create(stone, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Position = position + Vector3.new(0, 0.2, 0),
+		}):Play()
+		task.delay(0.24, function()
+			sound("Slam", position)
+			local ring = effectPart(Vector3.new(0.35, 2, 2), CFrame.new(position - Vector3.new(0, 2, 0)) * CFrame.Angles(0, 0, rad(90)), Color3.fromRGB(200, 195, 185))
+			ring.Shape = Enum.PartType.Cylinder
+			ring.Material = Enum.Material.SmoothPlastic
+			TweenService:Create(ring, TweenInfo.new(0.45), { Size = Vector3.new(0.2, 14, 14), Transparency = 1 }):Play()
+			Debris:AddItem(ring, 0.5)
+		end)
+		task.delay(2.6, function()
+			if stone.Parent then
+				TweenService:Create(stone, TweenInfo.new(0.5), { Transparency = 1 }):Play()
+			end
+		end)
+		Debris:AddItem(stone, 3.2)
+	elseif finisherId == "Finisher_Coin" then
+		sound("Head", position)
+		for i = 1, 18 do
+			local a = i / 18 * math.pi * 2
+			local coin = effectPart(Vector3.new(0.18, 0.9, 0.9), CFrame.new(position) * CFrame.Angles(math.random() * 3, a, 0), Color3.fromRGB(255, 210, 65))
+			coin.Shape = Enum.PartType.Cylinder
+			local target = position + Vector3.new(math.cos(a) * (4 + math.random() * 5), 5 + math.random() * 5, math.sin(a) * (4 + math.random() * 5))
+			TweenService:Create(coin, TweenInfo.new(0.65, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Position = target, Transparency = 1,
+			}):Play()
+			Debris:AddItem(coin, 0.7)
+		end
+	elseif finisherId == "Finisher_Meteor" then
+		sound("Explode", position)
+		local beam = effectPart(Vector3.new(44, 5.5, 5.5), CFrame.new(position + Vector3.new(0, 18, 0)) * CFrame.Angles(0, 0, rad(90)), Color3.fromRGB(155, 110, 255))
+		beam.Shape = Enum.PartType.Cylinder
+		beam.Transparency = 0.2
+		TweenService:Create(beam, TweenInfo.new(0.65, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = Vector3.new(48, 0.4, 0.4), Transparency = 1,
+		}):Play()
+		Debris:AddItem(beam, 0.7)
+		local ring = effectPart(Vector3.new(0.4, 2, 2), CFrame.new(position - Vector3.new(0, 2, 0)) * CFrame.Angles(0, 0, rad(90)), Color3.fromRGB(115, 235, 255))
+		ring.Shape = Enum.PartType.Cylinder
+		TweenService:Create(ring, TweenInfo.new(0.55), { Size = Vector3.new(0.2, 18, 18), Transparency = 1 }):Play()
+		Debris:AddItem(ring, 0.6)
+	elseif finisherId == "Finisher_Firework" then
+		local rocket = effectPart(Vector3.new(0.5, 1.4, 0.5), CFrame.new(position), Color3.fromRGB(255, 95, 205))
+		local top = position + Vector3.new(0, 15, 0)
+		TweenService:Create(rocket, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = top }):Play()
+		Debris:AddItem(rocket, 0.35)
+		task.delay(0.32, function()
+			sound("Explode", top)
+			local colors = { Color3.fromRGB(255, 90, 205), Color3.fromRGB(95, 245, 255), Color3.fromRGB(255, 225, 95) }
+			for i = 1, 22 do
+				local dir = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5).Unit * (7 + math.random() * 6)
+				local spark = effectPart(Vector3.one * 0.85, CFrame.new(top), colors[(i % #colors) + 1])
+				spark.Shape = Enum.PartType.Ball
+				TweenService:Create(spark, TweenInfo.new(0.65, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					Position = top + dir, Size = Vector3.one * 0.15, Transparency = 1,
+				}):Play()
+				Debris:AddItem(spark, 0.7)
+			end
+		end)
 	end
 end
 

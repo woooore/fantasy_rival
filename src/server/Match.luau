@@ -1,4 +1,5 @@
--- 플레이어 대전 하나의 진행 (한 팀에 1명, 3명, 4명, 5명): 직업 선택 -> 카운트다운 -> 전투 -> 결과. 여러 개가 동시에 돌아갑니다
+-- 플레이어 대전 하나의 진행 (1대1, 3대3, 4대4, 5대5): 맵 투표 -> 로딩 -> 직업 선택 -> 카운트다운 -> 전투 -> 결과
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -14,10 +15,35 @@ local Profile = require(script.Parent.Profile)
 local Match = {}
 local rng = Random.new()
 local nextId = 0
-local bots = {} -- 모든 대전의 봇
-local left: { [Player]: boolean } = {} -- 나가기를 누른 사람
+local bots = {}
+local left: { [Player]: boolean } = {}
+local activeVotes: { [string]: { state: Folder, choices: { [Player]: string } } } = {}
 
 type Team = { players: { Player }, bots: number, name: string, wins: number }
+
+local function publishVotes(session)
+	local counts = {}
+	for _, mapId in Config.MapOrder do
+		counts[mapId] = 0
+	end
+	for player, mapId in session.choices do
+		if player.Parent == Players and counts[mapId] ~= nil then
+			counts[mapId] += 1
+		end
+	end
+	session.state:SetAttribute("Votes", HttpService:JSONEncode(counts))
+end
+
+function Match.vote(player: Player, mapId: any)
+	local matchId = player:GetAttribute("MatchId")
+	local session = if type(matchId) == "string" then activeVotes[matchId] else nil
+	if not session or type(mapId) ~= "string" or not table.find(Config.MapOrder, mapId) then
+		return
+	end
+	session.choices[player] = mapId
+	player:SetAttribute("VotedMap", mapId)
+	publishVotes(session)
+end
 
 function Match.leave(player: Player)
 	if player:GetAttribute("MatchId") then
@@ -31,10 +57,15 @@ function Match.step()
 	end
 end
 
-function Match.sendBack(player: Player)
+function Match.sendBack(player: Player, usedTrial: boolean?)
 	left[player] = nil
 	if player.Parent == Players then
 		player:SetAttribute("MatchId", nil)
+		player:SetAttribute("MatchTeam", nil)
+		player:SetAttribute("VotedMap", nil)
+		if usedTrial then
+			Profile.consumeTrial(player)
+		end
 		task.spawn(Lobby.spawn, player)
 	end
 end
@@ -50,7 +81,8 @@ local sendBack, removeCharacter = Match.sendBack, Match.removeCharacter
 
 local function run(mode: string, teams: { Team }, size: number, arena, state: Folder)
 	local rules = Config.Match
-	local everyone: { Player } = {} -- 효과를 받을 사람 목록 (나가면 빠짐)
+	local everyone: { Player } = {}
+	local fought = false
 	for _, team in teams do
 		for _, player in team.players do
 			table.insert(everyone, player)
@@ -63,7 +95,6 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 		state:SetAttribute("Message", message)
 		state:SetAttribute("EndsAt", if seconds then Workspace:GetServerTimeNow() + seconds else 0)
 	end
-	-- 나간 사람을 정리하고, 양 팀에 아직 싸울 사람이 있는지 확인합니다
 	local function check(): boolean
 		for _, team in teams do
 			for i = #team.players, 1, -1 do
@@ -82,7 +113,7 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 					if player.Parent == Players then
 						removeCharacter(player)
 					end
-					sendBack(player)
+					sendBack(player, fought)
 				end
 			end
 		end
@@ -124,14 +155,13 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 		end
 		local root = model:WaitForChild("HumanoidRootPart") :: BasePart
 		model:PivotTo(spot)
-		root.Anchored = player ~= nil -- 카운트다운 동안 고정
+		root.Anchored = player ~= nil
 		local f = Combat.newFighter(match, t, model, class, player, player and Profile.look(player, class))
 		model:SetAttribute("Label", if player then player.DisplayName else "봇")
 		if not player then
 			table.insert(bots, Bot.new(f))
 		end
 	end
-	-- 팀별로 남은 사람 수와 체력 비율
 	local function standing(): ({ number }, { number })
 		local alive, health = { 0, 0 }, { 0, 0 }
 		for _, f in match.fighters do
@@ -143,7 +173,6 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 		return alive, health
 	end
 	local function playRound(): number?
-		-- 캐릭터는 한꺼번에 불러옵니다
 		local pending = 0
 		for t, team in teams do
 			local count = #team.players + team.bots
@@ -163,12 +192,15 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 			task.wait()
 		end
 		phase("Countdown", "준비!", rules.Countdown)
-		pause(rules.Countdown)
+		if not pause(rules.Countdown) then
+			return nil
+		end
 		for _, f in match.fighters do
 			if f.player and f.root.Parent then
 				f.root.Anchored = false
 			end
 		end
+		fought = true
 		match.live = true
 		phase("Fight", "", rules.RoundTime)
 		local ends = os.clock() + rules.RoundTime
@@ -200,7 +232,65 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 	local reward = Config.Economy[mode]
 	local complete = true
 	local ok, err = pcall(function()
+		-- 1라운드 시작 전 사용자 맵 투표 (투표된 맵들 중에서 무작위 추첨)
+		local voteSession = { state = state, choices = {} :: { [Player]: string } }
+		for _, p in everyone do
+			if Lobby.maps[p] and table.find(Config.MapOrder, Lobby.maps[p]) then
+				voteSession.choices[p] = Lobby.maps[p]
+				p:SetAttribute("VotedMap", Lobby.maps[p])
+			else
+				p:SetAttribute("VotedMap", nil)
+			end
+		end
+		activeVotes[state.Name] = voteSession
+		publishVotes(voteSession)
+		phase("Vote", "전장 맵 투표! 투표된 맵 중에서 무작위로 정해집니다", rules.VoteTime)
+		local voteStart = os.clock()
+		local voteDeadline = voteStart + rules.VoteTime
+		local shortened = false
+		while os.clock() < voteDeadline do
+			if not check() then
+				complete = false
+				break
+			end
+			local votedCount = 0
+			for _, p in everyone do
+				if voteSession.choices[p] then
+					votedCount += 1
+				end
+			end
+			if not shortened and votedCount >= #everyone and os.clock() - voteStart > 1.2 then
+				shortened = true
+				voteDeadline = math.min(voteDeadline, os.clock() + 1.0)
+				state:SetAttribute("EndsAt", Workspace:GetServerTimeNow() + 1.0)
+			end
+			task.wait(0.1)
+		end
+		activeVotes[state.Name] = nil
+		if complete then
+			local ballots = {}
+			for _, p in everyone do
+				local pick = voteSession.choices[p]
+				if pick and table.find(Config.MapOrder, pick) then
+					table.insert(ballots, pick)
+				end
+			end
+			local chosenMap = if #ballots > 0
+				then ballots[rng:NextInteger(1, #ballots)]
+				else Config.MapOrder[rng:NextInteger(1, #Config.MapOrder)]
+			Arenas.setMap(arena, chosenMap)
+			state:SetAttribute("Center", arena.center)
+			state:SetAttribute("Map", arena.map)
+			phase("Loading", "결정된 전장: " .. Config.Maps[arena.map].Name, 1.6)
+			if not pause(1.6) then
+				complete = false
+			end
+		end
+
 		for round = 1, rules.MaxRounds do
+			if not complete then
+				break
+			end
 			state:SetAttribute("Round", round)
 			phase("Pick", Config.Maps[arena.map].Name .. (if round > 1 then ": 직업을 바꿀 수 있어요" else ": 직업을 고르세요"), rules.PickTime)
 			if not pause(rules.PickTime) then
@@ -232,6 +322,7 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 			end
 		end
 	end)
+	activeVotes[state.Name] = nil
 	if not ok then
 		warn("대전 진행 오류:", err)
 	end
@@ -242,7 +333,6 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 	if ok and complete then
 		champion = if teams[1].wins > teams[2].wins then 1 elseif teams[2].wins > teams[1].wins then 2 else nil
 	elseif ok then
-		-- 상대 팀이 모두 나갔을 때
 		champion = if #teams[1].players > 0 then 1 elseif #teams[2].players > 0 then 2 else nil
 	end
 	if #everyone > 0 then
@@ -263,13 +353,12 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 			task.wait(0.1)
 		end
 		for _, player in table.clone(everyone) do
-			sendBack(player)
+			sendBack(player, fought)
 		end
 	end
 	Combat.endMatch(match)
 end
 
--- lineup: 팀별 사람 목록. size보다 모자란 자리는 봇이 채웁니다. 시작에 성공하면 true
 function Match.start(mode: string, lineup: { { Player } }, size: number, map: string): boolean
 	local arena = Arenas.acquire(map)
 	if not arena then
@@ -278,7 +367,8 @@ function Match.start(mode: string, lineup: { { Player } }, size: number, map: st
 	nextId += 1
 	local state = Instance.new("Folder")
 	state.Name = tostring(nextId)
-	state:SetAttribute("Phase", "Loading")
+	state:SetAttribute("Phase", "Vote")
+	state:SetAttribute("Mode", mode)
 	state:SetAttribute("Center", arena.center)
 	state:SetAttribute("Map", arena.map)
 	state.Parent = ReplicatedStorage.Matches
@@ -306,10 +396,11 @@ function Match.start(mode: string, lineup: { { Player } }, size: number, map: st
 			warn("대전 정리 오류:", err)
 			for _, player in all do
 				if player:GetAttribute("MatchId") == state.Name then
-					sendBack(player)
+					sendBack(player, false)
 				end
 			end
 		end
+		activeVotes[state.Name] = nil
 		Arenas.release(arena)
 		state:Destroy()
 	end)
