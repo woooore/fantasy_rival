@@ -1,12 +1,13 @@
 # Class Arena (가제)
 
-직업을 골라 1대1부터 5대5까지 싸우는 로블록스 게임. 3라운드를 먼저 이기면 승리하고, 라운드 사이에 직업을 바꿀 수 있습니다.
+직업을 골라 1대1부터 5대5까지 싸우는 로블록스 게임. 3라운드를 먼저 이기면 승리하고, 라운드 사이에 직업을 바꿀 수 있습니다. 혼자 연습할 때는 라운드 없이 언제든 바꿀 수 있습니다.
 
 ## 실행
 1. `build` 폴더를 만들고 `rojo build -o build/ClassArena.rbxl`로 게임 파일을 만든 뒤(Rojo 7.8 필요), 그 파일을 로블록스 스튜디오로 열고 F5를 누릅니다.
 2. 대기실에서 문이나 왼쪽 버튼으로 모드를 고릅니다.
-   - **결투장(PVP)**: 1대1, 3대3, 4대4, 5대5. 같은 서버의 사람을 파티에 초대하면 같은 팀이 됩니다. 팀전은 빈자리를 봇으로 채워 혼자서도 시작할 수 있습니다.
-   - **훈련장**: 봇과 1대1
+   - **플레이어와 대전**: 1대1, 3대3, 4대4, 5대5. 같은 서버의 사람을 파티에 초대하면 같은 팀이 됩니다. 팀전은 빈자리를 봇으로 채워 혼자서도 시작할 수 있습니다.
+   - **혼자 연습**: 봇과 싸우거나 과녁을 맞힙니다. 쓰러졌을 때나 M을 눌렀을 때 직업, 상대, 맵을 바로 바꿀 수 있습니다
+   - **내 옷장**: 가진 무기와 옷을 골라 입기
    - **상점**: 로벅스(게임패스)와 골드로 무기, 방패, 모자, 갑옷, 오라 구매
    - **뽑기**: 하루 한 번 무료. 골드나 보석(로벅스로 삼)으로 더 뽑을 수 있고, 모든 확률이 화면에 나옵니다
 3. 대전 중 M을 누르면 대기실로 나갈 수 있습니다.
@@ -36,8 +37,9 @@
 
 ## 고칠 곳
 - 밸런스 수치: `src/shared/Config.luau`
-- 맵: 성과 대기실은 `tools/make_map.py`, 주차타워·협곡·설산·물놀이장은 `tools/themes.py`를 고친 뒤 `python tools/make_map.py`. 산과 강의 높이표는 `src/server/ground`에 저장됩니다. 이름과 하늘빛은 `Config.luau`의 `Maps`
+- 맵: 성, 대기실, 과녁 연습장은 `tools/make_map.py`, 주차타워·협곡·설산·물놀이장은 `tools/themes.py`를 고친 뒤 `python tools/make_map.py`. 산과 강의 높이표는 `src/server/ground`에 저장됩니다. 이름과 하늘빛은 `Config.luau`의 `Maps`
 - 상점 물건: `src/shared/Items.luau`, 생김새: `src/shared/Cosmetics.luau`, 전설 무기 이펙트: `src/client/ShotSkins.luau`, 골드 보상: `Config.luau`의 `Economy`
+- 과녁 위치와 움직임: `src/server/Practice.luau`의 `TARGETS`
 - 새 직업 기술: `src/server/Combat.luau`의 `handlers`
 
 고친 뒤 `rojo build -o build/ClassArena.rbxl`로 다시 만듭니다.

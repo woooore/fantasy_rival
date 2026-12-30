@@ -8,6 +8,7 @@ local CameraRig = {}
 
 local yaw, pitch = 0, math.rad(-8)
 local active = false
+local menuOpen = false -- 메뉴를 고르는 동안에는 시점을 돌리지 않습니다
 local zoom = 0 -- 활을 당기면 살짝 확대
 local shake = 0
 local SENSITIVITY = 0.0042
@@ -19,7 +20,7 @@ params.FilterDescendantsInstances = { Workspace:WaitForChild("Arenas"), Workspac
 params.IgnoreWater = true
 
 UserInputService.InputChanged:Connect(function(input, processed)
-	if not active then
+	if not active or menuOpen then
 		return
 	end
 	if input.UserInputType == Enum.UserInputType.MouseMovement then
@@ -77,6 +78,7 @@ end
 
 function CameraRig.update(dt: number, root: BasePart?, hum: Humanoid?, center: Vector3, freeMouse: boolean)
 	inLobby = false
+	menuOpen = freeMouse
 	local camera = Workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
 	if not active or not root or not hum then

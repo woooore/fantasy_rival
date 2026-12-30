@@ -6,7 +6,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Draw = require(script.Parent.Draw)
-local MapPicker = require(script.Parent.MapPicker)
+local Practice = require(script.Parent.PracticePanel)
 local Pvp = require(script.Parent.PvpPanel)
 local Shop = require(script.Parent.Shop)
 local Ui = require(script.Parent.Ui)
@@ -19,7 +19,7 @@ local LEFT, TOP = Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
 
 local Menu = {}
 Menu.paused = false -- 대전 중 메뉴를 열어 마우스가 풀린 상태
-local open: string? = nil -- "PVP" | "Practice" | "Class" | "Shop" | "Draw" | "RPG"
+local open: string? = nil -- "PVP" | "Practice" | "Class" | "Closet" | "Shop" | "Draw"
 local picked = "Warrior"
 
 local gui = Ui.screen("Menu", 5)
@@ -53,14 +53,14 @@ local purse = text(home, {
 round(purse, 10)
 Ui.scaled(purse)
 
-local side = make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 20, 0.5, 0), Size = UDim2.fromOffset(170, 330), BackgroundTransparency = 1 }, home)
+local side = make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 20, 0.5, 0), Size = UDim2.fromOffset(170, 396), BackgroundTransparency = 1 }, home)
 Ui.scaled(side)
 local function show(screen: string?)
 	open = screen
 end
-for i, item in { { "PVP", "결투장" }, { "Practice", "훈련장" }, { "Class", "직업" }, { "Shop", "상점" }, { "Draw", "뽑기" } } do
+for i, item in { { "PVP", "플레이어와 대전" }, { "Practice", "혼자 연습" }, { "Class", "직업" }, { "Closet", "내 옷장" }, { "Shop", "상점" }, { "Draw", "뽑기" } } do
 	button(side, {
-		Position = UDim2.fromOffset(0, (i - 1) * 66), Size = UDim2.fromOffset(170, 56), Text = item[2],
+		Position = UDim2.fromOffset(0, (i - 1) * 66), Size = UDim2.fromOffset(170, 56), Text = item[2], TextSize = 18,
 		BackgroundColor3 = if i == 1 then GOLD else INK, TextColor3 = if i == 1 then INK else PAPER, BackgroundTransparency = if i == 1 then 0 else 0.15,
 	}, function()
 		show(if open == item[1] then nil else item[1])
@@ -80,7 +80,7 @@ local fillButton = button(queueBar, { AnchorPoint = Vector2.new(1, 0.5), Positio
 end)
 
 ---------------------------------------------------------------- 직업 카드 (대기실, 라운드 사이에 공용)
-local classPanel = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Size = UDim2.fromOffset(912, 540), BackgroundTransparency = 1, Visible = false }, gui)
+local classPanel = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Size = UDim2.fromOffset(912, 466), BackgroundTransparency = 1, Visible = false }, gui)
 Ui.scaled(classPanel)
 local classTitle = text(classPanel, { Size = UDim2.new(1, 0, 0, 40), TextSize = 30, Font = Enum.Font.GothamBlack, TextStrokeTransparency = 0.5 })
 local strokes = {}
@@ -89,6 +89,11 @@ local function paint()
 		stroke.Color = if id == picked then GOLD else LINE
 		stroke.Thickness = if id == picked then 3 else 1
 	end
+end
+local function pick(id: string)
+	picked = id
+	Remote:FireServer("Pick", id)
+	paint()
 end
 for i, id in Config.Order do
 	local class = Config.Classes[id]
@@ -110,19 +115,12 @@ for i, id in Config.Order do
 		}, "\n"),
 	})
 	card.Activated:Connect(function()
-		picked = id
-		Remote:FireServer("Pick", id)
-		paint()
+		pick(id)
 	end)
 end
 paint()
-local mapRow = MapPicker.new(classPanel, 392, 912, 58, 0)
-local START = { Practice = "연습 시작", Class = "확인" }
-local startButton = button(classPanel, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(300, 64), TextSize = 25 }, function()
+local startButton = button(classPanel, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(300, 64), Text = "확인", TextSize = 25 }, function()
 	Remote:FireServer("Pick", picked)
-	if open == "Practice" then
-		Remote:FireServer("Practice")
-	end
 	show(nil)
 end)
 local closeClass = button(classPanel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.fromOffset(84, 38), Text = "닫기", TextSize = 16, BackgroundColor3 = INK, TextColor3 = PAPER }, function()
@@ -138,6 +136,11 @@ Shop.gems = function()
 end
 Pvp.onClose = Shop.close
 Pvp.toast = Menu.toast
+Practice.onPick = pick
+Practice.onClose = function()
+	Menu.paused = false
+	show(nil)
+end
 
 ---------------------------------------------------------------- 대전 중 메뉴
 local pause = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(360, 230), BackgroundColor3 = INK, BackgroundTransparency = 0.05, BorderSizePixel = 0, Visible = false }, gui)
@@ -172,7 +175,7 @@ Remote.OnClientEvent:Connect(function(action, value)
 		Pvp.invited(value)
 	elseif action == "Open" then
 		if value == "RPG" then
-			Menu.toast("모험의 문은 아직 잠겨 있어요. 준비 중이에요")
+			Menu.toast("모험은 아직 준비 중이에요")
 		else
 			show(value)
 		end
@@ -193,28 +196,29 @@ function Menu.update(state: Instance?)
 	queueBar.Visible = queued ~= nil
 	if queued then
 		local size = player:GetAttribute("QueueSize") or 1
-		queueText.Text = size .. "대" .. size .. " 상대를 찾는 중…  " .. math.max(0, math.floor(Workspace:GetServerTimeNow() - queued)) .. "초"
+		queueText.Text = "대전 상대를 찾는 중 (" .. size .. " 대 " .. size .. ")  " .. math.max(0, math.floor(Workspace:GetServerTimeNow() - queued)) .. "초"
 		fillButton.Visible = size > 1 and Pvp.isLeader()
 	end
 	side.Visible = open == nil
-	classPanel.Visible = picking or (open ~= nil and START[open] ~= nil)
-	classTitle.Text = if picking then "" elseif open == "Practice" then "훈련장: 어떤 직업으로 할까요?" else "직업 선택"
+	classPanel.Visible = picking or open == "Class"
+	classTitle.Text = if picking then "" else "직업 선택"
 	startButton.Visible = not picking
 	closeClass.Visible = not picking
-	mapRow.Visible = open == "Practice" and not picking
-	startButton.Text = START[open or ""] or ""
-	if open == "Shop" then
-		Shop.open(picked)
+	if open == "Shop" or open == "Closet" then
+		Shop.open(picked, open == "Closet")
 	else
 		Shop.hide()
 	end
 	Shop.update()
 	Draw.update(open == "Draw")
 	Pvp.update(open == "PVP", inMatch)
-	pause.Visible = Menu.paused
-	pauseButton.Visible = inMatch and not Menu.paused
-	if Menu.paused then
-		pauseText.Text = if state and state:GetAttribute("Mode") == "PVP" then (if (state:GetAttribute("Size") or 1) > 1 then "지금 나가면 우리 팀이 불리해져요" else "지금 나가면 상대가 승리해요") else "연습을 그만할까요?"
+	local practice = state ~= nil and state:GetAttribute("Mode") == "Practice"
+	local down = practice and (state :: Instance):GetAttribute("Phase") == "Down"
+	Practice.update(open == "Practice" or (practice and (Menu.paused or down)), inMatch, down, picked)
+	pause.Visible = Menu.paused and not practice
+	pauseButton.Visible = inMatch and not Menu.paused and not down
+	if pause.Visible then
+		pauseText.Text = if state and (state:GetAttribute("Size") or 1) > 1 then "지금 나가면 우리 팀이 불리해져요" else "지금 나가면 상대가 승리해요"
 	end
 end
 

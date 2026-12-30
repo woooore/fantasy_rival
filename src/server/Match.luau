@@ -1,4 +1,4 @@
--- 대전 하나의 진행 (1대1 ~ 5대5): 직업 선택 -> 카운트다운 -> 전투 -> 결과. 여러 개가 동시에 돌아갑니다
+-- 플레이어 대전 하나의 진행 (한 팀에 1명, 3명, 4명, 5명): 직업 선택 -> 카운트다운 -> 전투 -> 결과. 여러 개가 동시에 돌아갑니다
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -31,7 +31,7 @@ function Match.step()
 	end
 end
 
-local function sendBack(player: Player)
+function Match.sendBack(player: Player)
 	left[player] = nil
 	if player.Parent == Players then
 		player:SetAttribute("MatchId", nil)
@@ -39,12 +39,14 @@ local function sendBack(player: Player)
 	end
 end
 
-local function removeCharacter(player: Player)
+function Match.removeCharacter(player: Player)
 	if player.Character then
 		player.Character:Destroy()
 		player.Character = nil
 	end
 end
+
+local sendBack, removeCharacter = Match.sendBack, Match.removeCharacter
 
 local function run(mode: string, teams: { Team }, size: number, arena, state: Folder)
 	local rules = Config.Match
@@ -55,7 +57,6 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 		end
 	end
 	local match = Combat.newMatch(everyone)
-	local vsBots = mode == "Practice"
 
 	local function phase(name: string, message: string, seconds: number?)
 		state:SetAttribute("Phase", name)
@@ -201,12 +202,10 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 	local ok, err = pcall(function()
 		for round = 1, rules.MaxRounds do
 			state:SetAttribute("Round", round)
-			if round > 1 or not vsBots then
-				phase("Pick", Config.Maps[arena.map].Name .. (if round > 1 then ": 직업을 바꿀 수 있어요" else ": 직업을 고르세요"), rules.PickTime)
-				if not pause(rules.PickTime) then
-					complete = false
-					break
-				end
+			phase("Pick", Config.Maps[arena.map].Name .. (if round > 1 then ": 직업을 바꿀 수 있어요" else ": 직업을 고르세요"), rules.PickTime)
+			if not pause(rules.PickTime) then
+				complete = false
+				break
 			end
 			local winner = playRound()
 			if not check() then
@@ -242,7 +241,7 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 	local champion: number? = nil
 	if ok and complete then
 		champion = if teams[1].wins > teams[2].wins then 1 elseif teams[2].wins > teams[1].wins then 2 else nil
-	elseif ok and not vsBots then
+	elseif ok then
 		-- 상대 팀이 모두 나갔을 때
 		champion = if #teams[1].players > 0 then 1 elseif #teams[2].players > 0 then 2 else nil
 	end
@@ -290,7 +289,7 @@ function Match.start(mode: string, lineup: { { Player } }, size: number, map: st
 		teams[t] = {
 			players = table.clone(players),
 			bots = size - #players,
-			name = if not solo then (if t == 1 then "붉은 팀" else "푸른 팀") elseif players[1] then players[1].DisplayName else "연습 봇",
+			name = if not solo then (if t == 1 then "붉은 팀" else "푸른 팀") else players[1].DisplayName,
 			wins = 0,
 		}
 		for _, player in players do

@@ -13,6 +13,7 @@ local Combat = require(script.Parent.Combat)
 local Lobby = require(script.Parent.Lobby)
 local Match = require(script.Parent.Match)
 local Party = require(script.Parent.Party)
+local Practice = require(script.Parent.Practice)
 local Profile = require(script.Parent.Profile)
 local Queue = require(script.Parent.Queue)
 local Remotes = ReplicatedStorage.Remotes
@@ -42,7 +43,7 @@ function actions.Pick(player: Player, class: any)
 end
 
 function actions.Map(player: Player, map: any)
-	Lobby.maps[player] = if type(map) == "string" and Config.Maps[map] then map else nil
+	Lobby.maps[player] = if type(map) == "string" and table.find(Config.MapOrder, map) then map else nil
 end
 
 function actions.Queue(player: Player, size: any)
@@ -57,18 +58,20 @@ function actions.FillBots(player: Player)
 	toast(player, Queue.fill(player))
 end
 
-function actions.Practice(player: Player)
-	if busy(player) then
+-- 연습 시작. 이미 연습 중이면 고른 것으로 바로 바꿉니다
+function actions.Practice(player: Player, options: any)
+	if Practice.change(player, options) or busy(player) then
 		return
 	end
 	Queue.leave(player)
-	if not Match.start("Practice", { { player }, {} }, 1, Queue.pickMap({ player })) then
+	if not Practice.start(player, options) then
 		toast(player, "빈 투기장이 없어요. 잠시 후 다시 해 주세요")
 	end
 end
 
 function actions.Leave(player: Player)
 	Match.leave(player)
+	Practice.leave(player)
 end
 
 function actions.Invite(player: Player, userId: any)
@@ -103,6 +106,11 @@ function actions.Equip(player: Player, id: any)
 	if ok then
 		Lobby.showWeapon(player)
 	end
+end
+
+function actions.Undress(player: Player)
+	Profile.undress(player)
+	Lobby.showWeapon(player)
 end
 
 function actions.Gift(player: Player)

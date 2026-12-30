@@ -130,6 +130,18 @@ function Combat.newFighter(match, team: number, model: Model, class: string, pla
 	return f
 end
 
+-- 과녁: 맞기만 하고 쓰러지지 않습니다. model에는 HumanoidRootPart가 있어야 합니다
+function Combat.newTarget(match, team: number, model: Model)
+	local f = {
+		match = match, team = team, model = model, isTarget = true,
+		root = model:FindFirstChild("HumanoidRootPart") :: BasePart,
+		hum = { Health = 1, MaxHealth = 1 },
+		stunUntil = 0, slowUntil = 0, slowMul = 1, invisibleUntil = 0,
+	}
+	table.insert(match.fighters, f)
+	return f
+end
+
 function Combat.reset(match)
 	match.live = false
 	match.token += 1
@@ -175,6 +187,9 @@ local function reveal(f)
 end
 
 local function push(f, velocity: Vector3, duration: number, mode: string?)
+	if f.isTarget then
+		return
+	end
 	if f.player then
 		Remotes.Impulse:FireClient(f.player, velocity, duration, mode)
 	else
@@ -183,6 +198,9 @@ local function push(f, velocity: Vector3, duration: number, mode: string?)
 end
 
 local function stun(f, seconds: number)
+	if f.isTarget then
+		return
+	end
 	f.stunUntil = math.max(f.stunUntil, now() + seconds)
 	f.model:SetAttribute("StunUntil", f.stunUntil)
 	setGuarding(f, false)
@@ -190,6 +208,9 @@ local function stun(f, seconds: number)
 end
 
 local function slow(f, mul: number, seconds: number)
+	if f.isTarget then
+		return
+	end
 	f.slowMul = mul
 	f.slowUntil = now() + seconds
 	f.model:SetAttribute("SlowUntil", f.slowUntil)
@@ -220,7 +241,9 @@ local function damage(target, amount: number, from: Vector3, kind: string): bool
 			target.model:SetAttribute("Guard", target.guard)
 		end
 	end
-	target.hum.Health -= amount
+	if not target.isTarget then
+		target.hum.Health -= amount
+	end
 	if now() < target.invisibleUntil then
 		target.model:SetAttribute("SeenUntil", now() + 0.8) -- 맞은 순간에는 모습과 체력이 잠깐 드러납니다
 	end
@@ -723,7 +746,7 @@ end
 function Combat.step(dt: number)
 	for _, match in matches do
 		for _, f in match.fighters do
-			if Combat.isAlive(f) then
+			if not f.isTarget and Combat.isAlive(f) then
 				stepFighter(f, dt)
 			end
 		end

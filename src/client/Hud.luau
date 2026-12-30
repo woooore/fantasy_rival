@@ -142,9 +142,13 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 	local message = ""
 	if state and top.Visible then
 		local mine = player:GetAttribute("MatchTeam")
+		local practice = state:GetAttribute("Mode") == "Practice" -- 연습은 라운드와 시간제한이 없습니다
+		local targets = state:GetAttribute("Foe") == "Target"
 		for side, label in { leftName, rightName } do
 			local name = state:GetAttribute("N" .. side) or ""
-			if (state:GetAttribute("Size") or 1) > 1 then
+			if practice then
+				name = if targets then (if side == 1 then "과녁 연습" else "") elseif side == 1 then "쓰러뜨린 봇  " .. (state:GetAttribute("Kills") or 0) else "내가 쓰러짐  " .. (state:GetAttribute("Deaths") or 0)
+			elseif (state:GetAttribute("Size") or 1) > 1 then
 				if side == mine then
 					name = "우리: " .. name
 				end
@@ -155,10 +159,11 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 			label.Text = name
 			label.TextColor3 = if side == mine then GOLD else PAPER
 		end
-		clock.Text = if left > 0 then tostring(math.ceil(left)) else "–"
-		roundText.Text = (state:GetAttribute("Round") or 1) .. "라운드"
+		clock.Text = if practice then "연습" elseif left > 0 then tostring(math.ceil(left)) else "–"
+		roundText.Text = if practice then (if touch then "" else "M: 바꾸기") else (state:GetAttribute("Round") or 1) .. "라운드"
 		for side = 1, 2 do
 			for i, pip in pips[side] do
+				pip.Visible = not practice
 				pip.BackgroundColor3 = if i <= (state:GetAttribute("S" .. side) or 0) then GOLD else Ui.LINE
 			end
 		end

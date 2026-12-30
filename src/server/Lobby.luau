@@ -55,30 +55,29 @@ function Lobby.spawn(player: Player)
 	end
 end
 
--- 나무판에 글씨 쓰기 (맵에서는 앞면이 +Z 쪽입니다)
+-- 안내판에 글씨 쓰기 (맵에서는 앞면이 +Z 쪽입니다)
 local function write(part: BasePart, title: string, note: string?)
 	local board = Instance.new("SurfaceGui")
 	board.Face = Enum.NormalId.Back
 	board.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	board.PixelsPerStud = 60
-	board.LightInfluence = 0.4
+	board.PixelsPerStud = math.min(60, 800 / part.Size.X) -- 자동 크기 글씨는 100픽셀까지만 커져서 큰 판은 성기게 그립니다
+	board.LightInfluence = 0
+	board.Brightness = 1.4
 	local function line(text: string, y: number, height: number, color: Color3, wrapped: boolean)
 		local label = Instance.new("TextLabel")
 		label.BackgroundTransparency = 1
 		label.Position = UDim2.fromScale(0.05, y)
 		label.Size = UDim2.fromScale(0.9, height)
-		label.Font = Enum.Font.Merriweather
+		label.Font = Enum.Font.GothamBlack
 		label.TextScaled = true
 		label.TextWrapped = wrapped
 		label.TextColor3 = color
-		label.TextStrokeTransparency = 0.5
-		label.TextStrokeColor3 = Color3.fromRGB(35, 20, 10)
 		label.Text = text
 		label.Parent = board
 	end
-	line(title, 0.05, if note then 0.27 else 0.9, Color3.fromRGB(255, 226, 150), false)
+	line(title, 0.05, if note then 0.5 else 0.9, Color3.new(1, 1, 1), false)
 	if note then
-		line(note, 0.36, 0.58, Color3.fromRGB(248, 236, 212), true)
+		line(note, 0.6, 0.3, Color3.fromRGB(150, 225, 255), true)
 	end
 	board.Parent = part
 end
@@ -91,9 +90,9 @@ local function floating(part: BasePart, title: string, height: number)
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 1)
-	label.Font = Enum.Font.Merriweather
+	label.Font = Enum.Font.GothamBlack
 	label.TextScaled = true
-	label.TextColor3 = Color3.fromRGB(255, 226, 150)
+	label.TextColor3 = Color3.new(1, 1, 1)
 	label.TextStrokeTransparency = 0.3
 	label.Text = title
 	label.Parent = board
@@ -138,9 +137,9 @@ end
 function Lobby.setup()
 	local lobby = Workspace:WaitForChild("Lobby")
 	local gates = {
-		{ "Practice", "훈련장", "봇과 연습", "훈련장 들어가기" },
-		{ "PVP", "결투장", "1대1 ~ 5대5", "결투장 들어가기" },
-		{ "RPG", "모험의 문", "준비 중", "문 살펴보기" },
+		{ "Practice", "혼자 연습", "봇 또는 과녁", "연습하기" },
+		{ "PVP", "플레이어와 대전", "다른 사람과 겨루기", "대전하기" },
+		{ "RPG", "모험", "준비 중", "살펴보기" },
 	}
 	for _, gate in gates do
 		write(lobby:WaitForChild("GatePlaque_" .. gate[1]) :: BasePart, gate[2])
@@ -148,11 +147,16 @@ function Lobby.setup()
 		prompt(lobby:WaitForChild("Portal" .. gate[1]) :: BasePart, gate[4], gate[1])
 	end
 	local counter = lobby:WaitForChild("ShopCounter") :: BasePart
-	floating(counter, "왕실 상점", 14)
+	floating(counter, "상점", 14)
 	prompt(counter, "상점 열기", "Shop")
 	local crystal = lobby:WaitForChild("ClassCrystal") :: BasePart
-	floating(crystal, "직업의 수정", 4.5)
+	floating(crystal, "직업 고르기", 4.5)
 	prompt(crystal, "직업 고르기", "Class")
+
+	local mirror = lobby:WaitForChild("ClosetMirror") :: BasePart
+	floating(mirror, "내 옷장", 7.5)
+	prompt(mirror, "옷장 열기", "Closet")
+	write(lobby:WaitForChild("BigScreen") :: BasePart, "FANTASY RIVAL", "직업을 골라 겨뤄 보세요")
 
 	-- 상점 앞 진열: 물건을 입은 마네킹
 	local spot = (lobby:WaitForChild("ShopSpot") :: BasePart).Position

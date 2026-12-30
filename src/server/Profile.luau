@@ -334,6 +334,19 @@ function Profile.equip(player: Player, id: any): (boolean, string?)
 	return true, item.Name .. " 장착!"
 end
 
+-- 무기만 남기고 모두 벗습니다
+function Profile.undress(player: Player)
+	local profile = profiles[player]
+	if profile then
+		for _, slot in Items.Slots do
+			if slot ~= "Weapon" then
+				profile.data.equipped[slot] = nil
+			end
+		end
+		change(player, profile)
+	end
+end
+
 function Profile.gift(player: Player): (boolean, string)
 	local profile = profiles[player]
 	local today = os.time() // 86400

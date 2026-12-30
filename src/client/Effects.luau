@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Target = require(ReplicatedStorage.Shared.Target)
 local BowPose = require(script.Parent.BowPose)
 local CameraRig = require(script.Parent.CameraRig)
 local ShotSkins = require(script.Parent.ShotSkins)
@@ -365,6 +366,9 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 end
 
 function Effects.updateArrows(dt: number)
+	for _, model in CollectionService:GetTagged(Target.TAG) do
+		Target.place(model, Workspace:GetServerTimeNow())
+	end
 	for id, arrow in arrows do
 		arrow.life -= dt
 		arrow.vel -= Vector3.new(0, arrow.gravity * dt, 0)
@@ -579,7 +583,7 @@ function handlers.Hit(model: Model?, amount: number, kind: string)
 	label.TextSize = if kind == "Head" or kind == "Back" or kind == "Heavy" then 30 else 23
 	label.TextColor3 = color
 	label.TextStrokeTransparency = 0.3
-	label.Text = (if kind == "Block" then "막음 " elseif kind == "Head" then "머리! " elseif kind == "Back" then "뒤치기! " else "") .. amount
+	label.Text = (if kind == "Block" then "막음 " elseif kind == "Head" then (if (model :: Model):GetAttribute("Target") then "명중! " else "머리! ") elseif kind == "Back" then "뒤치기! " else "") .. amount
 	label.Parent = gui
 	TweenService:Create(gui, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffset = Vector3.new(0, 2.5, 0) }):Play()
 	TweenService:Create(label, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()

@@ -15,7 +15,7 @@ Config.Economy = {
 	DailyGift = 100,
 	-- Round: 라운드 승리마다, Win: 최종 승리, Finish: 지거나 비겨도 끝까지 했을 때
 	PVP = { Round = 10, Win = 60, Finish = 20 },
-	Practice = { Round = 3, Win = 15, Finish = 5 },
+	Practice = { Kill = 2 }, -- 연습에서 봇을 쓰러뜨릴 때마다
 }
 
 -- 뽑기 가격. 확률과 스킨 목록은 Items.luau에 있습니다. 무료 뽑기는 하루에 한 번
@@ -149,6 +149,8 @@ Config.Bot = {
 -- 맵. 모양은 tools/make_map.py와 tools/themes.py에서 만들고, 여기서는 이름과 하늘빛을 정합니다
 Config.MapOrder = { "Castle", "Parking", "Desert", "Snow", "Playground" }
 Config.Maps = {
+	-- 과녁 연습에만 쓰는 곳이라 위의 MapOrder에는 넣지 않습니다
+	Range = { Name = "과녁 연습장", Color = Color3.fromRGB(60, 170, 200) },
 	Castle = { Name = "왕의 성", Color = Color3.fromRGB(112, 106, 118) },
 	Snow = {
 		Name = "눈보라 설산", Color = Color3.fromRGB(96, 146, 190), Snowing = true,

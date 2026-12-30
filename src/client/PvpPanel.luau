@@ -1,4 +1,4 @@
--- PVP 화면: 인원 고르기, 파티 초대, 받은 초대
+-- 플레이어와 대전 화면: 인원 고르기, 파티 초대, 받은 초대
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SocialService = game:GetService("SocialService")
@@ -23,7 +23,7 @@ local gui = Ui.screen("Pvp", 6)
 local frame = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromOffset(820, 586), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, gui)
 round(frame, 14)
 Ui.scaled(frame)
-text(frame, { Position = UDim2.fromOffset(28, 18), Size = UDim2.fromOffset(300, 38), Text = "결투장", TextSize = 30, Font = Enum.Font.Merriweather, TextColor3 = GOLD, TextXAlignment = LEFT })
+text(frame, { Position = UDim2.fromOffset(28, 18), Size = UDim2.fromOffset(300, 38), Text = "플레이어와 대전", TextSize = 28, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = LEFT })
 button(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0, 20), Size = UDim2.fromOffset(84, 38), Text = "닫기", TextSize = 16, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
 	if Pvp.onClose then
 		Pvp.onClose()
@@ -33,7 +33,8 @@ end)
 ---------------------------------------------------------------- 인원
 local sizes = {}
 for i, count in { 1, 3, 4, 5 } do
-	sizes[count] = button(frame, { Position = UDim2.fromOffset(28 + ((i - 1) % 2) * 180, 76 + math.floor((i - 1) / 2) * 116), Size = UDim2.fromOffset(170, 106), Text = count .. " 대 " .. count, TextSize = 28 }, function()
+	sizes[count] = button(frame, { Position = UDim2.fromOffset(28 + ((i - 1) % 2) * 180, 76 + math.floor((i - 1) / 2) * 116), Size = UDim2.fromOffset(170, 106), RichText = true, TextSize = 27,
+		Text = count .. " 대 " .. count .. "\n<font size=\"14\">" .. (if count == 1 then "혼자서 겨루기" else count .. "명이 한 팀") .. "</font>" }, function()
 		size = count
 	end)
 end
@@ -155,7 +156,7 @@ function Pvp.update(visible: boolean, inMatch: boolean)
 	local fits = #party <= size or (size == 1 and #party == 2)
 	hint.Text = if not lead then "파티장이 시작하면 함께 들어가요."
 		elseif not fits then "파티가 " .. #party .. "명이라 이 인원으로는 할 수 없어요."
-		elseif size == 1 and #party == 2 then "파티원과 1대1로 겨룹니다."
+		elseif size == 1 and #party == 2 then "파티원과 둘이서 겨룹니다."
 		elseif size == 1 then "다른 사람 한 명과 겨룹니다."
 		else "파티는 같은 팀이 됩니다. 사람이 모자라면 봇으로 채워 바로 시작할 수 있어요."
 	start.BackgroundColor3 = if lead and fits then GOLD else LINE

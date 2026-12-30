@@ -100,6 +100,9 @@
         },
         "Parking": {
           "$path": "src/map/Parking.model.json"
+        },
+        "Range": {
+          "$path": "src/map/Range.model.json"
         }
       }
     }

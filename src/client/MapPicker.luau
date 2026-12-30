@@ -1,4 +1,4 @@
--- 맵 고르기 줄. 결투장과 훈련장 화면이 같은 선택을 나눠 씁니다
+-- 맵 고르기 줄. 플레이어와 대전, 혼자 연습 화면이 같은 선택을 나눠 씁니다
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Ui = require(script.Parent.Ui)
@@ -37,6 +37,10 @@ function MapPicker.new(parent: Instance, y: number, width: number, height: numbe
 	end
 	paint()
 	return row
+end
+
+function MapPicker.get(): string
+	return chosen
 end
 
 return MapPicker

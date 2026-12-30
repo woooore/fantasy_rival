@@ -1,0 +1,1000 @@
+{
+ "className": "Model",
+ "children": [
+  {
+   "name": "Floor",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     120,
+     1,
+     68
+    ],
+    "Color": [
+     0.8,
+     0.82,
+     0.86
+    ],
+    "Material": "Concrete",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     0,
+     -0.5,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "Line",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.25,
+     0.05,
+     68
+    ],
+    "Color": [
+     1,
+     0.35,
+     0.65
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -40,
+     0.02,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "Line",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.25,
+     0.05,
+     68
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -30,
+     0.02,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "Line",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.25,
+     0.05,
+     68
+    ],
+    "Color": [
+     1,
+     0.35,
+     0.65
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -20,
+     0.02,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "Line",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.25,
+     0.05,
+     68
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -10,
+     0.02,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "Line",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.25,
+     0.05,
+     68
+    ],
+    "Color": [
+     1,
+     0.35,
+     0.65
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     0,
+     0.02,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "Line",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.25,
+     0.05,
+     68
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     10,
+     0.02,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "Line",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.25,
+     0.05,
+     68
+    ],
+    "Color": [
+     1,
+     0.35,
+     0.65
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     20,
+     0.02,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "Line",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.25,
+     0.05,
+     68
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     30,
+     0.02,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "Line",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.25,
+     0.05,
+     68
+    ],
+    "Color": [
+     1,
+     0.35,
+     0.65
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     40,
+     0.02,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "Line",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.25,
+     0.05,
+     68
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     50,
+     0.02,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "Wall",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     124,
+     18,
+     2
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     0,
+     9.0,
+     35,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WallGlow",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     120,
+     0.4,
+     0.3
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     0,
+     17,
+     33.9,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Barrier",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     120,
+     70,
+     1
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "Slate",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     0,
+     50,
+     34.5,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "Transparency": 1,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "Wall",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     124,
+     18,
+     2
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     0,
+     9.0,
+     -35,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WallGlow",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     120,
+     0.4,
+     0.3
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     0,
+     17,
+     -33.9,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Barrier",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     120,
+     70,
+     1
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "Slate",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     0,
+     50,
+     -34.5,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "Transparency": 1,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "Wall",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2,
+     18,
+     68
+    ],
+    "Color": [
+     0.11,
+     0.12,
+     0.16
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     61,
+     9.0,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "Barrier",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1,
+     70,
+     68
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "Slate",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     60.5,
+     50,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "Transparency": 1,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "Wall",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2,
+     18,
+     68
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -61,
+     9.0,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "Barrier",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1,
+     70,
+     68
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "Slate",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -60.5,
+     50,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "Transparency": 1,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "WallGlow",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.3,
+     0.4,
+     68
+    ],
+    "Color": [
+     1,
+     0.35,
+     0.65
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     59.9,
+     17,
+     0,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Block",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     14,
+     10,
+     10
+    ],
+    "Color": [
+     0.32,
+     0.36,
+     0.46
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -20,
+     5,
+     -28,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "BlockTop",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     14.4,
+     0.2,
+     10.4
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -20,
+     10.1,
+     -28,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "Block",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     8,
+     5,
+     8
+    ],
+    "Color": [
+     0.42,
+     0.46,
+     0.56
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -8.5,
+     2.5,
+     -29,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "Spawn1",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     7,
+     0.1,
+     8
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -50,
+     0.05,
+     0,
+     0.0,
+     0,
+     -1.0,
+     0,
+     1,
+     0,
+     1.0,
+     0,
+     0.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false,
+    "Transparency": 0.4
+   },
+   "children": []
+  },
+  {
+   "name": "Spawn2",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     7,
+     0.1,
+     8
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     50,
+     0.05,
+     0,
+     0.0,
+     0,
+     1.0,
+     0,
+     1,
+     0,
+     -1.0,
+     0,
+     0.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false,
+    "Transparency": 0.4
+   },
+   "children": []
+  }
+ ]
+}
