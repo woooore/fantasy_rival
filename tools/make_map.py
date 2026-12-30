@@ -1,0 +1,233 @@
+"""투기장과 대기실을 만들어 src/map/ 아래에 저장합니다. 실행: python tools/make_map.py
+장애물은 모두 180도 회전 대칭이라 양쪽 시작 위치의 조건이 같습니다."""
+import json, math, os
+
+parts = []
+STONE, DARK, SAND, WOOD = [.53,.51,.50], [.34,.33,.36], [.70,.62,.48], [.45,.30,.18]
+
+def part(name, pos, size, color, mat="Slate", yaw=0, cls="Part", children=None, **props):
+    a = math.radians(yaw); c, s = round(math.cos(a), 6), round(math.sin(a), 6)
+    p = {"Anchored": True, "Size": size, "Color": color, "Material": mat,
+         "TopSurface": "Smooth", "BottomSurface": "Smooth",
+         "CFrame": pos + [c,0,s, 0,1,0, -s,0,c]}
+    p.update(props)
+    if cls in ("WedgePart", "TrussPart"):
+        p.pop("TopSurface"); p.pop("BottomSurface")
+    parts.append({"name": name, "className": cls, "properties": p, "children": children or []})
+
+def pair(name, pos, size, color, mat="Slate", yaw=0, **k):
+    part(name, pos, size, color, mat, yaw, **k)
+    part(name, [-pos[0], pos[1], -pos[2]], size, color, mat, yaw + 180, **k)
+
+HX, HZ = 92, 64
+TOP = 12   # 2층 바닥 높이
+
+# ------------------------------------------------------------------ 도우미
+def box(name, x0, x1, y0, y1, z0, z1, color, mat="Brick", both=True, **k):
+    """모서리 좌표로 상자를 만듭니다. both면 반대편에도 회전 대칭으로 하나 더"""
+    if x1-x0 < .01 or y1-y0 < .01 or z1-z0 < .01: return
+    (pair if both else part)(name, [(x0+x1)/2,(y0+y1)/2,(z0+z1)/2], [x1-x0,y1-y0,z1-z0], color, mat, **k)
+
+def wall(axis, at, a0, a1, y0, y1, holes=(), thick=1.5, color=STONE, both=True, name="CastleWall"):
+    """문과 창문(holes: 시작, 끝, 아래, 위)이 뚫린 벽. axis='x'면 x 방향으로 뻗습니다"""
+    def seg(p0, p1, b0, b1):
+        if axis == "x": box(name, p0, p1, b0, b1, at-thick/2, at+thick/2, color, both=both)
+        else: box(name, at-thick/2, at+thick/2, b0, b1, p0, p1, color, both=both)
+    p = a0
+    for h0, h1, low, high in sorted(holes):
+        seg(p, h0, y0, y1); seg(h0, h1, y0, low); seg(h0, h1, high, y1)
+        p = h1
+    seg(p, a1, y0, y1)
+
+def crenel(axis, at, a0, a1, y, skip=(), both=True, thick=1):
+    """성가퀴: 낮은 난간 위에 솟은 돌. 사이로 쏘고 뒤에 숨습니다. skip은 지나다니는 틈"""
+    runs, p = [], a0
+    for s0, s1 in sorted(skip): runs.append((p, s0)); p = s1
+    runs.append((p, a1))
+    for r0, r1 in runs:
+        if r1-r0 < .5: continue
+        wall(axis, at, r0, r1, y, y+1.6, thick=thick, both=both, name="Parapet")
+        n = max(1, round((r1-r0+2.5)/5.5)); step = (r1-r0+2.5)/n
+        for i in range(n): wall(axis, at, r0+i*step, r0+i*step+step-2.5, y+1.6, y+4.4, thick=thick, both=both, name="ParapetTop")
+
+def stairs(axis, start, direction, side0, side1, both=True):
+    """바닥에서 2층까지 올라가는 돌계단 (12단, 길이 18)"""
+    for i in range(TOP):
+        a, b = start+direction*i*1.5, start+direction*(i+1)*1.5
+        a, b = min(a,b), max(a,b)
+        if axis == "x": box("Stair", a, b, 0, i+1, side0, side1, STONE, "Slate", both)
+        else: box("Stair", side0, side1, 0, i+1, a, b, STONE, "Slate", both)
+
+def slab(x0, x1, z0, z1, y0, y1, holes=(), both=True, color=WOOD, mat="WoodPlanks"):
+    """계단 구멍(x0,x1,z0,z1)이 뚫린 층 바닥"""
+    xs = sorted({x0, x1, *[h[0] for h in holes], *[h[1] for h in holes]})
+    for a, b in zip(xs, xs[1:]):
+        z = z0
+        for h in sorted((h for h in holes if h[0] <= a and h[1] >= b), key=lambda h: h[2]):
+            box("FloorSlab", a, b, y0, y1, z, h[2], color, mat, both); z = h[3]
+        box("FloorSlab", a, b, y0, y1, z, z1, color, mat, both)
+
+def torch(x, z, y=8):
+    part("Torch", [x,y,z], [.8,2.4,.8], WOOD, "Wood", CanCollide=False, CanQuery=False, children=[
+        {"name":"Light","className":"PointLight","properties":{"Color":[1,.65,.3],"Range":26,"Brightness":1.4}},
+        {"name":"Fire","className":"Fire","properties":{"Size":3,"Heat":6}}])
+def torches(x, z, y=8): torch(x, z, y); torch(-x, -z, y)
+
+def save(name):
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "map", name + ".model.json")
+    json.dump({"className":"Model","children":parts}, open(out,"w"), indent=1)
+    print(name, len(parts), "parts"); parts.clear()
+
+# ------------------------------------------------------------------ 투기장
+part("Ground", [0,-3.1,0], [320,4,260], [.36,.45,.28], "Grass")
+part("Floor", [0,-.5,0], [HX*2,1,HZ*2], SAND, "Cobblestone")
+
+# 양쪽 성채: 안쪽 계단으로 2층에 올라가 창문에서 안뜰을 쏩니다
+WIN = lambda a, b: (a, b, TOP+2.6, TOP+8.8)       # 2층 창문
+wall("z", 56.75, -20, 20, 0, TOP, [(-4,4,0,9), (-14,-11,4,7.5), (11,14,4,7.5)])
+wall("z", 79.25, -20, 20, 0, TOP, [(10,16,0,9)])
+for z in (-19.25, 19.25):
+    wall("x", z, 57.5, 78.5, 0, TOP, [(64,70,0,9)])
+    wall("x", z, 57.5, 78.5, TOP, 23, [(65,71,TOP,TOP+8.5)])
+wall("z", 56.75, -20, 20, TOP, 23, [WIN(-16.5,-11.5), WIN(-8,-3), WIN(3,8), WIN(11.5,16.5)])
+wall("z", 79.25, -20, 20, TOP, 23, [WIN(-3,3)])
+slab(57.5, 78.5, -18.5, 18.5, TOP-1, TOP, [(73,78.5,-14,4)])
+stairs("z", -14, 1, 73.5, 78.5)
+box("KeepRoof", 56, 80, 23, 24, -20, 20, DARK, "Slate")
+crenel("z", 56.5, -20, 20, 24)
+def ladder(x, z):
+    """지붕까지 올라가는 사다리 (모든 직업이 지붕에 갈 수 있도록)"""
+    for sx in (1,-1):
+        part("Ladder", [sx*x,13,sx*z], [2,26,2], WOOD, "Wood", cls="TrussPart")
+ladder(81, -8)
+
+# 성벽 위 길: 양옆 두꺼운 성벽. 안뜰에서 돌계단으로 올라갑니다
+box("Rampart", -76, 76, 0, TOP, 53, HZ, STONE)
+crenel("x", 53.5, -76, 76, TOP, [(-72,-64), (-42,-38), (-4,4), (38,42), (64,72)])
+for d in (1, -1):
+    stairs("x", d*20, d, 48, 53)
+    a, b = sorted((d*38, d*42)); box("Landing", a, b, 0, TOP, 48, 53, STONE, "Slate")
+crenel("z", 75.5, 54, HZ, TOP); crenel("z", -75.5, 54, HZ, TOP)
+
+# 성채 2층과 성벽을 잇는 길. 아래는 지나다닐 수 있는 아치
+for z0, z1 in ((20,53), (-53,-20)):
+    box("WallWalk", 64, 72, TOP-1.5, TOP, z0, z1, STONE, "Slate")
+    crenel("z", 64.5, z0, z1, TOP); crenel("z", 71.5, z0, z1, TOP)
+    a, b = (37,53) if z0 > 0 else (-53,-37)
+    box("WallWalkBase", 65, 71, 0, TOP-1.5, a, b, STONE)
+
+# 가운데 망루: 계단 두 개, 사방 창문, 양쪽 성벽으로 이어지는 다리
+wall("z", 10.25, -15, 15, 0, TOP, [(6,13,0,9)])
+wall("x", 14.25, -9.5, 9.5, 0, TOP, [(-4,4,0,9)])
+wall("z", 10.25, -15, 15, TOP, 23, [WIN(-11.5,-6.5), WIN(-2.5,2.5), WIN(6.5,11.5)])
+wall("x", 14.25, -9.5, 9.5, TOP, 23, [(-3.5,3.5,TOP,TOP+8.5)])
+slab(-9.5, 9.5, -13.5, 13.5, TOP-1, TOP, [(4.5,9.5,-13.5,4), (-9.5,-4.5,-4,13.5)], both=False)
+stairs("z", -13.5, 1, 5, 9.5)
+box("TowerRoof", -11, 11, 23, 24, -15, 15, DARK, "Slate", both=False)
+crenel("z", 10.5, -15, 15, 24, [(-6.5,-2.5)]); crenel("x", 14.5, -10, 10, 24)
+ladder(12, -4.5)
+part("RoofBeacon", [0,26,0], [3,4,3], [.95,.75,.35], "Neon")
+box("Bridge", -4, 4, TOP-1.5, TOP, 15, 53, STONE, "Slate")
+crenel("z", 3.5, 15.2, 53, TOP); crenel("z", -3.5, 15.2, 53, TOP)
+box("BridgePier", -3, 3, 0, TOP-1.5, 32, 36, STONE)
+
+# 안뜰에는 짐수레와 물통만 둡니다
+pair("CartBed", [34,2.2,24], [9,1.2,5], WOOD, "WoodPlanks", yaw=20)
+pair("CartLoad", [34,4,24], [6.5,2.6,4], [.78,.66,.32], "Sand", yaw=20)
+for dx, dz in ((3,3.6), (-3.4,1.2), (3.8,-1.4), (-2.6,-3.8)):
+    pair("CartWheel", [34+dx,1.3,24+dz], [2.6,2.6,.5], DARK, "Wood", yaw=20)
+pair("Trough", [36,1.6,-24], [10,3.2,3.4], STONE, "Slate")
+
+# 바깥 성벽
+WALLH = 34
+for sx in (1,-1):
+    part("Wall", [sx*(HX+2),WALLH/2,0], [4,WALLH,HZ*2+8], DARK, "Brick")
+for sz in (1,-1):
+    part("Wall", [0,WALLH/2,sz*(HZ+2)], [HX*2,WALLH,4], DARK, "Brick")
+for x in range(-88,89,8):
+    for sz in (1,-1): part("Merlon", [x,WALLH+1.5,sz*(HZ+2)], [4,3,4], DARK, "Brick")
+for z in range(-60,61,8):
+    for sx in (1,-1): part("Merlon", [sx*(HX+2),WALLH+1.5,z], [4,3,4], DARK, "Brick")
+for sx in (1,-1):
+    for sz in (1,-1):
+        part("Tower", [sx*(HX+3),22,sz*(HZ+3)], [14,44,14], DARK, "Brick")
+        part("TowerTop", [sx*(HX+3),45,sz*(HZ+3)], [17,2,17], STONE)
+    col = [.72,.2,.18] if sx < 0 else [.18,.35,.72]
+    for z in (-9.7,9.7): part("Banner", [sx*55.8,17.5,z], [.2,9,2.6], col, "Fabric", CanCollide=False, CanQuery=False)
+    part("Barrier", [sx*(HX+.5),64,0], [1,60,HZ*2], STONE, Transparency=1, CastShadow=False)
+    part("Barrier", [0,64,sx*(HZ+.5)], [HX*2,60,1], STONE, Transparency=1, CastShadow=False)
+torches(55.6, 6); torches(55.6, -6); torches(68, 17.8); torches(68, -17.8, TOP+6); torches(68, 17.8, TOP+6)
+torches(11.4, 3); torches(8.9, 11, TOP+6); torches(28, 52.6); torches(-28, 52.6); torches(HX-.6, 0); torches(56, HZ-.6, TOP+7); torches(-56, HZ-.6, TOP+7)
+for n, sx in (("Spawn1",-1),("Spawn2",1)):
+    part(n, [sx*86,.05,0], [7,.1,8], [.72,.2,.18] if sx<0 else [.18,.35,.72], "Neon", yaw=-90 if sx<0 else 90,
+         CanCollide=False, CanQuery=False, Transparency=.4)
+if __name__ == "__main__": save("Arena")
+
+# ------------------------------------------------------------------ 대기실 (투기장에서 멀리 떨어진 광장)
+def lobby():
+    Z = -700
+    GRASS, LEAF = [.40,.56,.32], [.33,.52,.28]
+    def p(name, pos, size, color, mat="Slate", **k): part(name, [pos[0],pos[1],pos[2]+Z], size, color, mat, **k)
+    p("LobbyGround", [0,-3,0], [260,4,220], GRASS, "Grass")
+    p("Plaza", [0,-.5,0], [120,1,90], SAND, "Cobblestone")
+    p("Path", [0,.05,8], [14,.1,60], [.60,.55,.48], "Brick")
+    for sx in (1,-1):
+        p("LobbyWall", [sx*62,7,0], [4,14,98], STONE, "Brick")
+        for z in range(-44,45,8): p("LobbyMerlon", [sx*62,15.2,z], [4,2.4,4], STONE, "Brick")
+    for sz in (1,-1):
+        p("LobbyWall", [0,7,sz*47], [120,14,4], STONE, "Brick")
+        for x in range(-56,57,8): p("LobbyMerlon", [x,15.2,sz*47], [4,2.4,4], STONE, "Brick")
+        for sx in (1,-1):
+            p("LobbyTower", [sx*62,13,sz*47], [12,26,12], DARK, "Brick"); p("LobbyTowerTop", [sx*62,27,sz*47], [15,2,15], STONE)
+    # 분수
+    p("FountainBase", [0,.8,2], [16,1.6,16], STONE, "Slate"); p("FountainWater", [0,1.7,2], [13.5,.3,13.5], [.35,.65,.85], "Glass", Transparency=.3)
+    p("FountainPillar", [0,4,2], [2.5,6,2.5], DARK, "Basalt"); p("FountainTop", [0,7.6,2], [4,1.2,4], [.95,.75,.35], "Metal")
+    # 모드별 성문 세 개
+    for name, x, col in (("PortalPractice",-36,[.22,.45,.26]),("PortalPVP",0,[.62,.14,.13]),("PortalRPG",36,[.20,.30,.58])):
+        for dx in (-9.5,9.5):
+            p("GateTower", [x+dx,10,-40], [7,20,8], STONE, "Brick")
+            p("GateTowerTop", [x+dx,20.6,-40], [8.4,1.2,9.4], DARK, "Slate")
+            for mx in (-3,0,3): p("GateMerlon", [x+dx+mx,22.2,-35.9], [1.8,2.2,1.4], STONE, "Brick")
+            p("GateBanner", [x+dx,11,-35.85], [3.4,9,.2], col, "Fabric", CanCollide=False)
+            p("GateTorch", [x+dx*.68,6.5,-35.6], [.5,2,.5], WOOD, "Wood", CanCollide=False, children=[
+                {"name":"Light","className":"PointLight","properties":{"Color":[1,.65,.3],"Range":20,"Brightness":1.3}},
+                {"name":"Fire","className":"Fire","properties":{"Size":3,"Heat":6}}])
+        p("GateArch", [x,15.5,-40], [12,7,6], STONE, "Brick")
+        p("GatePlaque_"+name[6:], [x,15.6,-36.8], [10.5,3.6,.5], WOOD, "WoodPlanks")
+        p(name, [x,6,-41], [12,12,1], [.36,.23,.14], "WoodPlanks")
+        p("DoorSeam", [x,6,-40.45], [.25,12,.2], [.12,.09,.08], "Wood")
+        for y in (2.2,6,9.8): p("DoorIron", [x,y,-40.4], [12,.7,.3], [.20,.20,.23], "Metal")
+        for dx in (-1.2,1.2): p("DoorRing", [x+dx,5,-40.1], [.8,.8,.4], [.75,.6,.3], "Metal")
+        for k in range(-2,3): p("Portcullis", [x+k*2.4,11,-38], [.45,3.4,.45], [.20,.20,.23], "Metal", CanCollide=False)
+        p("PortcullisBar", [x,11.4,-38], [11.6,.45,.5], [.20,.20,.23], "Metal", CanCollide=False)
+        p("GateRoad", [x,.06,-31], [12,.12,14], [.60,.55,.48], "Brick")
+        # 설명 표지판
+        sx = x+11.5 if x <= 0 else x-11.5
+        for dx in (-3.6,3.6): p("SignPost", [sx+dx,3,-28], [.6,6,.6], WOOD, "Wood")
+        p("SignBoard_"+name[6:], [sx,5.2,-27.8], [9,5.4,.5], [.50,.34,.20], "WoodPlanks")
+        p("SignRoof", [sx,8.2,-27.8], [10,.6,2], [.36,.23,.14], "Wood")
+    # 상점
+    p("ShopFloor", [47,.2,10], [22,.4,26], WOOD, "WoodPlanks")
+    p("ShopCounter", [41,2.2,10], [2.5,4,16], WOOD, "WoodPlanks")
+    for z in (-2,22): p("ShopPost", [38,6.5,z], [1,13,1], WOOD, "Wood"); 
+    p("ShopBack", [57,6.5,10], [1.5,13,26], WOOD, "WoodPlanks")
+    for i in range(6): p("ShopRoof", [47.5,13.4,-1+i*4.4], [23,.8,4.4], [.80,.25,.22] if i%2 else [.92,.88,.80], "Fabric")
+    p("ShopSpot", [46,.45,10], [2,.1,2], WOOD, "Wood", Transparency=1, CanCollide=False)
+    for z in (3,8,13,18): p("ShopRack", [55.6,6,z], [.6,1,4], DARK, "Wood")
+    # 직업 연습장 (직업 바꾸는 곳)
+    p("ClassFloor", [-47,.2,10], [22,.4,26], STONE, "Slate")
+    p("ClassTable", [-47,2,10], [6,3.6,12], DARK, "Basalt")
+    p("ClassCrystal", [-47,6.5,10], [2.6,4,2.6], [.95,.75,.35], "Neon", yaw=45)
+    for z,col in ((-1,[.84,.33,.27]),(6.5,[.35,.67,.38]),(14,[.59,.39,.78]),(21.5,[.31,.55,.90])):
+        p("ClassBanner", [-59.7,8,z], [.3,9,5], col, "Fabric")
+    # 나무와 등불
+    for x,z in ((-28,30),(28,30),(-22,-14),(22,-14)):
+        p("Planter", [x,.8,z], [8,1.6,8], STONE, "Brick"); p("Trunk", [x,5,z], [1.6,8,1.6], WOOD, "Wood")
+        p("Leaves", [x,11,z], [9,6,9], LEAF, "Grass"); p("LeavesTop", [x,15,z], [6,4,6], LEAF, "Grass", yaw=45)
+    for x,z in ((-14,-24),(14,-24),(-14,24),(14,24)):
+        p("LampPost", [x,4.5,z], [.7,9,.7], DARK, "Metal")
+        p("Lamp", [x,9.6,z], [1.6,1.6,1.6], [1,.85,.55], "Neon", children=[{"name":"Light","className":"PointLight","properties":{"Color":[1,.8,.5],"Range":28,"Brightness":1.2}}])
+    p("LobbySpawn", [0,.1,34], [14,.2,8], [.95,.80,.45], "Neon", cls="SpawnLocation", Transparency=.5, CanCollide=False, Neutral=True, Duration=0)
+    for sx in (1,-1): p("LobbyBarrier", [sx*60,40,0], [1,60,98], STONE, Transparency=1, CastShadow=False)
+    for sz in (1,-1): p("LobbyBarrier", [0,40,sz*45], [120,60,1], STONE, Transparency=1, CastShadow=False)
+if __name__ == "__main__": lobby(); save("Lobby")

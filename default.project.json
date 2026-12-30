@@ -1,0 +1,83 @@
+{
+  "name": "class-arena",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      },
+      "Remotes": {
+        "$className": "Folder",
+        "Action": {
+          "$className": "RemoteEvent"
+        },
+        "Lobby": {
+          "$className": "RemoteEvent"
+        },
+        "Fx": {
+          "$className": "RemoteEvent"
+        },
+        "Impulse": {
+          "$className": "RemoteEvent"
+        }
+      },
+      "Matches": {
+        "$className": "Folder"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/client"
+        }
+      },
+      "StarterCharacterScripts": {
+        "$path": "src/character"
+      }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": false
+      },
+      "Arenas": {
+        "$className": "Folder",
+        "Arena": {
+          "$path": "src/map/Arena.model.json"
+        }
+      },
+      "Lobby": {
+        "$path": "src/map/Lobby.model.json"
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Ambient": [
+          0.5,
+          0.47,
+          0.55
+        ],
+        "OutdoorAmbient": [
+          0.45,
+          0.42,
+          0.5
+        ],
+        "Brightness": 2.4,
+        "ClockTime": 15.5,
+        "GeographicLatitude": 35,
+        "GlobalShadows": true,
+        "Technology": "Unified",
+        "LightingStyle": "Soft"
+      }
+    }
+  }
+}

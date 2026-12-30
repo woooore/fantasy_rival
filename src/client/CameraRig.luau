@@ -1,0 +1,125 @@
+-- 어깨너머 전투 카메라와, 대기 중 투기장을 도는 관전 카메라
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local CameraRig = {}
+
+local yaw, pitch = 0, math.rad(-8)
+local active = false
+local zoom = 0 -- 활을 당기면 살짝 확대
+local shake = 0
+local SENSITIVITY = 0.0042
+local stick = Vector2.zero
+
+local params = RaycastParams.new()
+params.FilterType = Enum.RaycastFilterType.Include
+params.FilterDescendantsInstances = { Workspace:WaitForChild("Arenas") }
+
+UserInputService.InputChanged:Connect(function(input, processed)
+	if not active then
+		return
+	end
+	if input.UserInputType == Enum.UserInputType.MouseMovement then
+		yaw -= input.Delta.X * SENSITIVITY
+		pitch -= input.Delta.Y * SENSITIVITY
+	elseif input.UserInputType == Enum.UserInputType.Touch and not processed then
+		yaw -= input.Delta.X * SENSITIVITY * 1.6
+		pitch -= input.Delta.Y * SENSITIVITY * 1.6
+	elseif input.KeyCode == Enum.KeyCode.Thumbstick2 then
+		stick = Vector2.new(input.Position.X, input.Position.Y)
+	end
+end)
+
+function CameraRig.start(root: BasePart)
+	local look = root.CFrame.LookVector
+	yaw, pitch = math.atan2(-look.X, -look.Z), math.rad(-8)
+	active = true
+end
+
+function CameraRig.stop()
+	if active then
+		active = false
+		stick = Vector2.zero
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+		UserInputService.MouseIconEnabled = true
+	end
+end
+
+-- 대기실에서는 로블록스 기본 카메라를 씁니다
+local inLobby = false
+local lobbyCharacter: Model? = nil
+function CameraRig.lobby()
+	CameraRig.stop()
+	local camera = Workspace.CurrentCamera
+	local character = player.Character
+	local hum = character and character:FindFirstChildOfClass("Humanoid")
+	if not inLobby or character ~= lobbyCharacter then
+		if hum then
+			inLobby, lobbyCharacter = true, character
+			camera.CameraSubject = hum
+			hum.AutoRotate = true
+		end
+		camera.CameraType = Enum.CameraType.Custom
+		camera.FieldOfView = 70
+	end
+end
+
+function CameraRig.setZoom(value: number)
+	zoom = value
+end
+
+function CameraRig.shake(amount: number)
+	shake = math.max(shake, amount)
+end
+
+function CameraRig.update(dt: number, root: BasePart?, hum: Humanoid?, center: Vector3, freeMouse: boolean)
+	inLobby = false
+	local camera = Workspace.CurrentCamera
+	camera.CameraType = Enum.CameraType.Scriptable
+	if not active or not root or not hum then
+		-- 싸우는 두 사람이 다 보이도록 위에서 천천히 돕니다
+		local a = os.clock() * 0.06
+		camera.FieldOfView = 60
+		camera.CFrame = CFrame.lookAt(center + Vector3.new(math.sin(a) * 84, 62, math.cos(a) * 58), center + Vector3.new(0, 4, 0))
+		return
+	end
+	UserInputService.MouseBehavior = if freeMouse then Enum.MouseBehavior.Default else Enum.MouseBehavior.LockCenter
+	UserInputService.MouseIconEnabled = freeMouse
+	if stick.Magnitude > 0.15 then
+		yaw -= stick.X * 3 * dt
+		pitch += stick.Y * 2 * dt
+	end
+	pitch = math.clamp(pitch, math.rad(-65), math.rad(55))
+	hum.AutoRotate = false
+	if hum.Health > 0 and not root.Anchored then
+		root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, yaw, 0)
+	end
+	local turn = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
+	local pivot = root.Position + Vector3.new(0, 2, 0)
+	local offset = turn:VectorToWorldSpace(Vector3.new(2.2, 0.8, 11 - zoom * 3))
+	local hit = Workspace:Raycast(pivot, offset, params)
+	local distance = if hit then math.max(0.6, hit.Distance - 0.5) else offset.Magnitude
+	local pos = pivot + offset.Unit * distance
+	if shake > 0.01 then
+		pos += Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * shake
+		shake *= math.exp(-10 * dt)
+	end
+	camera.FieldOfView = 72 - zoom * 14
+	camera.CFrame = CFrame.new(pos) * turn
+end
+
+-- 화면 가운데 조준점이 가리키는 월드 위치
+function CameraRig.aimPoint(root: BasePart): Vector3
+	local cf = Workspace.CurrentCamera.CFrame
+	local skip = math.max(0, (root.Position - cf.Position):Dot(cf.LookVector)) + 1
+	local from = cf.Position + cf.LookVector * skip
+	local aimParams = RaycastParams.new()
+	aimParams.FilterType = Enum.RaycastFilterType.Exclude
+	aimParams.FilterDescendantsInstances = { player.Character :: Instance }
+	local hit = Workspace:Raycast(from, cf.LookVector * 300, aimParams)
+	return if hit then hit.Position else from + cf.LookVector * 300
+end
+
+return CameraRig

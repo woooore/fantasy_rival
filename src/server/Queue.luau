@@ -1,0 +1,181 @@
+-- PVP 대기열. 인원수(1, 3, 4, 5)별로 파티 단위로 모아 두 팀을 만듭니다
+local Workspace = game:GetService("Workspace")
+
+local Lobby = require(script.Parent.Lobby)
+local Match = require(script.Parent.Match)
+local Party = require(script.Parent.Party)
+
+local Queue = {}
+type Entry = { players: { Player } }
+local waiting: { [number]: { Entry } } = { [1] = {}, [3] = {}, [4] = {}, [5] = {} }
+
+local function find(player: Player): (number?, number?)
+	for size, entries in waiting do
+		for i, entry in entries do
+			if table.find(entry.players, player) then
+				return size, i
+			end
+		end
+	end
+	return nil, nil
+end
+
+function Queue.leave(player: Player)
+	local size, i = find(player)
+	if size and i then
+		for _, member in waiting[size][i].players do
+			member:SetAttribute("Queued", nil)
+			member:SetAttribute("QueueSize", nil)
+		end
+		table.remove(waiting[size], i)
+	end
+end
+
+local function free(players: { Player }): boolean
+	for _, player in players do
+		if player:GetAttribute("MatchId") or Lobby.spawning[player] then
+			return false
+		end
+	end
+	return true
+end
+
+function Queue.join(player: Player, size: any): string?
+	if type(size) ~= "number" or not waiting[size] then
+		return nil
+	elseif not Party.isLeader(player) then
+		return "파티장만 시작할 수 있어요"
+	end
+	local members = Party.members(player)
+	if not free(members) then
+		return "파티원이 아직 대전 중이에요"
+	end
+	for _, member in members do
+		Queue.leave(member)
+	end
+	if size == 1 and #members == 2 then
+		-- 둘이 파티면 서로 1대1
+		return if Match.start("PVP", { { members[1] }, { members[2] } }, 1) then nil else "빈 투기장이 없어요. 잠시 후 다시 해 주세요"
+	elseif #members > size then
+		return "파티가 " .. #members .. "명이라 " .. size .. "대" .. size .. "에는 들어갈 수 없어요"
+	end
+	table.insert(waiting[size], { players = members })
+	for _, member in members do
+		member:SetAttribute("Queued", Workspace:GetServerTimeNow())
+		member:SetAttribute("QueueSize", size)
+	end
+	return nil
+end
+
+local function launch(size: number, entries: { Entry }, a: { Player }, b: { Player }): boolean
+	if not Match.start("PVP", { a, b }, size) then
+		return false
+	end
+	for _, entry in entries do
+		for _, player in entry.players do
+			player:SetAttribute("Queued", nil)
+			player:SetAttribute("QueueSize", nil)
+		end
+		local i = table.find(waiting[size], entry)
+		if i then
+			table.remove(waiting[size], i)
+		end
+	end
+	return true
+end
+
+-- 먼저 온 파티부터 두 팀에 정확히 size명씩 넣는 방법을 찾습니다. 파티는 갈라지지 않습니다
+local function split(entries: { Entry }, size: number)
+	local limit = math.min(#entries, 12)
+	local function try(i: number, a: { Entry }, b: { Entry }, na: number, nb: number)
+		if na == size and nb == size then
+			return a, b
+		elseif i > limit then
+			return nil, nil
+		end
+		local count = #entries[i].players
+		for _, choice in { "a", "b", "skip" } do
+			if choice == "a" and na + count <= size then
+				local x = table.clone(a)
+				table.insert(x, entries[i])
+				local ra, rb = try(i + 1, x, b, na + count, nb)
+				if ra then return ra, rb end
+			elseif choice == "b" and nb + count <= size then
+				local x = table.clone(b)
+				table.insert(x, entries[i])
+				local ra, rb = try(i + 1, a, x, na, nb + count)
+				if ra then return ra, rb end
+			elseif choice == "skip" then
+				local ra, rb = try(i + 1, a, b, na, nb)
+				if ra then return ra, rb end
+			end
+		end
+		return nil, nil
+	end
+	return try(1, {}, {}, 0, 0)
+end
+
+local function flatten(entries: { Entry }): { Player }
+	local list = {}
+	for _, entry in entries do
+		for _, player in entry.players do
+			table.insert(list, player)
+		end
+	end
+	return list
+end
+
+function Queue.step()
+	for size, entries in waiting do
+		local total = 0
+		for _, entry in entries do
+			total += #entry.players
+		end
+		if total >= size * 2 then
+			local a, b = split(entries, size)
+			if a and b then
+				local used = table.clone(a)
+				table.move(b, 1, #b, #used + 1, used)
+				local pa, pb = flatten(a), flatten(b)
+				if free(pa) and free(pb) then
+					launch(size, used, pa, pb)
+				end
+			end
+		end
+	end
+end
+
+-- 사람이 모자랄 때: 같은 대기열 사람들을 모으고 빈자리는 봇으로 채워 바로 시작
+function Queue.fill(player: Player): string?
+	local size, index = find(player)
+	if not size or not index or size == 1 then
+		return nil
+	elseif not Party.isLeader(player) then
+		return "파티장만 시작할 수 있어요"
+	end
+	local order = { waiting[size][index] }
+	for i, entry in waiting[size] do
+		if i ~= index then
+			table.insert(order, entry)
+		end
+	end
+	local used: { Entry } = {}
+	local teams: { { Player } } = { {}, {} }
+	for _, entry in order do
+		-- 사람이 적은 팀부터 넣어 양쪽을 비슷하게
+		local first = if #teams[1] <= #teams[2] then 1 else 2
+		for _, t in { first, 3 - first } do
+			if free(entry.players) and #teams[t] + #entry.players <= size then
+				table.move(entry.players, 1, #entry.players, #teams[t] + 1, teams[t])
+				table.insert(used, entry)
+				break
+			end
+		end
+	end
+	if #used == 0 or not launch(size, used, teams[1], teams[2]) then
+		return "빈 투기장이 없어요. 잠시 후 다시 해 주세요"
+	end
+	return nil
+end
+
+return Queue

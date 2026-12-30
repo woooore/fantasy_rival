@@ -1,0 +1,145 @@
+-- 밸런스 수치는 전부 여기에 있습니다. 숫자만 바꾸면 게임에 바로 반영됩니다.
+local Config = {}
+
+Config.Match = {
+	WinsNeeded = 3, -- 먼저 3라운드 이기면 승리
+	MaxRounds = 7,
+	RoundTime = 100,
+	PickTime = 8, -- 라운드 사이 직업 변경 시간
+	Countdown = 3,
+}
+
+-- 게임 안에서만 쓰는 무료 골드
+Config.Economy = {
+	StartGold = 200,
+	DailyGift = 100,
+	-- Round: 라운드 승리마다, Win: 최종 승리, Finish: 지거나 비겨도 끝까지 했을 때
+	PVP = { Round = 10, Win = 60, Finish = 20 },
+	Practice = { Round = 3, Win = 15, Finish = 5 },
+}
+
+Config.Slots = { "Primary", "Secondary", "Skill1", "Skill2" }
+
+-- 이동속도는 모든 직업이 같습니다
+Config.Speed = 16.5
+
+Config.Order = { "Warrior", "Archer", "Rogue", "Mage" }
+
+Config.Classes = {
+	Warrior = {
+		Name = "전사",
+		Desc = "칼과 방패. 공격을 막고 적을 끌어옵니다.",
+		Color = Color3.fromRGB(214, 84, 70),
+		Health = 140,
+		Slots = {
+			Primary = {
+				Kind = "Sword", Name = "베기",
+				Damage = { 12, 12, 18 }, -- 3연속 공격
+				Interval = { 0.55, 0.55, 0.9 },
+				Windup = 0.16, Range = 8, ArcDegrees = 110, ComboReset = 1.3,
+			},
+			Secondary = {
+				Kind = "Shield", Name = "방패 막기",
+				Reduction = 0.8, -- 정면 피해 80% 감소
+				MaxGuard = 60, Regen = 12, RegenDelay = 1.5,
+				BreakTime = 4, BreakStun = 0.6, SpeedMul = 0.65, ArcDegrees = 140,
+			},
+			Skill1 = {
+				Kind = "Charge", Name = "방패 돌진", Cooldown = 7.5,
+				Damage = 10, Speed = 65, Duration = 0.42, Stun = 0.6, HitRadius = 5,
+			},
+			Skill2 = {
+				-- 맞은 적을 자기 앞으로 끌어옵니다. 높은 곳에 있는 적도 끌어내립니다
+				Kind = "Hook", Name = "사슬 갈고리", Cooldown = 11,
+				Damage = 10, Speed = 115, Range = 48, PullSpeed = 75,
+			},
+		},
+	},
+	Archer = {
+		Name = "궁수",
+		Desc = "활과 호신용 칼. 높이 뛰어올라 멀리서 쏩니다.",
+		Color = Color3.fromRGB(88, 170, 96),
+		Health = 100,
+		Slots = {
+			Primary = {
+				Kind = "Bow", Name = "활쏘기",
+				DrawTime = 0.9, Interval = 0.35,
+				MinDamage = 9, MaxDamage = 30, MinSpeed = 110, MaxSpeed = 230,
+				HeadMul = 1.25, SpeedMul = 0.6,
+			},
+			Secondary = {
+				Kind = "Dagger", Name = "호신용 칼", Cooldown = 0.65,
+				Damage = 12, Windup = 0.1, Range = 6.5, ArcDegrees = 100,
+			},
+			Skill1 = {
+				-- 움직이는 방향으로 아주 높이 뜁니다. 성벽이나 지붕까지 갈 수 있습니다
+				Kind = "SuperJump", Name = "슈퍼 점프", Cooldown = 9,
+				Up = 102, Speed = 44, Duration = 0.9,
+			},
+			Skill2 = {
+				Kind = "FrostArrow", Name = "서리 화살", Cooldown = 13,
+				Damage = 12, Speed = 190, SlowMul = 0.55, SlowTime = 2,
+			},
+		},
+	},
+	Rogue = {
+		Name = "도적",
+		Desc = "단검과 표창. 벽을 타고, 뒤에서 찌르면 치명적입니다.",
+		Color = Color3.fromRGB(150, 100, 200),
+		Health = 95,
+		Slots = {
+			Primary = {
+				Kind = "Sword", Anim = "Stab", Name = "단검",
+				Damage = { 8, 8, 12 }, Interval = { 0.36, 0.36, 0.6 },
+				Windup = 0.1, Range = 6.5, ArcDegrees = 95, ComboReset = 1,
+				BackMul = 1.6, -- 뒤에서 맞히면 피해 증가
+			},
+			Secondary = {
+				Kind = "Shuriken", Name = "표창", Cooldown = 0.65,
+				Damage = 8, Speed = 150, Gravity = 10, HeadMul = 1.25,
+			},
+			Skill1 = {
+				-- 켜져 있는 동안 벽 쪽으로 걸으면 벽을 타고 올라갑니다
+				Kind = "Climb", Name = "벽 타기", Cooldown = 12, Duration = 5, Speed = 21,
+			},
+			Skill2 = {
+				Kind = "Fan", Name = "표창 난사", Cooldown = 10,
+				Damage = 7, Speed = 140, Gravity = 10, Count = 5, SpreadDegrees = 7,
+			},
+		},
+	},
+	Mage = {
+		Name = "마법사",
+		Desc = "폭발하는 마법과 투명 변신. 체력이 가장 약합니다.",
+		Color = Color3.fromRGB(80, 140, 230),
+		Health = 85,
+		Slots = {
+			Primary = {
+				Kind = "Fireball", Name = "화염구", Cooldown = 0.95,
+				Damage = 18, Splash = 9, SplashRadius = 7, Speed = 100, Gravity = 0, Windup = 0.18,
+			},
+			Secondary = {
+				-- 안 보일 뿐 공격은 그대로 맞습니다. 공격하면 바로 풀립니다
+				Kind = "Vanish", Name = "투명 변신", Cooldown = 14, Duration = 4, SpeedMul = 1.15,
+			},
+			Skill1 = { Kind = "Blink", Name = "순간이동", Cooldown = 9, Distance = 24 },
+			Skill2 = {
+				Kind = "Nova", Name = "얼음 폭발", Cooldown = 12,
+				Damage = 14, Radius = 11, Windup = 0.2, SlowMul = 0.5, SlowTime = 2.2, Knockback = 40,
+			},
+		},
+	},
+}
+
+Config.ArrowGravity = 18
+Config.ArrowLife = 2.5
+Config.ArrowRadius = 0.5
+
+-- 연습용 봇 난이도
+Config.Bot = {
+	AimErrorDegrees = 2.6,
+	Reaction = 0.25,
+	GuardChance = 0.55,
+}
+
+return Config
