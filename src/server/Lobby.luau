@@ -9,6 +9,7 @@ local Remotes = ReplicatedStorage.Remotes
 
 local Lobby = {}
 Lobby.picks = {} :: { [Player]: string }
+Lobby.maps = {} :: { [Player]: string } -- 고른 맵. 없으면 무작위
 Lobby.spawning = {} :: { [Player]: boolean } -- 캐릭터를 불러오는 중에는 대전을 시작하지 않습니다
 
 local function inMatch(player: Player): boolean

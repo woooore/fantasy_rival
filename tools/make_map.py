@@ -5,11 +5,11 @@ import json, math, os
 parts = []
 STONE, DARK, SAND, WOOD = [.53,.51,.50], [.34,.33,.36], [.70,.62,.48], [.45,.30,.18]
 
-def part(name, pos, size, color, mat="Slate", yaw=0, cls="Part", children=None, **props):
+def part(name, pos, size, color, mat="Slate", yaw=0, cls="Part", children=None, rot=None, **props):
     a = math.radians(yaw); c, s = round(math.cos(a), 6), round(math.sin(a), 6)
     p = {"Anchored": True, "Size": size, "Color": color, "Material": mat,
          "TopSurface": "Smooth", "BottomSurface": "Smooth",
-         "CFrame": pos + [c,0,s, 0,1,0, -s,0,c]}
+         "CFrame": list(pos) + (rot or [c,0,s, 0,1,0, -s,0,c])}
     p.update(props)
     if cls in ("WedgePart", "TrussPart"):
         p.pop("TopSurface"); p.pop("BottomSurface")
@@ -17,6 +17,8 @@ def part(name, pos, size, color, mat="Slate", yaw=0, cls="Part", children=None, 
 
 def pair(name, pos, size, color, mat="Slate", yaw=0, **k):
     part(name, pos, size, color, mat, yaw, **k)
+    if k.get("rot"):
+        r = k["rot"]; k = {**k, "rot": [-r[0],-r[1],-r[2], r[3],r[4],r[5], -r[6],-r[7],-r[8]]}
     part(name, [-pos[0], pos[1], -pos[2]], size, color, mat, yaw + 180, **k)
 
 HX, HZ = 92, 64
@@ -39,24 +41,24 @@ def wall(axis, at, a0, a1, y0, y1, holes=(), thick=1.5, color=STONE, both=True, 
         p = h1
     seg(p, a1, y0, y1)
 
-def crenel(axis, at, a0, a1, y, skip=(), both=True, thick=1):
+def crenel(axis, at, a0, a1, y, skip=(), both=True, thick=1, color=STONE):
     """성가퀴: 낮은 난간 위에 솟은 돌. 사이로 쏘고 뒤에 숨습니다. skip은 지나다니는 틈"""
     runs, p = [], a0
     for s0, s1 in sorted(skip): runs.append((p, s0)); p = s1
     runs.append((p, a1))
     for r0, r1 in runs:
         if r1-r0 < .5: continue
-        wall(axis, at, r0, r1, y, y+1.6, thick=thick, both=both, name="Parapet")
+        wall(axis, at, r0, r1, y, y+1.6, thick=thick, both=both, name="Parapet", color=color)
         n = max(1, round((r1-r0+2.5)/5.5)); step = (r1-r0+2.5)/n
-        for i in range(n): wall(axis, at, r0+i*step, r0+i*step+step-2.5, y+1.6, y+4.4, thick=thick, both=both, name="ParapetTop")
+        for i in range(n): wall(axis, at, r0+i*step, r0+i*step+step-2.5, y+1.6, y+4.4, thick=thick, both=both, name="ParapetTop", color=color)
 
-def stairs(axis, start, direction, side0, side1, both=True):
+def stairs(axis, start, direction, side0, side1, both=True, color=STONE, mat="Slate"):
     """바닥에서 2층까지 올라가는 돌계단 (12단, 길이 18)"""
     for i in range(TOP):
         a, b = start+direction*i*1.5, start+direction*(i+1)*1.5
         a, b = min(a,b), max(a,b)
-        if axis == "x": box("Stair", a, b, 0, i+1, side0, side1, STONE, "Slate", both)
-        else: box("Stair", side0, side1, 0, i+1, a, b, STONE, "Slate", both)
+        if axis == "x": box("Stair", a, b, 0, i+1, side0, side1, color, mat, both)
+        else: box("Stair", side0, side1, 0, i+1, a, b, color, mat, both)
 
 def slab(x0, x1, z0, z1, y0, y1, holes=(), both=True, color=WOOD, mat="WoodPlanks"):
     """계단 구멍(x0,x1,z0,z1)이 뚫린 층 바닥"""
@@ -78,7 +80,12 @@ def save(name):
     json.dump({"className":"Model","children":parts}, open(out,"w"), indent=1)
     print(name, len(parts), "parts"); parts.clear()
 
-# ------------------------------------------------------------------ 투기장
+def spawns():
+    for n, sx in (("Spawn1",-1),("Spawn2",1)):
+        part(n, [sx*86,.05,0], [7,.1,8], [.72,.2,.18] if sx<0 else [.18,.35,.72], "Neon", yaw=-90 if sx<0 else 90,
+             CanCollide=False, CanQuery=False, Transparency=.4)
+
+# ------------------------------------------------------------------ 왕의 성
 part("Ground", [0,-3.1,0], [320,4,260], [.36,.45,.28], "Grass")
 part("Floor", [0,-.5,0], [HX*2,1,HZ*2], SAND, "Cobblestone")
 
@@ -158,10 +165,8 @@ for sx in (1,-1):
     part("Barrier", [0,64,sx*(HZ+.5)], [HX*2,60,1], STONE, Transparency=1, CastShadow=False)
 torches(55.6, 6); torches(55.6, -6); torches(68, 17.8); torches(68, -17.8, TOP+6); torches(68, 17.8, TOP+6)
 torches(11.4, 3); torches(8.9, 11, TOP+6); torches(28, 52.6); torches(-28, 52.6); torches(HX-.6, 0); torches(56, HZ-.6, TOP+7); torches(-56, HZ-.6, TOP+7)
-for n, sx in (("Spawn1",-1),("Spawn2",1)):
-    part(n, [sx*86,.05,0], [7,.1,8], [.72,.2,.18] if sx<0 else [.18,.35,.72], "Neon", yaw=-90 if sx<0 else 90,
-         CanCollide=False, CanQuery=False, Transparency=.4)
-if __name__ == "__main__": save("Arena")
+spawns()
+if __name__ == "__main__": save("Castle")
 
 # ------------------------------------------------------------------ 대기실 (투기장에서 멀리 떨어진 광장)
 def lobby():
@@ -230,4 +235,6 @@ def lobby():
     p("LobbySpawn", [0,.1,34], [14,.2,8], [.95,.80,.45], "Neon", cls="SpawnLocation", Transparency=.5, CanCollide=False, Neutral=True, Duration=0)
     for sx in (1,-1): p("LobbyBarrier", [sx*60,40,0], [1,60,98], STONE, Transparency=1, CastShadow=False)
     for sz in (1,-1): p("LobbyBarrier", [0,40,sz*45], [120,60,1], STONE, Transparency=1, CastShadow=False)
-if __name__ == "__main__": lobby(); save("Lobby")
+if __name__ == "__main__":
+    lobby(); save("Lobby")
+    import themes  # 눈 마을, 놀이터, 사막 신전

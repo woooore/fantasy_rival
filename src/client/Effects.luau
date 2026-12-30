@@ -125,9 +125,6 @@ local SWINGS = {
 	Sword2 = { arm(80, 75), arm(75, -65) },
 	Sword3 = { arm(195, 0), arm(20, 0) },
 	Slam = { arm(195, 0), arm(10, 0) },
-	Stab1 = { arm(95, -55), arm(85, 45) },
-	Stab2 = { arm(85, 50), arm(80, -45) },
-	Stab3 = { arm(160, -10), arm(70, 10) },
 	Throw = { arm(150, -40), arm(75, 25) },
 	Cast = { arm(100, 0), arm(25, 0) },
 }
@@ -217,6 +214,9 @@ function Effects.updateRigs(dt: number)
 				-- 앞 35%는 들어 올리고, 나머지는 빠르게 내려칩니다
 				r = if p < 0.35 then pose[1] else pose[2]
 				snap = 1 - math.exp(-34 * dt)
+			elseif swing.kind == "ThrowLeft" then
+				l = if p < 0.35 then arm(150, 40) else arm(75, -25)
+				snap = 1 - math.exp(-34 * dt)
 			elseif swing.kind == "Charge" then
 				l = arm(88, -75)
 				snap = 1 - math.exp(-40 * dt)
@@ -281,6 +281,7 @@ local SHOTS = {
 	Arrow = { Color3.fromRGB(235, 220, 180), Vector3.new(0.14, 0.14, 2.8) },
 	Frost = { Color3.fromRGB(120, 210, 255), Vector3.new(0.18, 0.18, 2.8) },
 	Shuriken = { Color3.fromRGB(120, 245, 255), Vector3.new(2.6, 0.16, 0.55) },
+	Dagger = { Color3.fromRGB(255, 205, 120), Vector3.new(0.16, 0.5, 2) },
 	IceBall = { Color3.fromRGB(150, 225, 255), Vector3.new(2.7, 2.7, 2.7) },
 	Fireball = { Color3.fromRGB(255, 130, 50), Vector3.new(1.6, 1.6, 1.6) },
 }
@@ -288,7 +289,7 @@ local SHOTS = {
 local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: string, gravity: number)
 	local color, size = SHOTS[kind][1], SHOTS[kind][2]
 	local shaft = effectPart(size, CFrame.lookAt(origin, origin + velocity), color)
-	local width = if kind == "Fireball" then 0.7 elseif kind == "Shuriken" then 0.55 elseif kind == "IceBall" then 1.2 else 0.12
+	local width = if kind == "Fireball" then 0.7 elseif kind == "Shuriken" then 0.55 elseif kind == "Dagger" then 0.3 elseif kind == "IceBall" then 1.2 else 0.12
 	local extra: Part? = nil
 	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 	a0.Position, a1.Position = Vector3.new(0, width, size.Z * 0.4), Vector3.new(0, -width, size.Z * 0.4)
@@ -301,6 +302,11 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 		light.Range = 9
 		light.Brightness = 2.5
 		light.Parent = shaft
+	elseif kind == "Dagger" then
+		-- 짧은 칼날에 손잡이를 붙여 빙글빙글 돌며 날아갑니다
+		extra = effectPart(Vector3.new(0.3, 0.32, 0.9), shaft.CFrame, Color3.fromRGB(70, 45, 90))
+		extra.Material = Enum.Material.Fabric
+		extra.Parent = shaft
 	elseif kind == "IceBall" then
 		-- 얼음 덩이 두 개를 엇갈려 겹쳐 울퉁불퉁한 덩어리로 만듭니다
 		shaft.Material = Enum.Material.Ice
@@ -325,11 +331,11 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 	trail.Attachment0, trail.Attachment1 = a0, a1
 	trail.Color = ColorSequence.new(color)
 	trail.Transparency = NumberSequence.new(0.35, 1)
-	trail.Lifetime = if kind == "IceBall" then 0.45 elseif kind == "Shuriken" then 0.32 else 0.22
+	trail.Lifetime = if kind == "IceBall" then 0.45 elseif kind == "Shuriken" or kind == "Dagger" then 0.32 else 0.22
 	trail.FaceCamera = true
 	trail.LightEmission = 0.6
 	trail.Parent = shaft
-	arrows[id] = { part = shaft, pos = origin, vel = velocity, gravity = gravity, extra = extra, ice = kind == "IceBall", life = Config.ArrowLife + 0.5 }
+	arrows[id] = { part = shaft, pos = origin, vel = velocity, gravity = gravity, extra = extra, ice = kind == "IceBall", dagger = kind == "Dagger", life = Config.ArrowLife + 0.5 }
 end
 
 function Effects.updateArrows(dt: number)
@@ -341,6 +347,9 @@ function Effects.updateArrows(dt: number)
 		if arrow.ice then
 			cf *= CFrame.Angles(os.clock() * 4, os.clock() * 2.5, 0)
 			arrow.extra.CFrame = cf * CFrame.Angles(rad(45), rad(45), 0)
+		elseif arrow.dagger then
+			cf *= CFrame.Angles(os.clock() * -22, 0, 0)
+			arrow.extra.CFrame = cf * CFrame.new(0, 0, 1.4)
 		elseif arrow.extra then
 			-- 뒤에서도 넓은 면이 보이도록 기울여 돌립니다
 			cf *= CFrame.Angles(math.rad(50), 0, 0) * CFrame.Angles(0, os.clock() * 28, 0)
@@ -365,9 +374,9 @@ function handlers.Swing(model: Model?, kind: string, duration: number)
 	rig.swing = { kind = kind, start = os.clock(), time = math.max(0.3, math.min(duration, 0.6)) }
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if root then
-		sound(if kind == "Shoot" or kind == "Throw" then "Shoot" elseif kind == "Charge" then "Dash" else "Swing", root.Position)
+		sound(if kind == "Shoot" or kind:sub(1, 5) == "Throw" then "Shoot" elseif kind == "Charge" then "Dash" else "Swing", root.Position)
 	end
-	if kind:sub(1, 5) == "Sword" or kind:sub(1, 4) == "Stab" or kind == "Bash" then
+	if kind:sub(1, 5) == "Sword" or kind == "Bash" then
 		local blade = model:FindFirstChild(if kind == "Bash" then "LimbTip" else "Blade", true) :: BasePart?
 		if blade then
 			local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
@@ -463,7 +472,7 @@ function handlers.ArrowEnd(id: number, position: Vector3, vanish: boolean)
 		-- 벽에 꽂힌 채로 잠시 남습니다
 		arrow.part.CFrame = CFrame.lookAt(position, position + arrow.vel) * CFrame.new(0, 0, if arrow.extra then 0.3 else 0.9)
 		if arrow.extra then
-			arrow.extra.CFrame = arrow.part.CFrame
+			arrow.extra.CFrame = arrow.part.CFrame * CFrame.new(0, 0, if arrow.dagger then 1.4 else 0)
 		end
 		Debris:AddItem(arrow.part, 4)
 	end

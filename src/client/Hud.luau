@@ -218,7 +218,7 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 	status.Text = if (character:GetAttribute("StunUntil") or 0) > t then "기절!"
 		elseif broken then "방패가 깨졌어요"
 		elseif (character:GetAttribute("InvisibleUntil") or 0) > t then "투명 상태 (맞으면 피해를 입어요)"
-		elseif (character:GetAttribute("ClimbUntil") or 0) > t then string.format("벽 타기 %.1f초 (벽 쪽으로 달리세요)", character:GetAttribute("ClimbUntil") - t)
+		elseif (character:GetAttribute("ClimbUntil") or 0) > t then string.format("질주 %.1f초 (벽 쪽으로 달리면 올라가요)", character:GetAttribute("ClimbUntil") - t)
 		elseif (character:GetAttribute("SlowUntil") or 0) > t then "느려짐"
 		else ""
 

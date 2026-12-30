@@ -221,9 +221,7 @@ local function meleeHit(f, slot, amount: number, kind: string)
 			if dist <= slot.Range and math.abs(offset.Y) < 6
 				and (dist < 2 or look:Dot(flat(offset).Unit) >= minDot)
 				and Combat.clearView(origin, target.root.Position) then
-				-- 상대가 등을 보이고 있으면 뒤치기
-				local behind = slot.BackMul and look:Dot(flatUnit(target.root.CFrame.LookVector, -look)) > 0.5
-				damage(target, if behind then amount * slot.BackMul else amount, origin, if behind then "Back" else kind)
+				damage(target, amount, origin, kind)
 			end
 		end
 	end
@@ -255,15 +253,23 @@ local function explode(shot, position: Vector3, direct)
 end
 
 local function hitTarget(shot, target, from: Vector3, head: boolean)
-	local mul = if head and shot.headMul then shot.headMul else 1
-	local blocked = damage(target, shot.amount * mul, from, if mul > 1 then "Head" else "Arrow")
+	local mul, kind = 1, "Arrow"
+	if head and shot.headMul then
+		mul, kind = shot.headMul, "Head"
+	end
+	-- 날아가는 방향과 상대가 보는 방향이 비슷하면 등을 맞힌 것
+	local dir = flatUnit(shot.vel, Vector3.zAxis)
+	if shot.backMul and shot.backMul > mul and dir:Dot(flatUnit(target.root.CFrame.LookVector, -dir)) > 0.5 then
+		mul, kind = shot.backMul, "Back"
+	end
+	local blocked = damage(target, shot.amount * mul, from, kind)
 	if shot.frost and not blocked then
 		slow(target, shot.frost.SlowMul, shot.frost.SlowTime)
 	end
 end
 
--- 날아가는 것 전부 (화살, 표창, 화염구, 얼음 덩어리)
--- info: kind, speed, amount, gravity, headMul?, frost?, splash?, splashRadius?, radius?
+-- 날아가는 것 전부 (화살, 표창, 단검, 화염구, 얼음 덩어리)
+-- info: kind, speed, amount, gravity, headMul?, backMul?, frost?, splash?, splashRadius?, radius?
 local function shoot(f, aim: Vector3, info)
 	local origin = f.root.Position + Vector3.new(0, 1.5, 0)
 	local delta = aim - origin
@@ -271,7 +277,7 @@ local function shoot(f, aim: Vector3, info)
 	nextArrowId += 1
 	local shot = {
 		id = nextArrowId, owner = f, pos = origin, vel = dir * info.speed, life = Config.ArrowLife, radius = info.radius,
-		amount = info.amount, gravity = info.gravity, headMul = info.headMul, frost = info.frost,
+		amount = info.amount, gravity = info.gravity, headMul = info.headMul, backMul = info.backMul, frost = info.frost,
 		splash = info.splash, splashRadius = info.splashRadius,
 	}
 	fx(f, "Arrow", shot.id, origin, shot.vel, info.kind, info.gravity)
@@ -367,7 +373,7 @@ handlers.Sword = {
 		setGuarding(f, false)
 		f.busyUntil = now() + slot.Windup + 0.1
 		setCooldown(f, slotName, slot.Interval[i])
-		fx(f, "Swing", f.model, (slot.Anim or "Sword") .. i, slot.Interval[i])
+		fx(f, "Swing", f.model, "Sword" .. i, slot.Interval[i])
 		after(f, slot.Windup, function()
 			meleeHit(f, slot, slot.Damage[i], if i == #slot.Damage then "Heavy" else "Melee")
 		end)
@@ -491,12 +497,17 @@ handlers.FrostArrow = {
 	end,
 }
 
-handlers.Shuriken = {
+handlers.Throw = {
 	repeats = true,
 	use = function(f, slotName, slot, aim)
 		setCooldown(f, slotName, slot.Cooldown)
-		fx(f, "Swing", f.model, "Throw", 0.3)
-		shoot(f, aim, { kind = "Shuriken", gravity = slot.Gravity, speed = slot.Speed, amount = slot.Damage, headMul = slot.HeadMul })
+		f.busyUntil = now() + 0.18
+		-- 단검은 오른손, 표창은 왼손으로 던집니다
+		fx(f, "Swing", f.model, if slot.Shot == "Dagger" then "Throw" else "ThrowLeft", 0.3)
+		shoot(f, aim, {
+			kind = slot.Shot, gravity = slot.Gravity, speed = slot.Speed, amount = slot.Damage,
+			headMul = slot.HeadMul, backMul = slot.BackMul,
+		})
 	end,
 }
 
@@ -506,9 +517,10 @@ handlers.Fan = {
 		fx(f, "Swing", f.model, "Throw", 0.35)
 		local origin = f.root.Position + Vector3.new(0, 1.5, 0)
 		for i = 1, slot.Count do
+			local kind = if i % 2 == 0 then "Dagger" else "Shuriken"
 			local turn = CFrame.Angles(0, math.rad((i - (slot.Count + 1) / 2) * slot.SpreadDegrees), 0)
 			shoot(f, origin + turn:VectorToWorldSpace(aim - origin), {
-				kind = "Shuriken", gravity = slot.Gravity, speed = slot.Speed, amount = slot.Damage,
+				kind = kind, gravity = slot.Gravity, speed = slot.Speed, amount = slot.Damage[kind],
 			})
 		end
 	end,
@@ -653,6 +665,9 @@ local function stepFighter(f, dt: number)
 		else
 			speed *= slots.Secondary.SpeedMul
 		end
+	end
+	if (f.climbUntil or 0) > t then
+		speed *= slots.Skill1.SpeedMul
 	end
 	if t < f.slowUntil then
 		speed *= f.slowMul

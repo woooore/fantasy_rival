@@ -83,27 +83,28 @@ Config.Classes = {
 	},
 	Rogue = {
 		Name = "도적",
-		Desc = "단검과 표창. 벽을 타고, 뒤에서 찌르면 치명적입니다.",
+		Desc = "표창과 단검을 던집니다. 빠르게 달리며 벽을 탑니다.",
 		Color = Color3.fromRGB(150, 100, 200),
 		Health = 95,
 		Slots = {
+			-- 던지는 횟수는 표창 5번에 단검 3번 정도. 단검이 느린 대신 강합니다
 			Primary = {
-				Kind = "Sword", Anim = "Stab", Name = "단검",
-				Damage = { 8, 8, 12 }, Interval = { 0.36, 0.36, 0.6 },
-				Windup = 0.1, Range = 6.5, ArcDegrees = 95, ComboReset = 1,
-				BackMul = 1.6, -- 뒤에서 맞히면 피해 증가
+				Kind = "Throw", Shot = "Dagger", Name = "단검 던지기", Cooldown = 1.15,
+				Damage = 16, Speed = 135, Gravity = 18, HeadMul = 1.25,
+				BackMul = 1.5, -- 등을 맞히면 피해 증가
 			},
 			Secondary = {
-				Kind = "Shuriken", Name = "표창", Cooldown = 0.65,
+				Kind = "Throw", Shot = "Shuriken", Name = "표창", Cooldown = 0.7,
 				Damage = 8, Speed = 150, Gravity = 10, HeadMul = 1.25,
 			},
 			Skill1 = {
-				-- 켜져 있는 동안 벽 쪽으로 걸으면 벽을 타고 올라갑니다
-				Kind = "Climb", Name = "벽 타기", Cooldown = 12, Duration = 5, Speed = 21,
+				-- 켜져 있는 동안 두 배로 달리고, 벽 쪽으로 가면 벽을 타고 올라갑니다
+				Kind = "Climb", Name = "그림자 질주", Cooldown = 12, Duration = 5, Speed = 28, SpeedMul = 2,
 			},
 			Skill2 = {
-				Kind = "Fan", Name = "표창 난사", Cooldown = 10,
-				Damage = 7, Speed = 140, Gravity = 10, Count = 5, SpreadDegrees = 7,
+				-- 표창과 단검을 번갈아 부채꼴로 한꺼번에 던집니다
+				Kind = "Fan", Name = "칼날 폭풍", Cooldown = 10,
+				Damage = { Shuriken = 7, Dagger = 11 }, Speed = 140, Gravity = 12, Count = 5, SpreadDegrees = 7,
 			},
 		},
 	},
@@ -140,6 +141,26 @@ Config.Bot = {
 	AimErrorDegrees = 2.6,
 	Reaction = 0.25,
 	GuardChance = 0.55,
+}
+
+-- 맵. 모양은 tools/make_map.py와 tools/themes.py에서 만들고, 여기서는 이름과 하늘빛을 정합니다
+Config.MapOrder = { "Castle", "Snow", "Playground", "Desert" }
+Config.Maps = {
+	Castle = { Name = "왕의 성", Color = Color3.fromRGB(112, 106, 118) },
+	Snow = {
+		Name = "눈 내리는 마을", Color = Color3.fromRGB(96, 146, 190), Snowing = true,
+		Light = { ClockTime = 17.2, Brightness = 1.8, Ambient = Color3.fromRGB(120, 128, 155), OutdoorAmbient = Color3.fromRGB(125, 138, 170) },
+		Air = { Density = 0.33, Haze = 1.5, Color = Color3.fromRGB(205, 220, 240) },
+	},
+	Playground = {
+		Name = "거인의 놀이터", Color = Color3.fromRGB(225, 115, 60),
+		Light = { ClockTime = 13, Brightness = 2.6, Ambient = Color3.fromRGB(150, 145, 150), OutdoorAmbient = Color3.fromRGB(145, 145, 155) },
+	},
+	Desert = {
+		Name = "사막 신전", Color = Color3.fromRGB(190, 145, 70),
+		Light = { ClockTime = 16.6, Brightness = 2.7, Ambient = Color3.fromRGB(145, 120, 100), OutdoorAmbient = Color3.fromRGB(150, 125, 105) },
+		Air = { Density = 0.28, Haze = 1.8, Color = Color3.fromRGB(240, 210, 165) },
+	},
 }
 
 return Config

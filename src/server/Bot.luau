@@ -190,34 +190,24 @@ end
 function Bot:rogue(target, targetPos: Vector3, dist: number, sees: boolean, _t: number): Vector3
 	local f = self.f
 	local slots = f.cfg.Slots
-	if dist < slots.Primary.Range - 1 and sees then
-		Combat.input(f, "Primary", true)
-	else
-		Combat.input(f, "Primary", false)
-		if sees then
-			if dist < 18 and self:can("Skill2") and rng:NextNumber() < 0.15 then
-				self:press("Skill2", self:aimAt(target, slots.Skill2.Speed, slots.Skill2.Gravity))
-			elseif dist < 60 and self:can("Secondary") and rng:NextNumber() < 0.5 then
-				self:press("Secondary", self:aimAt(target, slots.Secondary.Speed, slots.Secondary.Gravity))
-			end
+	if sees then
+		if dist < 20 and self:can("Skill2") then
+			self:press("Skill2", self:aimAt(target, slots.Skill2.Speed, slots.Skill2.Gravity))
+		elseif dist < 55 and self:can("Primary") then
+			self:press("Primary", self:aimAt(target, slots.Primary.Speed, slots.Primary.Gravity))
+		elseif dist < 60 and self:can("Secondary") then
+			self:press("Secondary", self:aimAt(target, slots.Secondary.Speed, slots.Secondary.Gravity))
 		end
 	end
-	-- 상대가 위층에 있으면 벽을 타고 쫓아갑니다
+	-- 멀리 있거나 위층에 있는 상대는 질주와 벽 타기로 쫓아갑니다
 	local above = targetPos.Y - f.root.Position.Y > 5
-	if above and dist < 30 and self:can("Skill1") then
+	if (above and dist < 30 or dist > 45) and self:can("Skill1") then
 		self:press("Skill1")
 	end
-	if above and (f.climbUntil or 0) > Workspace:GetServerTimeNow() then
+	if above and dist < 30 and (f.climbUntil or 0) > Workspace:GetServerTimeNow() then
 		return flat(targetPos - f.root.Position)
 	end
-	local move = self:follow(targetPos)
-	if dist < 3.5 then
-		return Vector3.zero
-	elseif sees and dist > 8 and move.Magnitude > 0.1 then
-		-- 똑바로 달려오지 않고 옆으로 흔들며 접근
-		return move.Unit + move.Unit:Cross(Vector3.yAxis) * self.strafe * 0.6
-	end
-	return move
+	return if sees and dist < 35 then self:kite(targetPos, 20) else self:follow(targetPos)
 end
 
 function Bot:mage(target, targetPos: Vector3, dist: number, sees: boolean, _t: number): Vector3

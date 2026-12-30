@@ -1,13 +1,28 @@
 -- PVP 대기열. 인원수(1, 3, 4, 5)별로 파티 단위로 모아 두 팀을 만듭니다
 local Workspace = game:GetService("Workspace")
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Shared.Config)
 local Lobby = require(script.Parent.Lobby)
 local Match = require(script.Parent.Match)
 local Party = require(script.Parent.Party)
 
 local Queue = {}
+local rng = Random.new()
 type Entry = { players: { Player } }
 local waiting: { [number]: { Entry } } = { [1] = {}, [3] = {}, [4] = {}, [5] = {} }
+
+-- 고른 맵들 중에서 하나를 뽑습니다. 모두 무작위면 전체 맵에서 뽑습니다
+function Queue.pickMap(leaders: { Player }): string
+	local votes = {}
+	for _, player in leaders do
+		if Lobby.maps[player] then
+			table.insert(votes, Lobby.maps[player])
+		end
+	end
+	local from = if #votes > 0 then votes else Config.MapOrder
+	return from[rng:NextInteger(1, #from)]
+end
 
 local function find(player: Player): (number?, number?)
 	for size, entries in waiting do
@@ -55,7 +70,7 @@ function Queue.join(player: Player, size: any): string?
 	end
 	if size == 1 and #members == 2 then
 		-- 둘이 파티면 서로 1대1
-		return if Match.start("PVP", { { members[1] }, { members[2] } }, 1) then nil else "빈 투기장이 없어요. 잠시 후 다시 해 주세요"
+		return if Match.start("PVP", { { members[1] }, { members[2] } }, 1, Queue.pickMap({ player })) then nil else "빈 투기장이 없어요. 잠시 후 다시 해 주세요"
 	elseif #members > size then
 		return "파티가 " .. #members .. "명이라 " .. size .. "대" .. size .. "에는 들어갈 수 없어요"
 	end
@@ -68,7 +83,11 @@ function Queue.join(player: Player, size: any): string?
 end
 
 local function launch(size: number, entries: { Entry }, a: { Player }, b: { Player }): boolean
-	if not Match.start("PVP", { a, b }, size) then
+	local leaders = {}
+	for _, entry in entries do
+		table.insert(leaders, entry.players[1]) -- 맨 앞이 파티장
+	end
+	if not Match.start("PVP", { a, b }, size, Queue.pickMap(leaders)) then
 		return false
 	end
 	for _, entry in entries do

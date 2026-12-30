@@ -202,7 +202,7 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 		for round = 1, rules.MaxRounds do
 			state:SetAttribute("Round", round)
 			if round > 1 or not vsBots then
-				phase("Pick", if round > 1 then "직업을 바꿀 수 있어요" else "직업을 고르세요", rules.PickTime)
+				phase("Pick", Config.Maps[arena.map].Name .. (if round > 1 then ": 직업을 바꿀 수 있어요" else ": 직업을 고르세요"), rules.PickTime)
 				if not pause(rules.PickTime) then
 					complete = false
 					break
@@ -271,8 +271,8 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 end
 
 -- lineup: 팀별 사람 목록. size보다 모자란 자리는 봇이 채웁니다. 시작에 성공하면 true
-function Match.start(mode: string, lineup: { { Player } }, size: number): boolean
-	local arena = Arenas.acquire()
+function Match.start(mode: string, lineup: { { Player } }, size: number, map: string): boolean
+	local arena = Arenas.acquire(map)
 	if not arena then
 		return false
 	end
@@ -281,6 +281,7 @@ function Match.start(mode: string, lineup: { { Player } }, size: number): boolea
 	state.Name = tostring(nextId)
 	state:SetAttribute("Phase", "Loading")
 	state:SetAttribute("Center", arena.center)
+	state:SetAttribute("Map", arena.map)
 	state.Parent = ReplicatedStorage.Matches
 	local teams: { Team } = {}
 	local all: { Player } = {}

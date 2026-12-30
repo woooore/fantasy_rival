@@ -5,6 +5,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local MapPicker = require(script.Parent.MapPicker)
 local Pvp = require(script.Parent.PvpPanel)
 local Shop = require(script.Parent.Shop)
 local Ui = require(script.Parent.Ui)
@@ -78,7 +79,7 @@ local fillButton = button(queueBar, { AnchorPoint = Vector2.new(1, 0.5), Positio
 end)
 
 ---------------------------------------------------------------- 직업 카드 (대기실, 라운드 사이에 공용)
-local classPanel = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Size = UDim2.fromOffset(912, 470), BackgroundTransparency = 1, Visible = false }, gui)
+local classPanel = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Size = UDim2.fromOffset(912, 540), BackgroundTransparency = 1, Visible = false }, gui)
 Ui.scaled(classPanel)
 local classTitle = text(classPanel, { Size = UDim2.new(1, 0, 0, 40), TextSize = 30, Font = Enum.Font.GothamBlack, TextStrokeTransparency = 0.5 })
 local strokes = {}
@@ -114,6 +115,7 @@ for i, id in Config.Order do
 	end)
 end
 paint()
+local mapRow = MapPicker.new(classPanel, 392, 912, 58, 0)
 local START = { Practice = "연습 시작", Class = "확인" }
 local startButton = button(classPanel, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(300, 64), TextSize = 25 }, function()
 	Remote:FireServer("Pick", picked)
@@ -192,6 +194,7 @@ function Menu.update(state: Instance?)
 	classTitle.Text = if picking then "" elseif open == "Practice" then "훈련장: 어떤 직업으로 할까요?" else "직업 선택"
 	startButton.Visible = not picking
 	closeClass.Visible = not picking
+	mapRow.Visible = open == "Practice" and not picking
 	startButton.Text = START[open or ""] or ""
 	if open == "Shop" then
 		Shop.open(picked)

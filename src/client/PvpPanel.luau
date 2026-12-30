@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SocialService = game:GetService("SocialService")
 local Workspace = game:GetService("Workspace")
 
+local MapPicker = require(script.Parent.MapPicker)
 local Ui = require(script.Parent.Ui)
 local Remote = ReplicatedStorage.Remotes.Lobby
 local player = Players.LocalPlayer
@@ -19,7 +20,7 @@ Pvp.onClose = nil :: (() -> ())?
 local size = 1
 
 local gui = Ui.screen("Pvp", 6)
-local frame = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromOffset(820, 480), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, gui)
+local frame = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromOffset(820, 586), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, gui)
 round(frame, 14)
 Ui.scaled(frame)
 text(frame, { Position = UDim2.fromOffset(28, 18), Size = UDim2.fromOffset(300, 38), Text = "결투장", TextSize = 30, Font = Enum.Font.Merriweather, TextColor3 = GOLD, TextXAlignment = LEFT })
@@ -37,12 +38,15 @@ for i, count in { 1, 3, 4, 5 } do
 	end)
 end
 local hint = text(frame, { Position = UDim2.fromOffset(28, 312), Size = UDim2.fromOffset(350, 66), TextSize = 15, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextWrapped = true, TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top })
-local start = button(frame, { Position = UDim2.fromOffset(28, 392), Size = UDim2.fromOffset(350, 62), Text = "상대 찾기", TextSize = 25 }, function()
+local start = button(frame, { Position = UDim2.fromOffset(28, 500), Size = UDim2.fromOffset(350, 62), Text = "상대 찾기", TextSize = 25 }, function()
 	Remote:FireServer("Queue", size)
 	if Pvp.onClose then
 		Pvp.onClose()
 	end
 end)
+
+text(frame, { Position = UDim2.fromOffset(28, 386), Size = UDim2.fromOffset(764, 26), Text = "맵 (상대와 다르게 고르면 둘 중 하나로 정해져요)", TextSize = 15, TextColor3 = MUTED, TextXAlignment = LEFT })
+MapPicker.new(frame, 418, 764, 62, 28)
 
 ---------------------------------------------------------------- 파티
 local partyTitle = text(frame, { Position = UDim2.fromOffset(410, 76), Size = UDim2.fromOffset(240, 30), TextSize = 20, TextXAlignment = LEFT })
@@ -51,7 +55,7 @@ local leaveParty = button(frame, { AnchorPoint = Vector2.new(1, 0), Position = U
 end)
 local list = make("ScrollingFrame", { Position = UDim2.fromOffset(410, 116), Size = UDim2.fromOffset(382, 262), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new() }, frame)
 make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
-button(frame, { Position = UDim2.fromOffset(410, 392), Size = UDim2.fromOffset(382, 62), Text = "로블록스 친구 부르기", TextSize = 19, BackgroundColor3 = PAPER }, function()
+button(frame, { Position = UDim2.fromOffset(410, 500), Size = UDim2.fromOffset(382, 62), Text = "로블록스 친구 부르기", TextSize = 19, BackgroundColor3 = PAPER }, function()
 	local ok = pcall(function()
 		if not SocialService:CanSendGameInviteAsync(player) then
 			error("초대할 수 없음")

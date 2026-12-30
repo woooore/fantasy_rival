@@ -53,10 +53,7 @@
         "StreamingEnabled": false
       },
       "Arenas": {
-        "$className": "Folder",
-        "Arena": {
-          "$path": "src/map/Arena.model.json"
-        }
+        "$className": "Folder"
       },
       "Lobby": {
         "$path": "src/map/Lobby.model.json"
@@ -83,6 +80,23 @@
         "GlobalShadows": true,
         "Technology": "Unified",
         "LightingStyle": "Soft"
+      }
+    },
+    "ServerStorage": {
+      "Maps": {
+        "$className": "Folder",
+        "Castle": {
+          "$path": "src/map/Castle.model.json"
+        },
+        "Snow": {
+          "$path": "src/map/Snow.model.json"
+        },
+        "Playground": {
+          "$path": "src/map/Playground.model.json"
+        },
+        "Desert": {
+          "$path": "src/map/Desert.model.json"
+        }
       }
     }
   }

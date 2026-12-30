@@ -41,6 +41,10 @@ function actions.Pick(player: Player, class: any)
 	end
 end
 
+function actions.Map(player: Player, map: any)
+	Lobby.maps[player] = if type(map) == "string" and Config.Maps[map] then map else nil
+end
+
 function actions.Queue(player: Player, size: any)
 	toast(player, Queue.join(player, size))
 end
@@ -58,7 +62,7 @@ function actions.Practice(player: Player)
 		return
 	end
 	Queue.leave(player)
-	if not Match.start("Practice", { { player }, {} }, 1) then
+	if not Match.start("Practice", { { player }, {} }, 1, Queue.pickMap({ player })) then
 		toast(player, "빈 투기장이 없어요. 잠시 후 다시 해 주세요")
 	end
 end
@@ -109,8 +113,8 @@ end
 local lastAction: { [Player]: number } = {}
 Remotes.Lobby.OnServerEvent:Connect(function(player, name, value)
 	local action = type(name) == "string" and actions[name]
-	-- 직업 선택과 바로 이어지는 입장은 막지 않고, 나머지는 너무 빠른 반복을 무시합니다
-	if name ~= "Pick" then
+	-- 직업과 맵 선택, 그리고 바로 이어지는 입장은 막지 않고, 나머지는 너무 빠른 반복을 무시합니다
+	if name ~= "Pick" and name ~= "Map" then
 		if os.clock() - (lastAction[player] or 0) < 0.2 then
 			return
 		end
@@ -148,6 +152,7 @@ Players.PlayerRemoving:Connect(function(player)
 	Queue.leave(player)
 	Party.forget(player)
 	Lobby.picks[player] = nil
+	Lobby.maps[player] = nil
 	lastAction[player] = nil
 	Profile.release(player)
 end)

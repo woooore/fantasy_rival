@@ -13,6 +13,7 @@ local CameraRig = require(script.Parent.CameraRig)
 local Effects = require(script.Parent.Effects)
 local Hud = require(script.Parent.Hud)
 local Menu = require(script.Parent.Menu)
+local Theme = require(script.Parent.Theme)
 local Remotes = ReplicatedStorage.Remotes
 
 local player = Players.LocalPlayer
@@ -117,6 +118,7 @@ RunService:BindToRenderStep("ArenaCamera", Enum.RenderPriority.Camera.Value + 1,
 		aimAt = os.clock() + 0.05
 		Remotes.Action:FireServer("Aim", true, CameraRig.aimPoint(root))
 	end
+	Theme.update(state and state:GetAttribute("Map"))
 	Menu.update(state)
 	local power = Hud.update(dt, state, character, hum)
 	CameraRig.setZoom(power or 0)
@@ -125,7 +127,7 @@ end)
 
 RunService.PreSimulation:Connect(Effects.updateRigs)
 
--- 도적의 벽 타기: 켜져 있는 동안 벽 쪽으로 걸으면 올라갑니다
+-- 맵과 닿아서 생기는 움직임: 미끄럼틀, 도적의 벽 타기
 local mapParams = RaycastParams.new()
 mapParams.FilterType = Enum.RaycastFilterType.Include
 mapParams.FilterDescendantsInstances = { Workspace:WaitForChild("Arenas") }
@@ -133,6 +135,15 @@ RunService.PreSimulation:Connect(function()
 	local character, root, hum = parts()
 	if not character or not root or not hum or hum.Health <= 0 then
 		return
+	end
+	-- 놀이터 미끄럼틀: 올라서면 아래로 미끄러집니다
+	local floor = Workspace:Raycast(root.Position, Vector3.new(0, -4, 0), mapParams)
+	if floor and floor.Instance.Name == "Slide" and not root:FindFirstChild("PushForce") then
+		local n = floor.Normal
+		local down = Vector3.new(n.X * n.Y, n.Y * n.Y - 1, n.Z * n.Y)
+		if down.Magnitude > 0.05 then
+			root.AssemblyLinearVelocity = down.Unit * 48
+		end
 	end
 	local t = Workspace:GetServerTimeNow()
 	if (character:GetAttribute("ClimbUntil") or 0) > t and (character:GetAttribute("StunUntil") or 0) <= t
