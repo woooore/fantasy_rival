@@ -17,6 +17,9 @@ local STYLES = {
 	Fire = { Texture = "fire_main.dds", Colors = { rgb(255, 210, 90), rgb(255, 90, 30), rgb(90, 20, 20) }, Rate = 22, Size = 1, Life = 0.7, Rise = 3 },
 	Thunder = { Texture = "fire_sparks_main.dds", Colors = { rgb(255, 255, 220), rgb(255, 235, 90), rgb(120, 160, 255) }, Rate = 24, Size = 0.8, Life = 0.3, Rise = 4 },
 	Dark = { Texture = "smoke_main.dds", Colors = { rgb(150, 60, 255), rgb(60, 20, 100), rgb(15, 10, 25) }, Rate = 14, Size = 1.1, Life = 1, Rise = 1 },
+	Galaxy = { Texture = "sparkles_main.dds", Colors = { rgb(255, 255, 255), rgb(150, 110, 255), rgb(60, 200, 255) }, Rate = 26, Size = 0.5, Life = 1.4, Rise = 0.3 },
+	Blossom = { Texture = "smoke_main.dds", Colors = { rgb(255, 225, 235), rgb(255, 165, 200), rgb(240, 110, 160) }, Rate = 14, Size = 0.32, Life = 1.6, Rise = -1.4 },
+	Ocean = { Texture = "sparkles_main.dds", Colors = { rgb(235, 255, 255), rgb(90, 200, 255), rgb(30, 100, 220) }, Rate = 18, Size = 0.6, Life = 0.9, Rise = -2.5 },
 	Star = { Texture = "sparkles_main.dds", Colors = { rgb(255, 255, 240), rgb(255, 225, 130), rgb(170, 150, 255) }, Rate = 10, Size = 0.4, Life = 1.2, Rise = 0.6 },
 }
 
@@ -47,13 +50,14 @@ local function emit(part: BasePart, styleName: string?, power: number)
 	emitter.Rotation = NumberRange.new(0, 360)
 	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, style.Size), NumberSequenceKeypoint.new(1, 0) })
 	emitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 1) })
-	emitter.LightEmission = if styleName == "Dark" then 0.2 else 0.9
+	emitter.LightEmission = if styleName == "Dark" or styleName == "Blossom" then 0.2 else 0.9
 	emitter.Parent = part
 end
 
 -- 색이 계속 흐르는 오로라 파트. 실제 색 변화는 각자 화면(Effects)에서 처리합니다
 local function flow(part: BasePart, styleName: string?)
-	if styleName == "Aurora" then
+	if styleName == "Aurora" or styleName == "Galaxy" then
+		part:SetAttribute("Hue", if styleName == "Galaxy" then 0.7 else 0.58)
 		CollectionService:AddTag(part, "Aurora")
 	end
 end
@@ -84,14 +88,32 @@ local function equipWeapon(holder: Model, model: Model, class: string, look)
 	local blade, accent, body, style = item.Blade, item.Accent, item.Body, item.Style
 	local shine = item.Material or M.Metal
 	local fancy = style ~= nil
+	local form = item.Form
+	-- 사탕, 정글 무기의 줄무늬
+	local function stripes(limb, width: number, from: number, to: number, count: number)
+		if form == "Stripe" then
+			for i = 0, count - 1 do
+				add(limb, "Stripe", Vector3.new(0.2, width, 0.22), CFrame.new(0, 0, from + (to - from) * i / (count - 1)) * CFrame.Angles(math.rad(25), 0, 0), accent, M.SmoothPlastic)
+			end
+		end
+	end
 
 	if class == "Warrior" then
-		local long = if fancy then 4.4 else 3.8
+		local long = if form == "Katana" then 4.9 elseif fancy then 4.4 else 3.8
+		local width = if form == "Katana" then 0.36 elseif form == "Great" then 0.95 elseif fancy then 0.7 else 0.55
 		add(right, "Handle", Vector3.new(0.25, 0.25, 1.1), CFrame.new(0, 0, 0), LEATHER, M.Fabric)
-		add(right, "Guard", Vector3.new(0.3, 1.3, 0.25), CFrame.new(0, 0, -0.6), accent, M.Metal)
-		local main = add(right, "Blade", Vector3.new(0.14, if fancy then 0.7 else 0.55, long), CFrame.new(0, 0, -0.7 - long / 2), blade, shine)
-		local tip = add(right, "Tip", Vector3.new(0.14, 0.4, 0.5), CFrame.new(0, 0, -0.9 - long), blade, shine)
-		if fancy then
+		add(right, "Guard", if form == "Katana" then Vector3.new(0.8, 0.8, 0.16) else Vector3.new(0.3, 1.3, 0.25), CFrame.new(0, 0, -0.6), accent, M.Metal)
+		local main = add(right, "Blade", Vector3.new(0.14, width, long), CFrame.new(0, 0, -0.7 - long / 2), blade, shine)
+		local tip = add(right, "Tip", Vector3.new(0.14, width * 0.7, 0.5), CFrame.new(0, 0, -0.9 - long), blade, shine)
+		stripes(right, 0.6, -1.2, -4, 4)
+		if form == "Great" then
+			-- 칼날 둘레에 떠 있는 별 조각
+			for i = 0, 5 do
+				local side = if i % 2 == 0 then 1 else -1
+				add(right, "Shard", Vector3.new(0.14, 0.34, 0.34), CFrame.new(0, side * 0.85, -1.6 - i * 0.55) * CFrame.Angles(math.rad(45), 0, 0), accent, M.Neon)
+			end
+		end
+		if fancy and form ~= "Katana" then
 			for _, side in { 1, -1 } do
 				add(right, "GuardWing", Vector3.new(0.24, 0.8, 0.3), CFrame.new(0, side * 0.85, -0.85) * CFrame.Angles(math.rad(side * 40), 0, 0), accent, M.Metal)
 			end
@@ -123,7 +145,16 @@ local function equipWeapon(holder: Model, model: Model, class: string, look)
 		for _, side in { 1, -1 } do
 			local limb = add(left, "Limb", Vector3.new(0.2, 0.25, 1.4), CFrame.new(0, 0.15, side * 1.15) * CFrame.Angles(math.rad(side * -15), 0, 0), body, wood)
 			local tip = add(left, "LimbTip", Vector3.new(0.16, 0.2, 1), CFrame.new(0, 0.6, side * 2.15) * CFrame.Angles(math.rad(side * -35), 0, 0), body, wood)
-			if fancy then
+			if form == "Wing" then
+				-- 깃털 날개
+				for i = 0, 3 do
+					add(left, "Feather", Vector3.new(0.1, 1.2 - i * 0.2, 0.3), CFrame.new(0, -0.35 + i * 0.2, side * (0.95 + i * 0.42)) * CFrame.Angles(math.rad(side * (30 + i * 8)), 0, 0), accent, if style == "Galaxy" then M.Neon else M.Fabric)
+				end
+			elseif form == "Stripe" then
+				for i = 0, 2 do
+					add(left, "Stripe", Vector3.new(0.26, 0.32, 0.18), CFrame.new(0, 0.1 + i * 0.14, side * (0.8 + i * 0.45)) * CFrame.Angles(math.rad(side * -18), 0, 0), accent, M.SmoothPlastic)
+				end
+			elseif fancy then
 				add(left, "Limb", Vector3.new(0.14, 0.9, 0.25), CFrame.new(0, -0.35, side * 1.5) * CFrame.Angles(math.rad(side * 35), 0, 0), accent, M.Metal)
 			end
 			flow(limb, style)
@@ -136,7 +167,13 @@ local function equipWeapon(holder: Model, model: Model, class: string, look)
 			add(limb, "Handle", Vector3.new(0.25, 0.25, 0.8), CFrame.new(0, 0, 0), body, M.Fabric)
 			add(limb, "Guard", Vector3.new(0.25, 0.8, 0.2), CFrame.new(0, 0, -0.45), accent, M.Metal)
 			local main = add(limb, "Blade", Vector3.new(0.12, 0.4, if fancy then 2.4 else 1.9), CFrame.new(0, 0, if fancy then -1.7 else -1.45), blade, shine)
-			if fancy then
+			stripes(limb, 0.45, -0.8, -2, 3)
+			if form == "Sickle" then
+				-- 낫처럼 휘어진 날
+				for i = 0, 2 do
+					add(limb, "Hook", Vector3.new(0.12, 0.34 - i * 0.07, 0.8), CFrame.new(0, 0.18 + i * 0.42, -2.95 - i * 0.12) * CFrame.Angles(math.rad(40 + i * 28), 0, 0), blade, shine)
+				end
+			elseif fancy then
 				add(limb, "Barb", Vector3.new(0.12, 0.7, 0.3), CFrame.new(0, 0.3, -1) * CFrame.Angles(math.rad(40), 0, 0), blade, shine)
 			end
 			flow(main, style)
@@ -147,7 +184,19 @@ local function equipWeapon(holder: Model, model: Model, class: string, look)
 		add(right, "StaffRing", Vector3.new(0.35, 1.1, 0.35), CFrame.new(0, 0, -3.1), accent, M.Metal)
 		local orbSize = if fancy then 1.3 else 1
 		local orb = add(right, "Orb", Vector3.one * orbSize, CFrame.new(0, 0, -3.9), blade, M.Neon, BALL)
-		if fancy then
+		stripes(right, 0.34, -2.4, 1.6, 5)
+		if form == "Ring" or form == "Petal" then
+			-- 구슬을 둘러싼 별 고리나 꽃잎
+			local count = if form == "Ring" then 8 else 5
+			for i = 0, count - 1 do
+				local turn = CFrame.new(0, 0, -3.9) * CFrame.Angles(0, 0, math.rad(i * 360 / count))
+				if form == "Ring" then
+					add(right, "RingStar", Vector3.one * (if i % 2 == 0 then 0.34 else 0.22), turn * CFrame.new(0, 1.15, 0), accent, M.Neon, BALL)
+				else
+					add(right, "Petal", Vector3.new(0.75, 0.95, 0.16), turn * CFrame.new(0, 0.8, 0.25) * CFrame.Angles(math.rad(25), 0, 0), accent, M.SmoothPlastic)
+				end
+			end
+		elseif fancy then
 			for i = 0, 2 do
 				local turn = CFrame.Angles(0, 0, math.rad(i * 120))
 				add(right, "Claw", Vector3.new(0.18, 0.25, 1.5), turn * CFrame.new(0, 0.85, -3.8) * CFrame.Angles(math.rad(-15), 0, 0), accent, M.Metal)
@@ -199,6 +248,22 @@ local function equipHat(holder: Model, model: Model, item)
 		for i = 0, 4 do
 			add("Plume", Vector3.new(0.22, 0.75, 0.4), CFrame.new(0, top + 0.55 - i * i * 0.05, -0.5 + i * 0.32), accent, M.Fabric)
 		end
+	elseif item.Shape == "Halo" then
+		for i = 0, 11 do
+			glow = add("Halo", Vector3.new(w * 0.36, 0.14, 0.16), CFrame.new(0, top + 0.95, 0) * CFrame.Angles(0, math.rad(i * 30), 0) * CFrame.new(0, 0, -w * 0.62), main, M.Neon)
+		end
+	elseif item.Shape == "Ears" then
+		for _, side in { 1, -1 } do
+			local turn = CFrame.new(side * w * 0.36, top + 0.2, 0) * CFrame.Angles(0, 0, math.rad(side * -14))
+			for i = 0, 2 do
+				add("Ear", Vector3.new(w * (0.42 - i * 0.12), 0.32, 0.24), turn * CFrame.new(0, i * 0.28, 0), main, M.Fabric)
+			end
+			add("EarInside", Vector3.new(w * 0.2, 0.42, 0.1), turn * CFrame.new(0, 0.12, -0.1), accent, M.Fabric)
+		end
+	elseif item.Shape == "Straw" then
+		add("HatBrim", Vector3.new(0.16, w * 2.5, w * 2.5), CFrame.new(0, top - 0.02, 0) * UPRIGHT, main, M.Fabric, CYL)
+		add("HatTop", Vector3.new(0.6, w * 1.2, w * 1.2), CFrame.new(0, top + 0.3, 0) * UPRIGHT, main, M.Fabric, CYL)
+		add("HatBand", Vector3.new(0.2, w * 1.25, w * 1.25), CFrame.new(0, top + 0.15, 0) * UPRIGHT, accent, M.Fabric, CYL)
 	elseif item.Shape == "Horns" then
 		for _, side in { 1, -1 } do
 			add("Horn", Vector3.new(0.34, 0.6, 0.34), CFrame.new(side * w * 0.42, top + 0.12, -0.1) * CFrame.Angles(0, 0, math.rad(side * -35)), main, M.Slate)

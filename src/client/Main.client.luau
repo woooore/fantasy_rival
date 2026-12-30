@@ -127,10 +127,11 @@ end)
 
 RunService.PreSimulation:Connect(Effects.updateRigs)
 
--- 맵과 닿아서 생기는 움직임: 미끄럼틀, 도적의 벽 타기
+-- 맵과 닿아서 생기는 움직임: 미끄럼틀, 바람 승강기, 도적의 벽 타기
 local mapParams = RaycastParams.new()
 mapParams.FilterType = Enum.RaycastFilterType.Include
-mapParams.FilterDescendantsInstances = { Workspace:WaitForChild("Arenas") }
+mapParams.FilterDescendantsInstances = { Workspace:WaitForChild("Arenas"), Workspace.Terrain }
+mapParams.IgnoreWater = true
 RunService.PreSimulation:Connect(function()
 	local character, root, hum = parts()
 	if not character or not root or not hum or hum.Health <= 0 then
@@ -143,6 +144,17 @@ RunService.PreSimulation:Connect(function()
 		local down = Vector3.new(n.X * n.Y, n.Y * n.Y - 1, n.Z * n.Y)
 		if down.Magnitude > 0.05 then
 			root.AssemblyLinearVelocity = down.Unit * 48
+		end
+	end
+	-- 주차타워 바람 승강기: 안에 있으면 떠오릅니다. 원하는 층에서 옆으로 걸어 나가면 됩니다
+	local id = player:GetAttribute("MatchId")
+	local state = if id then ReplicatedStorage.Matches:FindFirstChild(id) else nil
+	local lift = state and Config.Maps[state:GetAttribute("Map")].Lift
+	if lift then
+		local offset = root.Position - state:GetAttribute("Center")
+		if math.abs(offset.X) < lift.Half and math.abs(offset.Z) < lift.Half and offset.Y < lift.Top + 3 then
+			local v = root.AssemblyLinearVelocity
+			root.AssemblyLinearVelocity = Vector3.new(v.X, math.clamp((lift.Top - offset.Y) * 6, -10, lift.Speed), v.Z)
 		end
 	end
 	local t = Workspace:GetServerTimeNow()

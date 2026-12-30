@@ -5,6 +5,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Draw = require(script.Parent.Draw)
 local MapPicker = require(script.Parent.MapPicker)
 local Pvp = require(script.Parent.PvpPanel)
 local Shop = require(script.Parent.Shop)
@@ -18,7 +19,7 @@ local LEFT, TOP = Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
 
 local Menu = {}
 Menu.paused = false -- 대전 중 메뉴를 열어 마우스가 풀린 상태
-local open: string? = nil -- "PVP" | "Practice" | "Class" | "Shop" | "RPG"
+local open: string? = nil -- "PVP" | "Practice" | "Class" | "Shop" | "Draw" | "RPG"
 local picked = "Warrior"
 
 local gui = Ui.screen("Menu", 5)
@@ -52,12 +53,12 @@ local purse = text(home, {
 round(purse, 10)
 Ui.scaled(purse)
 
-local side = make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 20, 0.5, 0), Size = UDim2.fromOffset(170, 264), BackgroundTransparency = 1 }, home)
+local side = make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 20, 0.5, 0), Size = UDim2.fromOffset(170, 330), BackgroundTransparency = 1 }, home)
 Ui.scaled(side)
 local function show(screen: string?)
 	open = screen
 end
-for i, item in { { "PVP", "결투장" }, { "Practice", "훈련장" }, { "Class", "직업" }, { "Shop", "상점" } } do
+for i, item in { { "PVP", "결투장" }, { "Practice", "훈련장" }, { "Class", "직업" }, { "Shop", "상점" }, { "Draw", "뽑기" } } do
 	button(side, {
 		Position = UDim2.fromOffset(0, (i - 1) * 66), Size = UDim2.fromOffset(170, 56), Text = item[2],
 		BackgroundColor3 = if i == 1 then GOLD else INK, TextColor3 = if i == 1 then INK else PAPER, BackgroundTransparency = if i == 1 then 0 else 0.15,
@@ -131,6 +132,7 @@ end)
 Shop.close = function()
 	show(nil)
 end
+Draw.close = Shop.close
 Pvp.onClose = Shop.close
 Pvp.toast = Menu.toast
 
@@ -161,6 +163,8 @@ end
 Remote.OnClientEvent:Connect(function(action, value)
 	if action == "Toast" then
 		Menu.toast(value)
+	elseif action == "Drawn" then
+		Draw.drawn(value)
 	elseif action == "Invite" then
 		Pvp.invited(value)
 	elseif action == "Open" then
@@ -202,6 +206,7 @@ function Menu.update(state: Instance?)
 		Shop.hide()
 	end
 	Shop.update()
+	Draw.update(open == "Draw")
 	Pvp.update(open == "PVP", inMatch)
 	pause.Visible = Menu.paused
 	pauseButton.Visible = inMatch and not Menu.paused

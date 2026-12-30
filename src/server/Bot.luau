@@ -157,7 +157,7 @@ function Bot:warrior(target, targetPos: Vector3, dist: number, sees: boolean, t:
 		end
 	end
 	Combat.input(f, "Secondary", t < self.guardUntil)
-	return if dist > 4 then self:follow(targetPos) else Vector3.zero
+	return if dist > 4 or not sees then self:follow(targetPos) else Vector3.zero
 end
 
 function Bot:archer(target, targetPos: Vector3, dist: number, sees: boolean, _t: number): Vector3

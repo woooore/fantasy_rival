@@ -36,7 +36,8 @@ cloud.Parent = Workspace
 
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Include
-params.FilterDescendantsInstances = { Workspace:WaitForChild("Arenas") }
+params.FilterDescendantsInstances = { Workspace:WaitForChild("Arenas"), Workspace.Terrain }
+params.IgnoreWater = true
 
 function Theme.update(map: string?)
 	if map ~= current then

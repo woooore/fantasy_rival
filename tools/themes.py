@@ -1,33 +1,98 @@
-"""눈 내리는 마을, 거인의 놀이터, 사막 신전. make_map.py가 함께 실행합니다. 모두 180도 회전 대칭입니다."""
-import math, random
+"""설산, 오아시스 협곡, 주차타워, 물놀이 놀이터. make_map.py가 함께 실행합니다.
+모두 180도 회전 대칭이라 두 팀의 조건이 같습니다. 산과 강은 높이표(src/server/ground/*.json)로 저장하고,
+게임에서 Arenas.luau가 진짜 지형과 물로 바꿉니다."""
+import json, math, os, random
 import make_map as m
-from make_map import part, pair, box, wall, slab, stairs, spawns, HX, HZ, TOP
+from make_map import part, pair, box, wall, slab, stairs, TOP
 m.parts.clear()
 rng = random.Random(7)
 FLAT = dict(CanCollide=False, CanQuery=False)
+GROUND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "server", "ground")
 
-def ground(floor, mat, outer, outer_mat):
-    part("Ground", [0,-3.1,0], [320,4,260], outer, outer_mat)
-    part("Floor", [0,-.5,0], [HX*2,1,HZ*2], floor, mat)
+# ------------------------------------------------------------------ 지형 도우미
+CELL = 4
+class Land:
+    """4칸 간격의 높이표. 모든 모양은 반대편에도 똑같이 적용됩니다"""
+    def __init__(self, half_x, half_z, base, mat):
+        self.nx, self.nz = half_x*2//CELL, half_z*2//CELL
+        self.hx, self.hz = half_x, half_z
+        self.h = [[base(*self.at(i,j)) for j in range(self.nz)] for i in range(self.nx)]
+        self.mat, self.water = mat, None
+    def at(self, i, j): return -self.hx+CELL/2+i*CELL, -self.hz+CELL/2+j*CELL
+    def each(self, fn):
+        for i in range(self.nx):
+            for j in range(self.nz):
+                x, z = self.at(i, j); self.h[i][j] = fn(x, z, self.h[i][j])
+    def path(self, points, width, blend=6):
+        """(x, z, 높이) 점들을 잇는 길을 깎습니다"""
+        dots = []
+        for (x0,z0,y0),(x1,z1,y1) in zip(points, points[1:]):
+            n = max(1, int(math.hypot(x1-x0, z1-z0)))
+            dots += [(x0+(x1-x0)*k/n, z0+(z1-z0)*k/n, y0+(y1-y0)*k/n) for k in range(n+1)]
+        def fn(x, z, h):
+            best = min((math.hypot(s*px-x, s*pz-z), py) for s in (1,-1) for px,pz,py in dots)
+            t = min(1, max(0, (best[0]-width)/blend))
+            return best[1]*(1-t)+h*t
+        self.each(fn)
+    def pad(self, x0, x1, z0, z1, y, blend=8):
+        """건물이나 시작점을 놓을 평평한 자리"""
+        def fn(x, z, h):
+            d = min(math.hypot(max(x0-s*x,0,s*x-x1), max(z0-s*z,0,s*z-z1)) for s in (1,-1))
+            t = min(1, max(0, (d-2)/blend))
+            return y*(1-t)+h*t
+        self.each(fn)
+    def y(self, x, z):
+        u = min(self.nx-1.001, max(0, (x+self.hx-CELL/2)/CELL)); v = min(self.nz-1.001, max(0, (z+self.hz-CELL/2)/CELL))
+        i, j = int(u), int(v); a, b = u-i, v-j; h = self.h
+        return (h[i][j]*(1-a)+h[i+1][j]*a)*(1-b)+(h[i][j+1]*(1-a)+h[i+1][j+1]*a)*b
+    def save(self, name):
+        names, mats, heights = [], [], []
+        for i in range(self.nx):
+            for j in range(self.nz):
+                x, z = self.at(i, j); h = self.h[i][j]
+                steep = max(abs(h-self.h[min(self.nx-1,max(0,i+a))][min(self.nz-1,max(0,j+b))]) for a,b in ((1,0),(-1,0),(0,1),(0,-1)))/CELL
+                n = self.mat(x, z, h, steep)
+                if n not in names: names.append(n)
+                mats.append(names.index(n)+1); heights.append(round(h, 1))
+        write(name, {"nx":self.nx, "nz":self.nz, "water":self.water, "materials":names, "mats":mats, "heights":heights})
 
-def barriers():
-    """담 위로 넘어가지 못하게 하는 투명한 벽"""
+def write(name, data):
+    os.makedirs(GROUND_DIR, exist_ok=True)
+    json.dump(data, open(os.path.join(GROUND_DIR, name+".json"), "w"), separators=(",",":"))
+
+def smooth(t): t = min(1, max(0, t)); return t*t*(3-2*t)
+
+def edges(hx, hz, top=130):
+    """놀이 구역 밖으로 나가지 못하게 하는 투명한 벽"""
     for s in (1,-1):
-        part("Barrier", [s*(HX+1),47,0], [1,94,HZ*2+2], [1,1,1], Transparency=1, CastShadow=False)
-        part("Barrier", [0,47,s*(HZ+1)], [HX*2+2,94,1], [1,1,1], Transparency=1, CastShadow=False)
+        part("Barrier", [s*(hx+.5),top/2-15,0], [1,top+30,hz*2+2], [1,1,1], Transparency=1, CastShadow=False)
+        part("Barrier", [0,top/2-15,s*(hz+.5)], [hx*2+2,top+30,1], [1,1,1], Transparency=1, CastShadow=False)
 
-def fence(h, colors, mat, step=8, thick=3, vary=0):
-    i = 0
-    for k in range(int(HX*2/step)):
-        for s in (1,-1):
-            y = h + (vary if (k+(s<0))%2 else 0)
-            part("Fence", [s*(-HX+step/2+k*step), y/2, s*(HZ+thick/2)], [step,y,thick], colors[i%len(colors)], mat)
-        i += 1
-    for k in range(int(HZ*2/step)):
-        for s in (1,-1):
-            y = h + (vary if (k+(s<0))%2 else 0)
-            part("Fence", [s*(HX+thick/2), y/2, s*(-HZ+step/2+k*step)], [thick,y,step], colors[i%len(colors)], mat)
-        i += 1
+def spawns(x, z, y=0):
+    """1팀은 (-x,-z), 2팀은 (x,z)에서 가운데를 보고 시작합니다"""
+    for n, s in (("Spawn1",-1),("Spawn2",1)):
+        yaw = math.degrees(math.atan2(s*x, s*z))
+        part(n, [s*x,y+.05,s*z], [7,.1,8], [.72,.2,.18] if s<0 else [.18,.35,.72], "Neon", yaw=yaw, CanCollide=False, CanQuery=False, Transparency=.4)
+
+def flight(axis, start, d, side0, side1, base, color, mat, n=12, run=1.5):
+    """어느 높이에서든 시작할 수 있는 계단"""
+    for i in range(n):
+        a, b = sorted((start+d*i*run, start+d*(i+1)*run)); y0, y1 = base+max(0,i-1), base+i+1
+        if axis == "x": box("Stair", a, b, y0, y1, side0, side1, color, mat)
+        else: box("Stair", side0, side1, y0, y1, a, b, color, mat)
+
+def bridge(a, b, width, sag, n, color, rope, put_part):
+    """두 점 (x, 높이, z)을 잇는 출렁다리. 가운데를 지나면 스스로 대칭이므로 put_part에 part를 씁니다"""
+    pts = [[a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t-sag*4*t*(1-t), a[2]+(b[2]-a[2])*t] for t in [k/n for k in range(n+1)]]
+    yaw = math.atan2(b[0]-a[0], b[2]-a[2]); r = [math.cos(yaw), 0, -math.sin(yaw)]
+    for p, q in zip(pts, pts[1:]):
+        L = math.dist(p, q); mid = [(p[i]+q[i])/2 for i in range(3)]; f = [(q[i]-p[i])/L for i in range(3)]
+        u = [f[1]*r[2]-f[2]*r[1], f[2]*r[0]-f[0]*r[2], f[0]*r[1]-f[1]*r[0]]
+        rot = [round(v,6) for v in (r[0],u[0],f[0], r[1],u[1],f[1], r[2],u[2],f[2])]
+        def put(name, off, up, size, col, mat): put_part(name, [mid[i]+r[i]*off+u[i]*up for i in range(3)], size, col, mat, rot=rot)
+        put("BridgePlank", 0, -.6, [width,1.2,L+.1], color, "WoodPlanks")
+        for o in (width/2, -width/2):
+            put("BridgeRope", o, 3.2, [.3,.3,L+.1], rope, "Fabric"); put("BridgePost", o, 1.5, [.35,3.4,.35], rope, "Wood")
 
 def lamp(x, z, h=9, color=(1,.8,.5), pole=(.2,.2,.23), both=True):
     f = pair if both else part
@@ -37,7 +102,7 @@ def lamp(x, z, h=9, color=(1,.8,.5), pole=(.2,.2,.23), both=True):
 def rail(axis, at, a0, a1, y, color, mat="Wood", skip=(), h=1.7):
     wall(axis, at, a0, a1, y, y+h, [(s0,s1,y,y+h) for s0,s1 in skip], thick=.6, color=color, name="Rail")
 
-# ================================================================== 눈 내리는 마을
+# ================================================================== 설산
 SNOW, PINE, ICE = [.93,.96,1], [.16,.34,.24], [.62,.84,.95]
 LOG, PLANK = [.36,.24,.16], [.52,.36,.24]
 
@@ -81,36 +146,53 @@ def pine(x, z, s=1.0, both=True, **k):
         f("SnowCap", [x,(y+2)*s,z], [w*.86*s,.5*s,w*.86*s], SNOW, "Snow", yaw=i*22, **k)
 
 def snow():
-    ground([.90,.94,.98], "Snow", [.88,.92,.97], "Snow")
-    house(44, 70, -14, 14, [.55,.36,.24], west=[6], east=[1], high=[54], up_west=[(-8,-3,TOP+2.6,TOP+7.6),(2,8,TOP,TOP+8)])
-    # 안뜰이 내려다보이는 발코니
-    box("Balcony", 38, 44, TOP-1, TOP, -3, 11, PLANK, "WoodPlanks")
-    rail("z", 38.3, -3, 11, TOP, LOG); rail("x", -2.7, 38.6, 44, TOP, LOG); rail("x", 10.7, 38.6, 44, TOP, LOG)
-    for z in (-2.4,10.4): pair("Post", [38.6,5.5,z], [1,11,1], LOG, "Wood")
-    house(18, 44, 36, 58, [.45,.30,.30], west=[46], low=[33], east=[44])
-    house(20, 42, -58, -40, [.48,.40,.30], west=[-52], high=[28], two=False)
-    # 광장 한가운데의 큰 트리와 얼어붙은 연못
-    part("Pond", [0,.06,0], [34,.12,34], ICE, "Ice", yaw=45, CanQuery=False)
-    part("TreeStand", [0,1,0], [9,2,9], [.55,.52,.52], "Brick")
-    pine(0, 0, 1.75, both=False)
-    part("TreeStar", [0,31.5,0], [2.4,2.4,2.4], [1,.85,.3], "Neon", yaw=45, children=[{"name":"Light","className":"PointLight","properties":{"Color":[1,.85,.5],"Range":40,"Brightness":1.5}}])
-    for i in range(16):
-        a, t = i*2.4, i%3
-        part("Ornament", [math.cos(a)*(7.4-t*1.7), 8+t*6, math.sin(a)*(7.4-t*1.7)], [1,1,1], [[.9,.2,.2],[1,.8,.25],[.3,.6,1]][t], "Neon", **FLAT)
-    # 눈싸움 진지: 뒤에 숨어 쏘는 낮은 눈벽
-    for x, z, yaw in ((24,-16,0),(24,18,0),(8,-34,90)):
-        pair("SnowFort", [x,1.8,z], [2.4,3.6,11], SNOW, "Snow", yaw=yaw)
-        off = [(0,-4),(0,0),(0,4)] if yaw == 0 else [(-4,0),(0,0),(4,0)]
-        for dx, dz in off: pair("SnowFortTop", [x+dx,4.2,z+dz], [2.4,1.4,2], SNOW, "Snow", yaw=yaw)
-    pair("SnowmanBody", [30,2,2], [4,4,4], SNOW, "Snow"); pair("SnowmanHead", [30,5,2], [2.6,2.6,2.6], SNOW, "Snow"); pair("SnowmanHat", [30,7,2], [2,1.6,2], [.12,.12,.14], "Fabric")
-    for x, z in ((80,34),(80,-34),(56,-50),(64,52),(8,56)): pine(x, z, 1.1)
-    lamp(14, 26); lamp(36, -30); lamp(78, 14); lamp(50, 28)
-    fence(18, [LOG,[.40,.27,.18]], "Wood", 8, 3, 2)
-    for k in range(9):
-        x = -100+k*25; h = rng.uniform(26,48)
-        pair("Hill", [x,h/2-4,HZ+28], [34,h,30], [.80,.87,.95], "Snow", yaw=rng.uniform(-20,20), CanQuery=False)
+    """설산: 출렁다리로 이어진 두 봉우리와 얼어붙은 골짜기 호수"""
+    HX, HZ, PX, PZ, TOPY = 88, 88, 46, -40, 40
+    def base(x, z):
+        h = 2.2+1.4*math.cos(x*.07+z*.05)+1.1*math.cos(x*.03-z*.09)
+        for s in (1,-1):
+            d = math.hypot(x-s*PX, z-s*PZ); h = max(h, TOPY*smooth(1-(d-13)/42))
+            h += 9*smooth(1-math.hypot(x-s*36, z-s*31)/15)          # 시작점 앞을 가리는 눈 언덕
+        out = max(abs(x)-HX, abs(z)-HZ, 0)
+        return h+smooth(out/34)*(46+12*math.cos(x*.06+z*.04)+8*math.cos(x*.11-z*.08))
+    def mat(x, z, h, steep):
+        if math.hypot(x, z) < 21 and h < .5: return "Ice"
+        return "Rock" if steep > 1.15 else ("Glacier" if steep > .95 else "Snow")
+    land = Land(132, 132, base, mat)
+    # 봉우리를 한 바퀴 돌아 올라가는 길. 눈썰매장 자리는 비웁니다
+    a0 = math.radians(90)
+    land.path([(PX+(42-28*t)*math.cos(a0+math.radians(28+304*t)), PZ+(42-28*t)*math.sin(a0+math.radians(28+304*t)), 2+38*t) for t in [k/40 for k in range(41)]], 4)
+    land.pad(PX-11, PX+11, PZ-11, PZ+11, TOPY, 4)
+    land.each(lambda x, z, h: min([h]+[40-(s*z+27)*.655-3 for s in (1,-1) if abs(s*x-PX) < 6 and -27 < s*z < 31]))
+    land.each(lambda x, z, h: h+(0-h)*smooth((26-math.hypot(x, z))/6))
+    land.pad(62, 80, 58, 78, 2); land.pad(12, 42, 48, 74, -.6)
+    land.save("Snow")
+    slide("z", -27, 31, PX, ICE, 9, TOPY+.2, 2.2)                    # 봉우리에서 내려오는 눈썰매장
+    bridge((PX-9,TOPY,PZ+8), (-PX+9,TOPY,-PZ-8), 6, 7, 28, PLANK, LOG, part)
+    house(14, 40, 50, 72, [.55,.36,.24], west=[60], low=[30], east=[64]); pair("HouseFloor", [27,-.4,61], [25,1,21], PLANK, "WoodPlanks")
+    # 봉우리 위 작은 산장
+    for dx, dz, w, d in ((6,-9,10,1),(10.5,-5,1,9)): pair("Shelter", [PX+dx,TOPY+4,PZ+dz], [w,9,d], LOG, "Wood")
+    pair("ShelterRoof", [PX+6,TOPY+9,PZ-4.5], [12,1.2,11], SNOW, "Snow")
+    pair("Flag", [PX-9,TOPY+7,PZ-9], [.5,16,.5], [.2,.2,.23], "Metal"); pair("FlagCloth", [PX-6.6,TOPY+13,PZ-9], [4.6,3,.2], [.85,.2,.2], "Fabric", **FLAT)
+    # 호수 위 얼음 바위와 낚시 오두막
+    for x, z, w, h, y in ((9,-9,6,7,20),(-3,-13,4,4.5,50),(15,5,4,5,-15)): pair("IceRock", [x,h/2-.5,z], [w,h,w*.8], ICE, "Ice", yaw=y)
+    pair("FishingHut", [-4,3.5,17], [7,7,1], [.7,.3,.25], "WoodPlanks"); pair("FishingHut", [-7,3.5,20], [1,7,6], [.7,.3,.25], "WoodPlanks"); pair("FishingHutRoof", [-4,7.4,20], [9,.8,9], SNOW, "Snow")
+    spots = 0
+    while spots < 17:
+        x, z = rng.uniform(-84,84), rng.uniform(-84,84); d = math.hypot(x-PX, z-PZ)
+        if math.hypot(x,z) < 32 or abs(x-PX) < 9 and z < 40 or 8 < x < 46 and 44 < z < 78 or math.hypot(x-71,z-68) < 18 or math.hypot(x+71,z+68) < 18 or -46 < x < -8 and -78 < z < -44: continue
+        # 길을 막지 않는 가파른 곳에만
+        g = abs(land.y(x+3,z)-land.y(x-3,z))+abs(land.y(x,z+3)-land.y(x,z-3))
+        if min(d, math.hypot(x+PX, z+PZ)) < 48 and g < 5: continue
+        if min(d, math.hypot(x+PX, z+PZ)) < 16 or abs(x*32+z*37)/48.9 < 10: continue   # 봉우리 위와 출렁다리 아래는 비웁니다
+        tree(x, land.y(x,z)-1, z, rng.uniform(.8,1.3)); spots += 1
+    lamp(60, 50); edges(HX, HZ); spawns(71, 68, 2)
 
-# ================================================================== 거인의 놀이터
+def tree(x, y, z, s):
+    before = len(m.parts); pine(x, z, s)
+    for p in m.parts[before:]: p["properties"]["CFrame"][1] += y
+
+# ================================================================== 놀이 기구
 RED, YEL, BLU, GRN, ORG, PUR = [.90,.26,.24], [.98,.80,.22], [.22,.52,.90], [.30,.74,.38], [.97,.55,.20], [.62,.40,.86]
 TOYS = [RED,YEL,BLU,GRN,ORG,PUR]
 
@@ -130,64 +212,57 @@ def slide(axis, top, bottom, side, color, width=6, y0=TOP, y1=.6):
     for o in (width/2+.4, -width/2-.4): put("SlideRail", o, .6, .8, 3.2, YEL if color != YEL else RED)
 
 def playground():
-    ground([.42,.72,.48], "SmoothPlastic", [.42,.68,.34], "Grass")
-    # 바닥 무늬
-    for i in range(6):
-        for j in range(4):
-            if (i+j)%2 == 0: part("FloorMat", [-77+i*31,.04,-48+j*32], [30,.08,31], [[.96,.72,.45],[.55,.78,.95]][j%2], "SmoothPlastic", **FLAT)
-    # 가운데 놀이탑: 계단 두 개, 미끄럼틀 두 개
-    part("TowerCore", [0,5.5,0], [9,11,9], BLU, "SmoothPlastic")
-    part("TowerDeck", [0,TOP-.5,0], [24,1,24], YEL, "SmoothPlastic")
-    for x in (-11.2,11.2):
-        for z in (-11.2,11.2): part("TowerPost", [x,12.5,z], [1.6,25,1.6], RED, "SmoothPlastic")
-    part("TowerRoof", [0,25.5,0], [27,1.2,27], RED, "SmoothPlastic"); part("TowerRoof", [0,27.5,0], [18,3,18], ORG, "SmoothPlastic"); part("TowerRoof", [0,30.5,0], [8,3,8], YEL, "SmoothPlastic")
-    stairs("x", 30, -1, 3, 10, color=BLU, mat="SmoothPlastic")
-    rail("z", 11.7, -12, 12, TOP, GRN, "SmoothPlastic", [(3,10)], 3)
-    rail("x", 11.7, -11.4, 11.4, TOP, GRN, "SmoothPlastic", [(-9.5,-1.5)], 3)
-    slide("z", 12, 34, -5.5, PUR)
-    # 양쪽 블록 성: 장난감 블록으로 쌓은 2층
-    for i, (z0, z1) in enumerate(((-18,-6),(-6,6),(6,18))):
-        c = TOYS[i]
-        holes = [(z0+3.5,z0+9,0,9)] if i != 1 else []
-        wall("z", 52.75, z0, z1, 0, TOP, holes, color=c, name="ToyWall")
-        wall("z", 75.25, z0, z1, 0, TOP, holes, color=TOYS[(i+3)%6], name="ToyWall")
-    for z, c in ((-17.25,GRN),(17.25,PUR)): wall("x", z, 53.5, 74.5, 0, TOP, [(61,67,0,9)], color=c, name="ToyWall")
-    slab(53.5, 74.5, -16.5, 16.5, TOP-1, TOP, [(69.5,74.5,-13,5)], color=ORG, mat="SmoothPlastic")
-    stairs("z", -13, 1, 69.5, 74.5, color=YEL, mat="SmoothPlastic")
-    # 2층 난간: 블록 사이로 쏘고 숨습니다
-    for k in range(6):
-        if k == 1: continue   # 미끄럼틀 입구
-        box("ToyBlock", 52, 54, TOP, TOP+5, -18+k*6.2, -14+k*6.2, TOYS[k], "SmoothPlastic")
-        box("ToyBlock", 74, 76, TOP, TOP+5, -18+k*6.2, -14+k*6.2, TOYS[(k+2)%6], "SmoothPlastic")
-    for k in range(3):
-        for z in (-17,17): box("ToyBlock", 56+k*6.4, 60+k*6.4, TOP, TOP+5, z-1, z+1, TOYS[(k+1)%6], "SmoothPlastic")
-    slide("x", 52, 30, -10, RED)
+    """물놀이 놀이터: 가운데는 수영장, 양쪽 구석의 높은 미끄럼틀 탑에서 물로 뛰어듭니다"""
+    HX, HZ, PX, PZ = 84, 68, 32, 24
+    part("Ground", [0,-11,0], [330,4,300], [.93,.84,.62], "Sand")
+    tile = [.96,.80,.55]
+    box("Floor", PX, HX+60, -9, 0, -HZ-50, HZ+50, tile, "SmoothPlastic"); box("Floor", -PX, PX, -9, 0, PZ, HZ+50, [.55,.80,.92], "SmoothPlastic")
+    part("PoolFloor", [0,-8.5,0], [PX*2,1,PZ*2], [.35,.72,.86], "SmoothPlastic")
+    for k in range(-3,4): part("PoolLine", [k*9,-7.95,0], [1,.1,40], [.15,.40,.70], "SmoothPlastic", **FLAT)
+    write("Playground", {"pools":[[-PX,PX,-8,-1,-PZ,PZ]]})
+    # 물에서 나오는 계단
+    for k in range(4): box("PoolStep", PX-8+k*2, PX-6+k*2, -8, -4+k, 10, 20, [.80,.92,.96], "SmoothPlastic")
+    # 거대한 고무 오리
+    part("DuckBody", [0,3,0], [20,9,13], YEL, "SmoothPlastic"); part("DuckBody", [0,-1,0], [15,3,9], YEL, "SmoothPlastic")
+    for s in (1,-1):
+        part("DuckHead", [s*6,11,0], [8,8,8], YEL, "SmoothPlastic"); part("DuckBeak", [s*11.4,10,0], [3.4,1.6,5], ORG, "SmoothPlastic")
+        for z in (-3,3): part("DuckEye", [s*9.7,12.4,z], [.8,1.6,1.6], [.08,.08,.1], "SmoothPlastic", **FLAT)
+    for x, z, w, c in ((18,-12,7,RED),(21,3,6,GRN),(-15,-17,6,PUR)): pair("Float", [x,-.8,z], [w,1.6,w], c, "SmoothPlastic", yaw=20); pair("FloatDot", [x,.05,z], [w*.5,.12,w*.5], [1,1,1], "SmoothPlastic", yaw=20, **FLAT)
+    # 미끄럼틀 탑 (3층, 높이 36)
+    X0, X1, Z0, Z1 = 52, 76, -40, -12
+    slab(X0, X1, Z0, Z1, 11, 12, [(70,75,-34,-16)], color=YEL, mat="SmoothPlastic")
+    slab(X0, X1, Z0, Z1, 23, 24, [(64,69,-34,-16)], color=GRN, mat="SmoothPlastic")
+    slab(X0, X1, Z0, Z1, 35, 36, [(70,75,-34,-16)], color=PUR, mat="SmoothPlastic")
+    flight("z", -34, 1, 70, 75, 0, BLU, "SmoothPlastic"); flight("z", -16, -1, 64, 69, 12, RED, "SmoothPlastic"); flight("z", -34, 1, 70, 75, 24, BLU, "SmoothPlastic")
+    for x in (X0+1,X1-1):
+        for z in (Z0+1,Z1-1): pair("TowerPost", [x,23,z], [2,46,2], RED, "SmoothPlastic")
+    pair("TowerRoof", [64,47,-26], [28,2,32], ORG, "SmoothPlastic"); pair("TowerRoof", [64,50,-26], [16,4,18], YEL, "SmoothPlastic")
+    for y, c, gaps in ((12,BLU,[(-18,-13)]),(24,RED,[(-34,-26)]),(36,GRN,[(-25,-17)])):
+        rail("z", X0+.4, Z0, Z1, y, c, "SmoothPlastic", gaps, 3); rail("z", X1-.4, Z0, Z1, y, c, "SmoothPlastic", h=3)
+        for z in (Z0+.4,Z1-.4): rail("x", z, X0, X1, y, c, "SmoothPlastic", h=3)
+    slide("x", 52, 10, -21, BLU, 6, 36, 1.5); slide("x", 52, 25, -30, PUR, 6, 24, .8)
+    box("DivingBoard", 28, 52, 11.2, 12, -18, -13, [.95,.95,.98], "SmoothPlastic")          # 다이빙대
+    for x in (32.6,40): pair("DivingPost", [x,5.6,-15.5], [1,11.2,1], BLU, "SmoothPlastic")
     # 시소 (실제로 움직입니다. Arenas.luau에서 축을 답니다)
-    for x, z, c in ((34,33,YEL),(20,-34,BLU)):
-        pair("SeesawBase", [x,1.3,z], [4.6,2.6,1.6], RED, "SmoothPlastic")
-        pair("SeesawPlank", [x,3.2,z], [4,.8,24], c, "SmoothPlastic")
-    # 그네
-    for z in (38,58): pair("SwingLeg", [57,8,z], [1.2,16,1.2], BLU, "SmoothPlastic"); pair("SwingLeg", [65,8,z], [1.2,16,1.2], BLU, "SmoothPlastic"); pair("SwingBeam", [61,15.4,z], [9,1.2,1.2], BLU, "SmoothPlastic")
-    pair("SwingBeam", [61,16.4,48], [1.4,1.4,21.4], RED, "SmoothPlastic")
-    for z in (43,53):
-        pair("SwingSeat", [61,4,z], [4,.8,4.6], YEL, "SmoothPlastic")
-        for dz in (-2,2): pair("SwingRope", [61,10,z+dz], [.25,12,.25], [.85,.85,.85], "Metal", **FLAT)
-    # 모래밭과 양동이, 모래성
-    for dx, dz, w, d in ((0,-10,26,1.6),(0,10,26,1.6),(-12.2,0,1.6,18.4),(12.2,0,1.6,18.4)): pair("SandboxRim", [58+dx,.7,-46+dz], [w,1.4,d], ORG, "SmoothPlastic")
-    pair("SandboxSand", [58,.3,-46], [22.8,.6,18.4], [.93,.82,.58], "Sand")
-    pair("Bucket", [63,4,-43], [7,7,7], RED, "SmoothPlastic", yaw=15); pair("BucketRim", [63,7.8,-43], [8,1,8], YEL, "SmoothPlastic", yaw=15)
-    pair("SandCastle", [52,2.4,-49], [6,4,6], [.88,.75,.50], "Sand"); pair("SandCastleTop", [52,5.5,-49], [3.4,2.4,3.4], [.88,.75,.50], "Sand")
-    # 터널: 안으로 지나가거나 위로 올라가기
-    for dz in (-5,5): pair("Tunnel", [0,4,52+dz], [20,8,1.6], GRN, "SmoothPlastic")
-    pair("Tunnel", [0,8.7,52], [20,1.4,11.6], GRN, "SmoothPlastic")
-    # 글자 블록 더미: 뛰어서 올라가면 터널 위로 갑니다
-    pair("ToyCube", [13,2.4,52], [6,4.8,6], RED, "SmoothPlastic"); pair("ToyCube", [36,2.5,12], [5,5,5], PUR, "SmoothPlastic", yaw=20); pair("ToyCube", [38,2.5,-24], [5,5,5], ORG, "SmoothPlastic", yaw=-15)
-    lamp(82, 30, color=(1,.95,.8), pole=(.9,.3,.3)); lamp(30, 52, color=(1,.95,.8), pole=(.3,.5,.9))
-    # 색연필 울타리
-    fence(17, TOYS, "SmoothPlastic", 8, 3, 3)
-    for x, z, c in ((60,HZ+30,GRN),(-20,HZ+34,[.36,.66,.36])): pair("GiantTree", [x,20,z], [10,44,10], [.5,.35,.22], "Wood"); pair("GiantLeaves", [x,52,z], [44,30,36], c, "Grass", CanQuery=False)
+    pair("SeesawBase", [40,1.3,46], [4.6,2.6,1.6], RED, "SmoothPlastic"); pair("SeesawPlank", [40,3.2,46], [4,.8,24], YEL, "SmoothPlastic")
+    # 기어 들어가는 터널 미로. 지붕 위로도 다닐 수 있습니다
+    for x0, x1, z0, z1, c in ((-26,2,34,36,GRN),(-26,-24,36,58,GRN),(-26,2,58,60,GRN),(0,2,36,42,GRN),(0,2,50,58,GRN),(-16,-14,36,50,ORG),(-8,-6,44,58,ORG)): box("Maze", x0, x1, 0, 8, z0, z1, c, "SmoothPlastic")
+    slab(-26, 2, 34, 60, 8, 9, [(-13,-9,37,42),(-22,-17,52,57)], color=PUR, mat="SmoothPlastic")
+    for k, (h, c) in enumerate(((3,RED),(6,YEL))): box("ToyCube", 7-k*4.6, 11.6-k*4.6, 0, h, 50, 56, c, "SmoothPlastic")
+    # 모래성과 양동이, 파라솔
+    pair("SandCastle", [58,2.5,8], [9,5,9], [.88,.75,.50], "Sand"); pair("SandCastleTop", [58,6.5,8], [5,3,5], [.88,.75,.50], "Sand")
+    pair("Bucket", [44,4,-2], [6,8,6], RED, "SmoothPlastic", yaw=15)
+    for x, z, c in ((18,-36,RED),(38,30,BLU),(-6,-36,GRN)):
+        pair("ParasolPole", [x,5,z], [.6,10,.6], [1,1,1], "SmoothPlastic"); pair("Parasol", [x,10.2,z], [10,.8,10], c, "Fabric"); pair("ParasolTop", [x,10.9,z], [6,.8,6], [1,1,1], "Fabric"); pair("Sunbed", [x+3,.9,z], [3,1.2,7], [1,1,1], "Fabric")
+    # 낮은 울타리 너머로 바다가 보입니다
+    for k in range(21):
+        c = TOYS[k%6]; pair("Fence", [-80+k*8,2.5,HZ+1], [7,5,1], c, "SmoothPlastic")
+    for k in range(17): pair("Fence", [HX+1,2.5,-64+k*8], [1,5,7], TOYS[k%6], "SmoothPlastic")
+    pair("Sea", [0,-8,HZ+110], [420,2,120], [.20,.60,.82], "Glass", **FLAT)
+    for x, h in ((-60,14),(-20,17),(30,13),(66,16)): palm(x, HZ+14, h)
+    edges(HX, HZ, 110); spawns(70, 46)
 
-# ================================================================== 사막 신전
+# ================================================================== 오아시스 협곡
 SAND, LIME, CLAY, GOLD = [.87,.74,.50], [.82,.70,.50], [.68,.46,.30], [.92,.72,.25]
 
 def column(x, z, y0=0, h=11, both=True, r=2.2):
@@ -201,49 +276,146 @@ def palm(x, z, h=13):
     for i in range(3): pair("PalmLeaf", [x,h+.3+i*.25,z], [12,.4,2.6], [.32,.58,.26], "Grass", yaw=i*60, CanCollide=False, CanQuery=False)
 
 def desert():
-    ground(SAND, "Sand", [.85,.70,.45], "Sand")
-    # 가운데 계단 피라미드. 아래로는 굴이 뚫려 있고 꼭대기에는 제단
-    for hx, hz, y0, y1 in ((24,20,0,4),(18,15,4,8),(12,10,8,9)):
-        box("Pyramid", 4, hx, y0, y1, -hz, hz, LIME, "Sandstone")
-    box("Pyramid", -12, 12, 9, TOP, -10, 10, LIME, "Sandstone", both=False)
-    stairs("x", 30, -1, -5, 5, color=CLAY, mat="Sandstone")
-    stairs("z", 28, -1, 5, 11, color=CLAY, mat="Sandstone")
-    for x in (-9.5,9.5):
-        for z in (-8,8): column(x, z, TOP, 10, both=False, r=2)
-    part("ShrineRoof", [0,TOP+10.8,0], [25,1.6,21], CLAY, "Sandstone"); part("ShrineRoof", [0,TOP+12.6,0], [15,2,12], LIME, "Sandstone"); part("ShrineGold", [0,TOP+14.8,0], [5,2.4,5], GOLD, "Metal", yaw=45)
-    part("Altar", [0,TOP+1.6,0], [5,3.2,4], CLAY, "Sandstone")
-    part("AltarFlame", [0,TOP+3.6,0], [1.6,.8,1.6], [1,.6,.2], "Neon", **FLAT, children=[{"name":"Fire","className":"Fire","properties":{"Size":5,"Heat":8}},{"name":"Light","className":"PointLight","properties":{"Color":[1,.65,.3],"Range":30,"Brightness":1.5}}])
-    # 양쪽 신전: 안쪽 계단으로 지붕 테라스에 올라갑니다
-    kw = dict(color=LIME, name="TempleWall")
-    wall("z", 52.75, -18, 18, 0, TOP, [(-13,-7.5,0,9),(-2.5,2.5,4,7.5),(7.5,13,0,9)], **kw)
-    wall("z", 75.25, -18, 18, 0, TOP, [(8,14,0,9)], **kw)
-    for z in (-17.25,17.25): wall("x", z, 53.5, 74.5, 0, TOP, [(61,67,0,9)], **kw)
-    slab(53.5, 74.5, -16.5, 16.5, TOP-1, TOP, [(69.5,74.5,-13,5)], color=LIME, mat="Sandstone")
-    stairs("z", -13, 1, 69.5, 74.5, color=CLAY, mat="Sandstone")
-    m.crenel("z", 52.6, -18, 18, TOP, color=LIME); m.crenel("z", 75.4, -18, 18, TOP, color=LIME)
-    for z in (-17.4,17.4): m.crenel("x", z, 53.2, 74.8, TOP, color=LIME)
-    for z in (-15.5,-4.5,4.5,15.5): column(49, z, 0, TOP, r=2)
-    box("PorchRoof", 47, 52, TOP-.2, TOP+.8, -18, 18, CLAY, "Sandstone")
-    for z in (-9,9): column(63, z, 0, TOP-1, r=1.8)
-    # 양옆 수로 다리: 계단으로 올라가 길게 이어진 높은 길
-    box("Aqueduct", -50, 50, TOP-1.6, TOP, 46, 53, LIME, "Sandstone")
-    stairs("x", 68, -1, 46, 53, color=CLAY, mat="Sandstone")
-    stairs("x", -68, 1, 46, 53, color=CLAY, mat="Sandstone")
-    m.crenel("x", 46.5, -50, 50, TOP, color=LIME); m.crenel("x", 52.5, -50, 50, TOP, color=LIME)
-    for x in range(-46,47,23):
-        pair("Pier", [x,(TOP-1.6)/2,49.5], [5,TOP-1.6,6.4], LIME, "Sandstone")
-    # 오벨리스크, 오아시스
-    for h, w in ((3,6),(20,3.4)): pair("Obelisk", [37,h/2,27], [w,h,w], CLAY, "Sandstone")
-    pair("ObeliskTip", [37,21,27], [2.2,2.4,2.2], GOLD, "Metal", yaw=45)
-    pair("OasisRim", [38,.35,-30], [22,.7,16], [.74,.60,.38], "Sandstone"); pair("OasisWater", [38,.75,-30], [19,.15,13], [.25,.65,.72], "Glass", Transparency=.25, **FLAT)
-    palm(29, -37); palm(47, -23, 11); palm(82, 34, 14); palm(82, -34, 12); palm(12, 38, 12)
-    pair("FallenColumn", [18,1.3,-33], [13,2.6,2.6], LIME, "Sandstone", yaw=25)
-    for x, z in ((52.0,22),(30.5,8),(-30.5,8)):
-        pair("Brazier", [x,2,z], [1.6,4,1.6], CLAY, "Sandstone", children=[{"name":"Fire","className":"Fire","properties":{"Size":4,"Heat":7}},{"name":"Light","className":"PointLight","properties":{"Color":[1,.65,.3],"Range":22,"Brightness":1.2}}])
-    fence(22, [LIME,[.78,.65,.45]], "Sandstone", 8, 3, 2)
-    for k in range(7):
-        x = -100+k*33; h = rng.uniform(16,30)
-        pair("Dune", [x,h/2-6,HZ+30], [44,h,34], [.86,.71,.46], "Sand", yaw=rng.uniform(-25,25), CanQuery=False)
+    """오아시스 협곡: 굽이치는 강이 맵을 둘로 나누고, 높이가 다른 절벽을 다리로 건넙니다"""
+    HX, HZ, WATER = 100, 64, -2
+    river = lambda z: 22*math.sin(max(-64,min(64,z))*.044)
+    def mesa(x, z, cx, cz, hx, hz):
+        wob = 3*math.cos(x*.35+z*.2)+2*math.cos(z*.4-x*.15)
+        return smooth((3-max(abs(x-cx)-hx, abs(z-cz)-hz)-wob*.5)/6)
+    def base(x, z):
+        h = 2.5+1.6*math.cos(x*.06+z*.04)+1.2*math.cos(x*.1-z*.07)
+        for s in (1,-1):
+            X, Z = s*x, s*z
+            h = max(h, 26*mesa(X,Z,56,-38,20,14), 13*mesa(X,Z,44,42,13,11), 19*mesa(X,Z,66,3,7,8))
+        d = abs(x-river(z)); t = smooth((d-9)/11); h = h*t+(-10)*(1-t)
+        out = max(abs(x)-HX, abs(z)-HZ, 0)
+        return h+smooth(out/14)*(40+9*math.cos(x*.08+z*.05)+7*math.cos(x*.17-z*.1)+(10-min(h,10)))
+    def mat(x, z, h, steep):
+        d = abs(x-river(z))
+        if h < WATER-1: return "Mud"
+        if d < 23 and h < 3 and abs(z) < HZ: return "Grass"
+        return "Sandstone" if steep > .9 or h > 24 else "Sand"
+    land = Land(144, 108, base, mat); land.water = WATER
+    land.path([(92,-14,2),(90,-42,14),(76,-46,23),(62,-40,26)], 4)       # 높은 절벽으로 오르는 길
+    land.path([(82,46,2),(62,44,11),(48,42,13)], 4)                      # 낮은 절벽으로 오르는 길
+    land.pad(82, 98, 2, 18, 2)
+    land.save("Desert")
+    bridge((38,26,-37), (-35,13,-41), 6, 5, 20, [.50,.34,.20], [.62,.50,.32], pair)   # 높은 절벽에서 건너편 낮은 절벽으로
+    box("StoneBridge", -17, 17, .8, 2, -4, 4, CLAY, "Sandstone", both=False)
+    for x in (-15,-5,5,15): box("BridgeRail", x-1, x+1, 2, 5, 3.2, 4.4, LIME, "Sandstone")
+    for x in (-7,7): part("BridgePier", [x,-4.5,0], [3,10,6], LIME, "Sandstone")
+    # 강이 쏟아져 나오는 폭포
+    fx = river(64)
+    pair("Waterfall", [fx,19,63.4], [17,44,1], [.62,.86,.95], "Glass", Transparency=.35, **FLAT)
+    pair("WaterfallFoam", [fx,-1.4,61], [18,1.5,5], [.95,.98,1], "Neon", Transparency=.45, **FLAT, children=[
+        {"name":"Mist","className":"ParticleEmitter","properties":{"Texture":"rbxasset://textures/particles/smoke_main.dds","Rate":18,"Lifetime":{"NumberRange":[1.5,2.5]},"Speed":{"NumberRange":[2,5]},"SpreadAngle":[40,40]}}])
+    # 강에 떠 있는 배와 물에 잠긴 신전 기둥
+    bx = river(31)
+    pair("BoatHull", [bx,-1.6,31], [7,2.4,16], [.46,.30,.18], "WoodPlanks", yaw=12); pair("BoatSide", [bx+3.4,.6,31.7], [.6,2.4,15], [.40,.26,.15], "Wood", yaw=12); pair("BoatSide", [bx-3.4,.6,30.3], [.6,2.4,15], [.40,.26,.15], "Wood", yaw=12)
+    pair("BoatMast", [bx,7,31], [.7,16,.7], [.40,.26,.15], "Wood"); pair("BoatSail", [bx,9,31.2], [9,8,.25], [.93,.88,.76], "Fabric", yaw=12)
+    for x, z, h in ((26,14,9),(33,19,13),(26,25,6),(19,-22,10),(27,-15,13)): column(x, z, land.y(x,z)-1.5, h)
+    pair("FallenColumn", [35,land.y(35,12)+.8,12], [12,2.6,2.6], LIME, "Sandstone", yaw=30)
+    pair("RuinLintel", [30,land.y(26,14)+7,16.5], [11,1.6,2.6], CLAY, "Sandstone", yaw=-35)
+    # 상인 천막
+    for x, z, col in ((80,-26,[.78,.28,.22]),(72,24,[.24,.46,.66])):
+        y = land.y(x, z)
+        for dx in (-5,5):
+            for dz in (-4,4): pair("TentPole", [x+dx,y+3,z+dz], [.5,9,.5], [.50,.34,.20], "Wood")
+        pair("TentRoof", [x,y+7.6,z], [12,.5,10], col, "Fabric"); pair("TentBox", [x-2,y+1.2,z+2], [4,3.4,3], [.50,.34,.20], "WoodPlanks"); pair("TentRug", [x,y+.2,z], [8,.6,6], col, "Fabric")
+    for z in (-56,-47,-30,-24,12,20,42,50,56):
+        for s in (1,-1):
+            x = river(z)+s*rng.uniform(17,20)
+            if abs(x) > 28 and abs(z) > 30 and land.y(x,z) > 6: continue
+            y = land.y(x, z); before = len(m.parts); palm(x, z, rng.uniform(10,15))
+            for p in m.parts[before:]: p["properties"]["CFrame"][1] += y-1
+    pair("Obelisk", [56,35,-46], [3.4,20,3.4], CLAY, "Sandstone"); pair("ObeliskTip", [56,45.6,-46], [2.4,2.4,2.4], GOLD, "Metal", yaw=45)
+    for x, z in ((44,-28),(66,-30)): pair("CliffRuin", [x,28,z], [7,5,2], LIME, "Sandstone")
+    for x, z in ((36,36),(50,34)): pair("CliffRuin", [x,15,z], [5,5,2], LIME, "Sandstone")
+    edges(HX, HZ); spawns(90, 10, 2)
 
-for name, build in (("Snow",snow),("Playground",playground),("Desert",desert)):
-    build(); barriers(); spawns(); m.save(name)
+# ================================================================== 주차타워
+ROAD, CONC, LINE = [.22,.23,.26], [.62,.62,.64], [.95,.95,.92]
+CARS = [[.80,.16,.16],[.16,.36,.72],[.95,.95,.95],[.12,.12,.14],[.93,.72,.14],[.20,.55,.40],[.60,.62,.66]]
+
+def car(x, y, z, yaw, color, both=True):
+    a = math.radians(yaw); c, s = math.cos(a), math.sin(a)
+    def put(name, dx, dy, dz, size, col, mat, **k):
+        pair(name, [x+dx*c+dz*s, y+dy, z-dx*s+dz*c], size, col, mat, yaw=yaw, **k)
+    put("CarBody", 0, 1.9, 0, [11,2,5], color, "SmoothPlastic"); put("CarCabin", -.6, 3.7, 0, [5.8,1.8,4.4], [.12,.15,.20], "Glass"); put("CarRoof", -.6, 4.7, 0, [5,.3,4.2], color, "SmoothPlastic")
+    for dx in (-3.4,3.4): put("CarWheel", dx, .9, 0, [1.9,1.8,5.3], [.08,.08,.09], "Slate")
+    for dz in (-1.6,1.6): put("CarLight", 5.55, 2.1, dz, [.15,.6,1], [1,.95,.75], "Neon", **FLAT); put("CarLight", -5.55, 2.1, dz, [.15,.6,1], [.9,.12,.12], "Neon", **FLAT)
+
+def parking():
+    """주차타워: 5층짜리 건물 한 채와 옥상. 차 오르막, 바람 승강기, 옆 건물로 가는 구름다리"""
+    HX, HZ, BX, BZ, F, LEVELS = 78, 60, 44, 28, 12, 5
+    accents = [[.90,.30,.25],[.95,.62,.18],[.35,.70,.38],[.22,.55,.88],[.60,.40,.85],[.92,.40,.62]]
+    part("Ground", [0,-3.1,0], [330,4,290], [.30,.31,.34], "Concrete"); part("Floor", [0,-.5,0], [HX*2,1,HZ*2], ROAD, "Asphalt")
+    box("Sidewalk", -BX-5, BX+5, 0, .3, -BZ-5, BZ+5, CONC, "Concrete", both=False)
+    lane = lambda n: (20,27) if n%2 == 0 else (11,18)
+    for n in range(1, LEVELS+1):
+        y = n*F; a, b = lane(n-1)
+        holes = [(-18,18,a,b), (-18,18,-b,-a), (-4,4,-4,4)]
+        slab(-BX, BX, -BZ, BZ, y-1, y, holes, both=False, color=CONC, mat="Concrete")
+        box("FloorStripe", -BX-.2, BX+.2, y-1.1, y+.1, BZ, BZ+.4, accents[n], "SmoothPlastic")
+        box("FloorStripe", BX, BX+.4, y-1.1, y+.1, -BZ, BZ, accents[n], "SmoothPlastic")
+    n12 = math.hypot(36, F); c, s = 36/n12, F/n12
+    for n in range(LEVELS):
+        y = n*F; a, b = lane(n); col = accents[n]
+        # 차 오르막
+        pair("Ramp", [s*.5, y+F/2-c*.5, (a+b)/2], [n12,1,b-a], [.50,.50,.53], "Concrete", rot=[c,-s,0, s,c,0, 0,0,1])
+        # 허리 높이 난간. 위로는 트여 있어 밖을 쏠 수 있습니다
+        if n > 0:
+            gap = [(-26,-20,y,y+3)] if n == 2 else []
+            wall("x", BZ-.4, -BX, BX, y, y+3, thick=.8, color=CONC, name="Parapet"); wall("z", BX-.4, -BZ, BZ, y, y+3, gap, thick=.8, color=CONC, name="Parapet")
+        else:
+            wall("x", BZ-.75, 28, BX, 0, F-1, color=[.45,.32,.30], name="ShopWall"); wall("x", BZ-.75, -BX, -30, 0, F-1, color=[.30,.38,.45], name="ShopWall")
+            wall("z", BX-.75, 6, BZ, 0, F-1, [(12,18,0,8)], color=[.45,.32,.30], name="ShopWall")
+        for x, z in ((23,27),(43,27),(43,9),(23,9),(-23,27),(-23,9)): pair("Pillar", [x,y+(F-1)/2,z], [1.8,F-1,1.8], CONC, "Concrete"); pair("PillarBand", [x,y+3,z], [2,1.6,2], col, "SmoothPlastic")
+        for x in (-10.5,10.5): pair("CeilingLight", [x*2.6,y+F-1.3,14], [6,.3,1], [1,.98,.9], "Neon", **FLAT, children=[{"name":"Light","className":"PointLight","properties":{"Color":[1,.96,.85],"Range":26,"Brightness":1}}] if x > 0 else None)
+        # 주차선과 차
+        spots = [(33,18,90),(33,2,90),(-33,18,90),(31,-19,90),(12,2,0),(-32,3,90)]
+        for k, (x, z, yaw) in enumerate(spots):
+            if (k*2+n*3)%5 < 3: car(x+rng.uniform(-1,1), y, z, yaw+rng.choice((0,180)), CARS[(k+n*2)%7])
+        for x in (27,39): pair("ParkingLine", [x,y+.03,18], [.4,.06,11], LINE, "SmoothPlastic", **FLAT)
+    # 바람 승강기: 안에 들어가면 위로 떠오릅니다 (Main.client)
+    for z in (-4.6,4.6): part("LiftWall", [0,F*LEVELS/2+1.5,z], [9.2,F*LEVELS+3,1.2], [.25,.45,.62], "Glass", Transparency=.25)
+    part("Lift", [0,F*LEVELS/2+2,0], [8,F*LEVELS+4,8], [.6,.9,1], "ForceField", Transparency=.75, CastShadow=False, **FLAT)
+    part("LiftFan", [0,.35,0], [8,.3,8], [.5,.9,1], "Neon", CanQuery=False)
+    # 옥상
+    top = F*LEVELS
+    wall("x", BZ-.4, -BX, BX, top, top+3.2, thick=.8, color=CONC, name="Parapet"); wall("z", BX-.4, -BZ, BZ, top, top+3.2, thick=.8, color=CONC, name="Parapet")
+    pair("Helipad", [30,top+.1,0], [20,.2,20], [.28,.42,.34], "Concrete"); pair("HelipadLine", [30,top+.25,0], [2,.1,10], LINE, "SmoothPlastic", **FLAT)
+    for dx in (-3.5,3.5): pair("HelipadLine", [30+dx,top+.25,0], [1.6,.1,11], LINE, "SmoothPlastic", **FLAT)
+    pair("Vent", [-28,top+2.5,-12], [8,5,6], [.70,.72,.75], "Metal"); pair("Vent", [12,top+2,-14], [5,4,5], [.70,.72,.75], "Metal"); car(-34, top, 14, 90, CARS[4])
+    pair("SignPole", [38,top+7,25], [1,14,1], [.3,.3,.33], "Metal"); pair("SignBoard", [38,top+17,25], [13,13,1.4], [.10,.35,.80], "SmoothPlastic")
+    for dx, dy, w, h in ((-2.6,0,1.8,9),(.4,3.6,5,1.8),(.4,.2,5,1.8),(2.4,1.9,1.8,4)):
+        for dz in (-.8,.8): pair("SignP", [38+dx*(1 if dz > 0 else -1),top+17+dy,25+dz], [w,h,.2], [1,1,1], "Neon", **FLAT)
+    # 구름다리로 이어진 옆 건물 옥상 (2층 반 높이)
+    box("Annex", 55, 76, 0, 24, -50, -14, [.52,.36,.32], "Brick"); box("AnnexTrim", 54.6, 76.4, 22.6, 24.05, -50.4, -13.6, CONC, "Concrete")
+    box("SkyBridge", BX, 55, 23, 24, -26, -20, CONC, "Concrete")
+    for z in (-26,-20): box("SkyBridgeRail", BX, 55, 24, 26.6, z-.3, z+.3, [.35,.60,.75], "Glass")
+    for z in (-49.6,-14.4): wall("x", z, 55, 76, 24, 26.8, thick=.8, color=CONC, name="Parapet")
+    wall("z", 55.4, -50, -14, 24, 26.8, [(-26,-20,24,26.8)], thick=.8, color=CONC, name="Parapet"); wall("z", 75.6, -50, -14, 24, 26.8, thick=.8, color=CONC, name="Parapet")
+    pair("WaterTank", [68,30,-42], [8,9,8], [.45,.30,.20], "WoodPlanks"); pair("Billboard", [60,31,-15.5], [9,8,1], accents[3], "Neon")
+    for y in (6,14):
+        for z in (-44,-36,-28,-20): pair("Window", [54.9,y+1,z], [.3,5,4], [.95,.85,.55], "Neon", **FLAT)
+    # 거리: 버스와 트럭, 횡단보도, 가로등
+    pair("Bus", [6,4.6,-42], [22,7,6], [.20,.55,.40], "SmoothPlastic"); pair("BusWindow", [6,6,-42], [21,2.6,6.2], [.12,.15,.20], "Glass")
+    for dx in (-7,7): pair("BusWheel", [6+dx,1.1,-42], [2.4,2.2,6.3], [.08,.08,.09], "Slate")
+    car(-26, 0, -40, 0, CARS[0]); car(36, 0, -50, 180, CARS[2]); car(60, 0, 8, 90, CARS[1])
+    for k in range(7): pair("Crosswalk", [-46+k*2.6,.03,-46], [1.4,.06,14], LINE, "SmoothPlastic", **FLAT)
+    for x in range(-60,61,20): pair("RoadLine", [x,.02,-34.5], [9,.05,.5], [.95,.80,.25], "SmoothPlastic", **FLAT)
+    lamp(-20, -35, 13); lamp(30, -35, 13); lamp(54, 34, 13)
+    # 바깥 건물들
+    for k in range(9):
+        w, h = rng.uniform(26,34), rng.uniform(36,95); x = -132+k*33; col = rng.choice(([.44,.47,.53],[.55,.50,.46],[.36,.40,.47],[.60,.58,.56]))
+        pair("City", [x,h/2,HZ+22], [w,h,34], col, "Concrete", CanQuery=False)
+        for y in range(8, int(h)-4, 9): pair("CityWindow", [x,y,HZ+4.9], [w-6,3,.3], rng.choice(([.95,.85,.55],[.55,.70,.85],[.20,.24,.30])), "Neon" if rng.random() < .5 else "Glass", **FLAT)
+    for k in range(4):
+        h = rng.uniform(40,90); z = -45+k*30
+        pair("City", [HX+18,h/2,z], [30,h,27], rng.choice(([.44,.47,.53],[.55,.50,.46])), "Concrete", CanQuery=False)
+        for y in range(8, int(h)-4, 9): pair("CityWindow", [HX+2.9,y,z], [.3,3,21], rng.choice(([.95,.85,.55],[.55,.70,.85])), "Neon", **FLAT)
+    edges(HX, HZ, 140); spawns(66, 46)
+
+for name, build in (("Snow",snow),("Desert",desert),("Parking",parking),("Playground",playground)):
+    build(); m.save(name)

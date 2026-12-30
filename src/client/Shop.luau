@@ -103,13 +103,15 @@ local function thumbnail(view: ViewportFrame, item)
 	end
 end
 
+Shop.viewport, Shop.thumbnail = viewport, thumbnail
+
 ---------------------------------------------------------------- 틀
 local gui = Ui.screen("Shop", 6)
 local frame = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(1040, 600), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, gui)
 round(frame, 14)
 Ui.scaled(frame)
 text(frame, { Position = UDim2.fromOffset(28, 18), Size = UDim2.fromOffset(300, 38), Text = "왕실 상점", TextSize = 30, Font = Enum.Font.Merriweather, TextColor3 = GOLD, TextXAlignment = LEFT })
-local purse = text(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -130, 0, 20), Size = UDim2.fromOffset(200, 38), TextColor3 = GOLD, TextSize = 22, TextXAlignment = Enum.TextXAlignment.Right })
+local purse = text(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -130, 0, 20), Size = UDim2.fromOffset(400, 38), TextColor3 = GOLD, TextSize = 20, TextXAlignment = Enum.TextXAlignment.Right })
 button(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0, 20), Size = UDim2.fromOffset(84, 38), Text = "닫기", TextSize = 16, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
 	Shop.close()
 end)
@@ -129,6 +131,8 @@ end
 local function priceText(item): string
 	if item.Gold then
 		return item.Gold .. " 골드"
+	elseif item.Gems then
+		return "보석 " .. item.Gems .. "개"
 	elseif item.Pass == 0 and not RunService:IsStudio() then
 		return "준비 중"
 	end
@@ -205,7 +209,8 @@ local function build()
 		round(tile, 12)
 		local stroke = make("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = LINE }, tile)
 		local view = viewport(tile, { Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 128), BackgroundColor3 = backdrop(item.Style) })
-		thumbnail(view, item)
+		-- 그림은 한꺼번에 만들면 멈칫하므로 조금씩 나눠 만듭니다
+		task.delay((i // 6) * 0.04, thumbnail, view, item)
 		text(tile, { Position = UDim2.fromOffset(12, 140), Size = UDim2.new(1, -24, 0, 26), Text = item.Name, TextSize = 16, TextXAlignment = LEFT, TextTruncate = Enum.TextTruncate.AtEnd })
 		local price = text(tile, { Position = UDim2.fromOffset(12, 166), Size = UDim2.new(1, -24, 0, 24), TextSize = 15, TextXAlignment = LEFT })
 		tile.Activated:Connect(function()
@@ -263,7 +268,8 @@ function Shop.update()
 	end
 	wornNow = decode("Worn")
 	local gold = player:GetAttribute("Gold") or 0
-	purse.Text = gold .. " 골드"
+	local gems = player:GetAttribute("Gems") or 0
+	purse.Text = "골드 " .. gold .. "    보석 " .. gems
 	for id, tab in slotTabs do
 		tab.BackgroundColor3 = if id == slot then GOLD else LINE
 		tab.TextColor3 = if id == slot then INK else PAPER
@@ -278,8 +284,8 @@ function Shop.update()
 		local item = tile.item
 		tile.frame.Visible = item.Slot == slot and (not item.Class or item.Class == class)
 		local on = (wornNow[Items.key(item)] or (item.Gold == 0 and item.Id)) == item.Id
-		tile.price.Text = if on then "장착 중" elseif owns(item, mineNow) then "보유" else priceText(item)
-		tile.price.TextColor3 = if on then GREEN elseif owns(item, mineNow) then MUTED else GOLD
+		tile.price.Text = if on then "장착 중" elseif owns(item, mineNow) then "보유" else (if item.Draw then Items.Rarities[item.Draw].Name .. "  " else "") .. priceText(item)
+		tile.price.TextColor3 = if on then GREEN elseif owns(item, mineNow) then MUTED elseif item.Draw then Items.Rarities[item.Draw].Color else GOLD
 		tile.stroke.Color = if item == selected then GOLD else LINE
 		tile.stroke.Thickness = if item == selected then 3 else 1
 	end
@@ -287,8 +293,8 @@ function Shop.update()
 	local has = owns(selected, mineNow)
 	local on = (wornNow[Items.key(selected)] or (selected.Gold == 0 and selected.Id)) == selected.Id
 	nameText.Text = selected.Name
-	note.Text = if player:GetAttribute("SaveOn") == false then "저장이 꺼져 있어 나가면 처음으로 돌아가요" else "겉모습만 바뀌어요"
-	local afford = selected.Gold == nil or gold >= selected.Gold
+	note.Text = if player:GetAttribute("SaveOn") == false then "저장이 꺼져 있어 나가면 처음으로 돌아가요" elseif selected.Draw then "뽑기에서도 나와요. 겉모습만 바뀌어요" else "겉모습만 바뀌어요"
+	local afford = if selected.Gold then gold >= selected.Gold elseif selected.Gems then gems >= selected.Gems else true
 	action.Text = if on then (if selected.Slot == "Weapon" then "장착 중" else "벗기") elseif has then "장착하기" else priceText(selected)
 	action.BackgroundColor3 = if on then GREEN elseif has then PAPER elseif afford then GOLD else LINE
 	action.TextColor3 = if has or afford then INK else MUTED

@@ -226,7 +226,7 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 		local info = class.Slots[name]
 		local remain = (character:GetAttribute("CD_" .. name) or 0) - t
 		local long = info.Cooldown and info.Cooldown > 2
-		slot.label.Text = if long and remain > 0 then string.format("%.1f", remain) else info.Name
+		slot.label.Text = if long and remain > info.Cooldown + 0.05 then "사용 중" elseif long and remain > 0 then string.format("%.1f", remain) else info.Name
 		slot.cover.Size = UDim2.fromScale(1, if long and remain > 0 then math.clamp(remain / info.Cooldown, 0, 1) else 0)
 	end
 

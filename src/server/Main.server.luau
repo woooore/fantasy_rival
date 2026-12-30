@@ -110,6 +110,18 @@ function actions.Gift(player: Player)
 	toast(player, text)
 end
 
+function actions.Draw(player: Player, kind: any)
+	local problem, results = Profile.draw(player, kind)
+	toast(player, problem)
+	if results then
+		Remotes.Lobby:FireClient(player, "Drawn", results)
+	end
+end
+
+function actions.Gems(player: Player, id: any)
+	toast(player, Profile.buyGems(player, id))
+end
+
 local lastAction: { [Player]: number } = {}
 Remotes.Lobby.OnServerEvent:Connect(function(player, name, value)
 	local action = type(name) == "string" and actions[name]

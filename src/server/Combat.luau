@@ -14,7 +14,8 @@ local handlers = {}
 
 local mapParams = RaycastParams.new()
 mapParams.FilterType = Enum.RaycastFilterType.Include
-mapParams.FilterDescendantsInstances = { Workspace:WaitForChild("Arenas") }
+mapParams.FilterDescendantsInstances = { Workspace:WaitForChild("Arenas"), Workspace.Terrain }
+mapParams.IgnoreWater = true
 Combat.mapParams = mapParams
 
 local function now(): number
@@ -528,7 +529,7 @@ handlers.Fan = {
 
 handlers.Climb = {
 	use = function(f, slotName, slot)
-		setCooldown(f, slotName, slot.Cooldown)
+		setCooldown(f, slotName, slot.Duration + slot.Cooldown) -- 효과가 끝난 뒤부터 대기시간을 셉니다
 		-- 실제로 오르는 움직임은 캐릭터를 조종하는 쪽(Climb 모듈)에서 처리합니다
 		f.climbUntil = now() + slot.Duration
 		f.model:SetAttribute("ClimbUntil", f.climbUntil)

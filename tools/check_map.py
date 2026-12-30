@@ -1,71 +1,96 @@
-"""맵 검사: 대칭, 시작점 시야, 걸어서 갈 수 있는지. 실행: python tools/check_map.py [그림을 저장할 폴더]"""
+"""맵 검사: 대칭, 시작점 시야, 걸어서(또는 헤엄쳐) 갈 수 있는지. 실행: python tools/check_map.py [그림을 저장할 폴더]"""
 import json, math, os, sys
 from collections import deque
-DIR=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","src","map")
-NX,NY,NZ=184,44,128
-ix=lambda x,y,z:(x*NY+y)*NZ+z
-# 월드 좌표 (x, 높이, z)
+import numpy as np
+ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","src")
+LOW=12   # 땅 아래로 몇 칸까지 볼지
+# 월드 좌표 (x, 높이, z). 반대편도 함께 검사합니다
 SPOTS={
- "Castle":{"왼쪽 성채 2층":(-64,12,-10),"가운데 망루 2층":(0,12,0),"성벽 위":(18,12,58),"다리":(0,12,36),"성벽 연결길":(68,12,36)},
- "Snow":{"큰 집 2층":(60,12,4),"발코니":(41,12,4),"작은 집 2층":(30,12,52),"오두막 안":(30,0,-50),"광장":(18,0,0)},
- "Playground":{"놀이탑 위":(0,12,0),"블록 성 2층":(60,12,0),"터널 안":(0,0,52),"그네":(61,0,34)},
- "Desert":{"제단":(6,12,0),"굴 안":(0,0,0),"신전 테라스":(60,12,0),"수로 다리":(0,12,49),"오아시스":(38,1,-30)},
+ "Castle":{"성채 2층":(-64,12,-10),"망루 2층":(0,12,0),"성벽 위":(18,12,58),"다리":(0,12,36),"성벽 연결길":(68,12,36)},
+ "Snow":{"봉우리":(46,40,-40),"출렁다리 가운데":(0,33,0),"호수":(0,0,8),"산장 2층":(30,12,64)},
+ "Desert":{"높은 절벽":(56,26,-36),"낮은 절벽":(44,13,42),"출렁다리":(2,14,-39),"돌다리":(0,2,0),"강물":(13,-2,14)},
+ "Parking":{"2층":(35,12,10),"3층":(35,24,10),"4층":(35,36,10),"5층":(35,48,10),"옥상":(20,60,8),"옆 건물 옥상":(62,24,-30),"구름다리":(50,24,-23)},
+ "Playground":{"탑 1층":(58,12,-20),"탑 2층":(58,24,-20),"탑 꼭대기":(58,36,-20),"다이빙대":(40,12,-15),"수영장":(12,-1,-20),"터널 안":(-20,0,46)},
 }
+SKIP={"Ground","Floor","PoolFloor","Slide","SlideRail","SeesawPlank","Barrier","Lift"}
 def load(name):
-    solid=bytearray(NX*NY*NZ); color={}
-    for p in json.load(open(os.path.join(DIR,name+".model.json")))["children"]:
+    P=json.load(open(os.path.join(ROOT,"map",name+".model.json")))["children"]
+    g=os.path.join(ROOT,"server","ground",name+".json"); G=json.load(open(g)) if os.path.exists(g) else {}
+    sp={p["name"]:p["properties"]["CFrame"] for p in P if p["name"].startswith("Spawn")}
+    if name=="Castle": HX,HZ=92,64
+    else:
+        b=[p["properties"]["CFrame"] for p in P if p["name"]=="Barrier"]
+        HX=round(max(c[0] for c in b)-.5); HZ=round(max(c[2] for c in b)-.5)
+    NX,NY,NZ=HX*2,LOW+88,HZ*2
+    solid=np.zeros((NX,NY,NZ),bool); color=np.zeros((NX,NY,NZ,3),np.uint8); shown=np.zeros((NX,NY,NZ),bool); swim=np.full((NX,NZ),-99)
+    ground=np.zeros((NX,NZ))
+    if "heights" in G:
+        H=np.array(G["heights"]).reshape(G["nx"],G["nz"]); M=np.array(G["mats"]).reshape(G["nx"],G["nz"])
+        col={"Snow":(235,242,250),"Rock":(120,120,128),"Glacier":(170,205,225),"Ice":(140,200,230),"Sand":(222,190,130),"Sandstone":(178,120,80),"Mud":(110,90,70),"Grass":(100,150,70)}
+        for x in range(NX):
+            for z in range(NZ):
+                u=(x+.5-HX+G["nx"]*2-2)/4; v=(z+.5-HZ+G["nz"]*2-2)/4; i,j=int(u),int(v); a,b=u-i,v-j
+                h=(H[i,j]*(1-a)+H[i+1,j]*a)*(1-b)+(H[i,j+1]*(1-a)+H[i+1,j+1]*a)*b; ground[x,z]=h; k=min(NY,max(1,round(h)+LOW))
+                solid[x,:k,z]=1; shown[x,max(0,k-6):k,z]=1; color[x,:k,z]=col[G["materials"][M[round(u),round(v)]-1]]
+                if G["water"] is not None and h<G["water"]-1:
+                    w=G["water"]+LOW; swim[x,z]=w; shown[x,w-1,z]=1; color[x,w-1,z]=(60,150,190)
+    else:
+        solid[:,:LOW,:]=1
+        for x0,x1,y0,y1,z0,z1 in G.get("pools",[]):
+            solid[x0+HX:x1+HX,y0+LOW:LOW,z0+HZ:z1+HZ]=0; swim[x0+HX:x1+HX,z0+HZ:z1+HZ]=y1+LOW; shown[x0+HX:x1+HX,y1+LOW-1,z0+HZ:z1+HZ]=1; color[x0+HX:x1+HX,y1+LOW-1,z0+HZ:z1+HZ]=(70,180,215)
+    for p in P:
         q=p["properties"]
-        if q.get("Transparency",0)>=1 or p["name"] in("Ground","Floor"): continue
-        c=q["CFrame"]; R=c[3:]; h=[v/2 for v in q["Size"]]; wedge=p["className"]=="WedgePart"
-        ext=[sum(abs(R[r*3+k])*h[k] for k in range(3)) for r in range(3)]
-        hard=q.get("CanCollide",True)
-        for x in range(max(0,math.floor(c[0]-ext[0]+92)),min(NX,math.ceil(c[0]+ext[0]+92))):
-            for z in range(max(0,math.floor(c[2]-ext[2]+64)),min(NZ,math.ceil(c[2]+ext[2]+64))):
-                for y in range(max(0,math.floor(c[1]-ext[1])),min(NY,math.ceil(c[1]+ext[1]))):
-                    d=(x-91.5-c[0],y+.5-c[1],z-63.5-c[2])
-                    l=[sum(R[r*3+k]*d[r] for r in range(3)) for k in range(3)]
-                    if all(abs(l[k])<=h[k]+1e-6 for k in range(3)) and (not wedge or l[1]/h[1]<=l[2]/h[2]+1e-6):
-                        i=ix(x,y,z); color[i]=q["Color"]
-                        # 미끄럼틀과 시소는 올라가는 길로 세지 않습니다
-                        if hard and p["name"] not in("Slide","SlideRail","SeesawPlank"): solid[i]=1
-    return solid,color
-def check(name):
-    solid,color=load(name)
-    bad=sum(solid[ix(x,y,z)]!=solid[ix(NX-1-x,y,NZ-1-z)] for x in range(NX) for y in range(NY) for z in range(NZ))
-    def free(x,y,z,h=5): return all(not solid[ix(x+a,y+b,z+c)] for b in range(h) for a in(-1,0,1) for c in(-1,0,1))
-    def stand(x,y,z): return y==0 or any(solid[ix(x+a,y-1,z+c)] for a in(-1,0,1) for c in(-1,0,1))
-    def fits(x,y,z): return 1<=x<NX-1 and 1<=z<NZ-1 and y<NY-6 and stand(x,y,z) and not solid[ix(x,y,z)] and free(x,y+2,z,3)
-    start=(6,0,64); seen={start}; q=deque([start])
+        if p["name"] in("Ground","Barrier","Lift","City","CityWindow","Sea") or q.get("Transparency",0)>=1: continue
+        c=np.array(q["CFrame"][:3]); R=np.array(q["CFrame"][3:]).reshape(3,3); h=np.array(q["Size"])/2; ext=np.abs(R)@h
+        lo=np.floor(c-ext+[HX,LOW,HZ]).astype(int); hi=np.ceil(c+ext+[HX,LOW,HZ]).astype(int); lo=np.maximum(lo,0); hi=np.minimum(hi,[NX,NY,NZ])
+        if (hi<=lo).any(): continue
+        g=np.stack(np.meshgrid(*[np.arange(lo[k],hi[k]) for k in range(3)],indexing="ij"),-1)+.5-np.array([HX,LOW,HZ])-c
+        l=g@R; ok=(np.abs(l)<=h+1e-6).all(-1)
+        if p["className"]=="WedgePart": ok&=l[...,1]/h[1]<=l[...,2]/h[2]+1e-6
+        s=tuple(slice(lo[k],hi[k]) for k in range(3))
+        color[s][ok]=[int(255*v) for v in q["Color"]]; shown[s]|=ok
+        if q.get("CanCollide",True) and p["name"] not in SKIP: solid[s]|=ok
+    return solid,shown,color,swim,ground,sp,(HX,HZ,NX,NY,NZ)
+def check(name,out):
+    solid,shown,color,swim,ground,sp,(HX,HZ,NX,NY,NZ)=load(name)
+    bad=int((solid!=solid[::-1,:,::-1]).sum())
+    def fits(x,y,z):
+        if not(1<=x<NX-1 and 1<=z<NZ-1 and 1<=y<NY-6): return False
+        if swim[x,z]>-99 and y==swim[x,z] and not solid[x,y:y+4,z].any(): return True
+        return solid[x-1:x+2,y-1,z-1:z+2].any() and not solid[x,y,z] and not solid[x-1:x+2,y+2:y+5,z-1:z+2].any()
+    def cell(c): return int(c[0]+HX),int(round(c[1]))+LOW,int(c[2]+HZ)
+    a,b=cell(sp["Spawn1"]),cell(sp["Spawn2"])
+    start=next((a[0],a[1]+d,a[2]) for d in(0,1,-1,2) if fits(a[0],a[1]+d,a[2]))
+    seen={start}; q=deque([start])
     while q:
         x,y,z=q.popleft()
-        for a,c in((1,0),(-1,0),(0,1),(0,-1)):
-            for dy in(0,1,-1,-2):   # 점프 없이 계단으로만
-                n=(x+a,y+dy,z+c)
-                if y+dy>=0 and n not in seen and fits(*n): seen.add(n); q.append(n); break
-    print(f"[{name}] 비대칭 칸 {bad}, 시작점끼리 시야 막힘 {any(solid[ix(x,4,64)] for x in range(6,178))}, 상대 시작점 {'갈 수 있음' if (178,0,64) in seen else '못 감'}")
-    # 양쪽 팀 시작 자리 (5명)
-    print("   시작 자리 비어 있음:",all(free(x,0,64+o) for x in(6,178) for o in(-10,-5,0,5,10)))
+        for dx,dz in((1,0),(-1,0),(0,1),(0,-1)):
+            for dy in(0,1,-1,-2,-3):   # 점프 없이
+                n=(x+dx,y+dy,z+dz)
+                if n in seen: break
+                if fits(*n): seen.add(n); q.append(n); break
+    near=lambda p,r=1,h=2:any((p[0]+i,p[1]+j,p[2]+k) in seen for i in range(-r,r+1) for j in range(-h,h+1) for k in range(-r,r+1))
+    n=400; line=[tuple(int(a[k]+(b[k]-a[k])*t/n+(4 if k==1 else 0)) for k in range(3)) for t in range(n+1)]
+    print(f"[{name}] {HX*2}x{HZ*2}, 비대칭 칸 {bad}, 시작점끼리 시야 막힘 {any(solid[p] for p in line)}, 상대 시작점 {'갈 수 있음' if near(b) else '못 감'}")
+    room=True
+    for s in("Spawn1","Spawn2"):
+        c=sp[s]
+        for o in(-10,-5,0,5,10):
+            p=cell((c[0]+c[3]*o,c[1],c[2]+c[9]*o)); room&=not solid[p[0]-1:p[0]+2,p[1]+2:p[1]+6,p[2]-1:p[2]+2].any()
+    print("   시작 자리 비어 있음:",bool(room))
     for k,(x,y,z) in SPOTS[name].items():
-        for s,side in((1,""),(-1," (반대편)")):
-            hit=any((int(s*x+92)+a,y+b,int(s*z+64)+c) in seen for a in(-1,0,1) for b in(0,1) for c in(-1,0,1))
-            print("  ",k+side,"갈 수 있음" if hit else "못 감")
-    return color
-def picture(name,color,out):
-    from PIL import Image
-    S=5; im=Image.new("RGB",(1560,1000),(200,220,235)); px=im.load()
-    order=sorted(color,key=lambda i:(i//NZ//NY+i%NZ,(i//NZ)%NY))
-    base={"Castle":(.7,.62,.48),"Snow":(.9,.94,.98),"Playground":(.42,.72,.48),"Desert":(.87,.74,.5)}[name]
-    def dot(x,y,z,c,f):
-        X=int(660+(x-z)*4.6)+0; Y=int(230+(x+z)*2.3-y*5)
-        for a in range(-1,9):
-            for b in range(6):
-                if 0<=X+a<1560 and 0<=Y+b<1000: px[X+a,Y+b]=tuple(int(255*v*f) for v in c)
-    for x in range(NX):
-        for z in range(NZ): dot(x,-1,z,base,.95)
-    for i in order:
-        x,y,z=i//NZ//NY,(i//NZ)%NY,i%NZ
-        dot(x,y,z,color[i],(1.0 if ix(x,min(y+1,NY-1),z) not in color else .72))
-    im.save(os.path.join(out,name+".png"))
-for name in SPOTS:
-    color=check(name)
-    if len(sys.argv)>1: picture(name,color,sys.argv[1])
+        r=["갈 수 있음" if near(cell((s*x,y,s*z)),2) else "못 감" for s in(1,-1)]; print("  ",k,*r)
+    if out:
+        from PIL import Image
+        W,Hh=1500,1050; im=np.full((Hh,W,3),(200,220,235),np.uint8); sc=min(1450/((NX+NZ)*1.0),4.6)
+        xs,ys,zs=np.nonzero(shown); 
+        vis=np.ones(len(xs),bool); m=(xs<NX-1)&(ys<NY-1)&(zs<NZ-1); vis[m]=~(shown[xs[m]+1,ys[m],zs[m]]&shown[xs[m],ys[m]+1,zs[m]]&shown[xs[m],ys[m],zs[m]+1]); xs,ys,zs=xs[vis],ys[vis],zs[vis]
+        o=np.argsort((xs+zs)*200+ys,kind="stable"); xs,ys,zs=xs[o],ys[o],zs[o]
+        top=np.ones(len(xs)); m=ys<NY-1; top[m]=np.where(shown[xs[m],ys[m]+1,zs[m]],.7,1); w=int(sc*2)+1; hh=int(sc*2)+1
+        X=(W/2+(xs-zs-(NX-NZ)/2)*sc).astype(int); Y=(250+(xs+zs)*sc*.5-(ys-LOW)*sc*1.05).astype(int)
+        C=(color[xs,ys,zs]*top[:,None]).astype(np.uint8)
+        for i in range(len(xs)):
+            if 0<=Y[i]<Hh-hh and 0<=X[i]<W-w: im[Y[i]:Y[i]+hh,X[i]:X[i]+w]=C[i]
+        if name not in("Snow","Desert"): pass
+        Image.fromarray(im).save(os.path.join(out,name+".png"))
+for name in SPOTS: check(name,sys.argv[1] if len(sys.argv)>1 else None)

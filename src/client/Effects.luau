@@ -266,7 +266,7 @@ function Effects.updateRigs(dt: number)
 	end
 	-- 오로라 물건은 색이 천천히 흐릅니다
 	for i, part in CollectionService:GetTagged("Aurora") do
-		part.Color = Color3.fromHSV(0.58 + 0.2 * math.sin(os.clock() * 1.6 + i * 0.7), 0.6, 1)
+		part.Color = Color3.fromHSV((part:GetAttribute("Hue") or 0.58) + 0.2 * math.sin(os.clock() * 1.6 + i * 0.7), 0.6, 1)
 	end
 	-- 새로 생긴 전투원을 찾습니다
 	for _, child in Workspace:GetChildren() do

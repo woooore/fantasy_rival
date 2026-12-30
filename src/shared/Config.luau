@@ -18,6 +18,9 @@ Config.Economy = {
 	Practice = { Round = 3, Win = 15, Finish = 5 },
 }
 
+-- 뽑기 가격. 확률과 스킨 목록은 Items.luau에 있습니다. 무료 뽑기는 하루에 한 번
+Config.Draw = { Gold = 300, Gems = 50, Gems10 = 450 }
+
 Config.Slots = { "Primary", "Secondary", "Skill1", "Skill2" }
 
 -- 이동속도. 붙어서 싸우는 전사만 조금 빠릅니다
@@ -85,26 +88,26 @@ Config.Classes = {
 		Name = "도적",
 		Desc = "표창과 단검을 던집니다. 빠르게 달리며 벽을 탑니다.",
 		Color = Color3.fromRGB(150, 100, 200),
-		Health = 95,
+		Health = 90,
 		Slots = {
 			-- 던지는 횟수는 표창 5번에 단검 3번 정도. 단검이 느린 대신 강합니다
 			Primary = {
-				Kind = "Throw", Shot = "Dagger", Name = "단검 던지기", Cooldown = 1.15,
-				Damage = 16, Speed = 135, Gravity = 18, HeadMul = 1.25,
-				BackMul = 1.5, -- 등을 맞히면 피해 증가
+				Kind = "Throw", Shot = "Dagger", Name = "단검 던지기", Cooldown = 1.25,
+				Damage = 13, Speed = 135, Gravity = 18, HeadMul = 1.25,
+				BackMul = 1.3, -- 등을 맞히면 피해 증가
 			},
 			Secondary = {
-				Kind = "Throw", Shot = "Shuriken", Name = "표창", Cooldown = 0.7,
-				Damage = 8, Speed = 150, Gravity = 10, HeadMul = 1.25,
+				Kind = "Throw", Shot = "Shuriken", Name = "표창", Cooldown = 0.75,
+				Damage = 6, Speed = 150, Gravity = 10, HeadMul = 1.25,
 			},
 			Skill1 = {
-				-- 켜져 있는 동안 두 배로 달리고, 벽 쪽으로 가면 벽을 타고 올라갑니다
+				-- 켜져 있는 동안 두 배로 달리고, 벽 쪽으로 가면 벽을 타고 올라갑니다. Cooldown은 효과가 끝난 뒤부터 셉니다
 				Kind = "Climb", Name = "그림자 질주", Cooldown = 12, Duration = 5, Speed = 28, SpeedMul = 2,
 			},
 			Skill2 = {
 				-- 표창과 단검을 번갈아 부채꼴로 한꺼번에 던집니다
 				Kind = "Fan", Name = "칼날 폭풍", Cooldown = 10,
-				Damage = { Shuriken = 7, Dagger = 11 }, Speed = 140, Gravity = 12, Count = 5, SpreadDegrees = 7,
+				Damage = { Shuriken = 5, Dagger = 8 }, Speed = 140, Gravity = 12, Count = 5, SpreadDegrees = 7,
 			},
 		},
 	},
@@ -144,20 +147,26 @@ Config.Bot = {
 }
 
 -- 맵. 모양은 tools/make_map.py와 tools/themes.py에서 만들고, 여기서는 이름과 하늘빛을 정합니다
-Config.MapOrder = { "Castle", "Snow", "Playground", "Desert" }
+Config.MapOrder = { "Castle", "Parking", "Desert", "Snow", "Playground" }
 Config.Maps = {
 	Castle = { Name = "왕의 성", Color = Color3.fromRGB(112, 106, 118) },
 	Snow = {
-		Name = "눈 내리는 마을", Color = Color3.fromRGB(96, 146, 190), Snowing = true,
+		Name = "눈보라 설산", Color = Color3.fromRGB(96, 146, 190), Snowing = true,
 		Light = { ClockTime = 17.2, Brightness = 1.8, Ambient = Color3.fromRGB(120, 128, 155), OutdoorAmbient = Color3.fromRGB(125, 138, 170) },
 		Air = { Density = 0.33, Haze = 1.5, Color = Color3.fromRGB(205, 220, 240) },
 	},
+	Parking = {
+		Name = "주차타워", Color = Color3.fromRGB(70, 90, 130),
+		Lift = { Half = 4, Top = 64, Speed = 24 }, -- 가운데 바람 승강기
+		Light = { ClockTime = 18.1, Brightness = 1.7, Ambient = Color3.fromRGB(125, 122, 145), OutdoorAmbient = Color3.fromRGB(120, 115, 145) },
+		Air = { Density = 0.25, Haze = 1.2, Color = Color3.fromRGB(215, 170, 160) },
+	},
 	Playground = {
-		Name = "거인의 놀이터", Color = Color3.fromRGB(225, 115, 60),
+		Name = "물놀이 놀이터", Color = Color3.fromRGB(225, 115, 60),
 		Light = { ClockTime = 13, Brightness = 2.6, Ambient = Color3.fromRGB(150, 145, 150), OutdoorAmbient = Color3.fromRGB(145, 145, 155) },
 	},
 	Desert = {
-		Name = "사막 신전", Color = Color3.fromRGB(190, 145, 70),
+		Name = "오아시스 협곡", Color = Color3.fromRGB(190, 145, 70),
 		Light = { ClockTime = 16.6, Brightness = 2.7, Ambient = Color3.fromRGB(145, 120, 100), OutdoorAmbient = Color3.fromRGB(150, 125, 105) },
 		Air = { Density = 0.28, Haze = 1.8, Color = Color3.fromRGB(240, 210, 165) },
 	},

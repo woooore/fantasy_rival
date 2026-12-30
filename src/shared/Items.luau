@@ -2,6 +2,8 @@
 -- Pass: 로벅스로 파는 게임패스 번호. 크리에이터 대시보드에서 만든 뒤 0 대신 그 번호를 적으세요.
 --       0이면 실제 게임에서는 "준비 중"으로 나오고, 스튜디오에서는 공짜로 시험할 수 있습니다.
 -- Robux: 대시보드에서 정할 때 참고할 추천 가격 (실제 가격은 대시보드 값이 표시됩니다)
+-- Draw: 뽑기로 나오는 물건의 등급 (Rare 희귀, Epic 영웅, Legendary 전설). 보석으로 바로 살 수도 있습니다
+-- Form: 무기 모양 (Cosmetics.luau)
 -- Id는 저장에 쓰이니 나중에 바꾸지 마세요.
 local rgb = Color3.fromRGB
 local M = Enum.Material
@@ -49,11 +51,88 @@ Items.List = {
 	{ Id = "Aura_Fire", Slot = "Aura", Name = "불꽃", Pass = 0, Robux = 249, Style = "Fire" },
 	{ Id = "Aura_Thunder", Slot = "Aura", Name = "번개", Pass = 0, Robux = 249, Style = "Thunder" },
 	{ Id = "Aura_Dark", Slot = "Aura", Name = "어둠", Pass = 0, Robux = 249, Style = "Dark" },
+	-- 뽑기: 전설
+	{ Id = "Warrior_Galaxy", Slot = "Weapon", Class = "Warrior", Name = "은하 검", Draw = "Legendary", Form = "Great", Blade = rgb(150, 110, 255), Accent = rgb(120, 230, 255), Body = rgb(30, 25, 70), Style = "Galaxy", Material = M.Neon },
+	{ Id = "Archer_Galaxy", Slot = "Weapon", Class = "Archer", Name = "은하 활", Draw = "Legendary", Form = "Wing", Blade = rgb(150, 110, 255), Accent = rgb(120, 230, 255), Body = rgb(150, 110, 255), Style = "Galaxy", Material = M.Neon },
+	{ Id = "Rogue_Galaxy", Slot = "Weapon", Class = "Rogue", Name = "은하 단검", Draw = "Legendary", Form = "Sickle", Blade = rgb(150, 110, 255), Accent = rgb(120, 230, 255), Body = rgb(30, 25, 70), Style = "Galaxy", Material = M.Neon },
+	{ Id = "Mage_Galaxy", Slot = "Weapon", Class = "Mage", Name = "은하 지팡이", Draw = "Legendary", Form = "Ring", Blade = rgb(150, 110, 255), Accent = rgb(120, 230, 255), Body = rgb(30, 25, 70), Style = "Galaxy", Material = M.Neon },
+	{ Id = "Armor_Celestial", Slot = "Armor", Name = "천공의 갑옷", Draw = "Legendary", Shape = "Plate", Main = rgb(235, 238, 250), Accent = rgb(110, 200, 255), Style = "Galaxy" },
+	{ Id = "Aura_Galaxy", Slot = "Aura", Name = "은하수", Draw = "Legendary", Style = "Galaxy" },
+	-- 뽑기: 영웅
+	{ Id = "Warrior_Blossom", Slot = "Weapon", Class = "Warrior", Name = "벚꽃 검", Draw = "Epic", Form = "Katana", Blade = rgb(255, 170, 205), Accent = rgb(255, 235, 240), Body = rgb(120, 60, 70), Style = "Blossom" },
+	{ Id = "Archer_Blossom", Slot = "Weapon", Class = "Archer", Name = "벚꽃 활", Draw = "Epic", Form = "Wing", Blade = rgb(255, 170, 205), Accent = rgb(255, 235, 240), Body = rgb(255, 170, 205), Style = "Blossom" },
+	{ Id = "Rogue_Blossom", Slot = "Weapon", Class = "Rogue", Name = "벚꽃 단검", Draw = "Epic", Form = "Sickle", Blade = rgb(255, 170, 205), Accent = rgb(255, 235, 240), Body = rgb(120, 60, 70), Style = "Blossom" },
+	{ Id = "Mage_Blossom", Slot = "Weapon", Class = "Mage", Name = "벚꽃 지팡이", Draw = "Epic", Form = "Petal", Blade = rgb(255, 170, 205), Accent = rgb(255, 235, 240), Body = rgb(120, 60, 70), Style = "Blossom" },
+	{ Id = "Shield_Wave", Slot = "Shield", Name = "파도 방패", Draw = "Epic", Style = "Ocean", Body = rgb(40, 130, 200), Accent = rgb(200, 245, 255), Material = M.Glass },
+	{ Id = "Hat_Halo", Slot = "Hat", Name = "천사의 고리", Draw = "Epic", Shape = "Halo", Main = rgb(255, 235, 150), Accent = rgb(255, 255, 255), Style = "Star" },
+	{ Id = "Hat_Fox", Slot = "Hat", Name = "여우 귀", Draw = "Epic", Shape = "Ears", Main = rgb(235, 125, 50), Accent = rgb(255, 240, 225) },
+	{ Id = "Armor_Blossom", Slot = "Armor", Name = "벚꽃 무사 갑옷", Draw = "Epic", Shape = "Plate", Main = rgb(150, 45, 80), Accent = rgb(255, 190, 215), Style = "Blossom" },
+	{ Id = "Aura_Blossom", Slot = "Aura", Name = "벚꽃잎", Draw = "Epic", Style = "Blossom" },
+	{ Id = "Aura_Ocean", Slot = "Aura", Name = "물방울", Draw = "Epic", Style = "Ocean" },
+	-- 뽑기: 희귀
+	{ Id = "Warrior_Candy", Slot = "Weapon", Class = "Warrior", Name = "사탕 검", Draw = "Rare", Form = "Stripe", Blade = rgb(255, 245, 250), Accent = rgb(255, 80, 110), Body = rgb(255, 130, 160), Material = M.SmoothPlastic },
+	{ Id = "Archer_Candy", Slot = "Weapon", Class = "Archer", Name = "사탕 활", Draw = "Rare", Form = "Stripe", Blade = rgb(255, 245, 250), Accent = rgb(255, 80, 110), Body = rgb(255, 245, 250), Material = M.SmoothPlastic },
+	{ Id = "Rogue_Candy", Slot = "Weapon", Class = "Rogue", Name = "사탕 단검", Draw = "Rare", Form = "Stripe", Blade = rgb(255, 245, 250), Accent = rgb(255, 80, 110), Body = rgb(255, 130, 160), Material = M.SmoothPlastic },
+	{ Id = "Mage_Candy", Slot = "Weapon", Class = "Mage", Name = "사탕 지팡이", Draw = "Rare", Form = "Stripe", Blade = rgb(255, 245, 250), Accent = rgb(255, 80, 110), Body = rgb(255, 130, 160), Material = M.SmoothPlastic },
+	{ Id = "Warrior_Gold", Slot = "Weapon", Class = "Warrior", Name = "황금 검", Draw = "Rare", Blade = rgb(255, 215, 95), Accent = rgb(255, 245, 200), Body = rgb(130, 85, 30) },
+	{ Id = "Archer_Gold", Slot = "Weapon", Class = "Archer", Name = "황금 활", Draw = "Rare", Blade = rgb(255, 215, 95), Accent = rgb(255, 245, 200), Body = rgb(130, 85, 30) },
+	{ Id = "Rogue_Gold", Slot = "Weapon", Class = "Rogue", Name = "황금 단검", Draw = "Rare", Blade = rgb(255, 215, 95), Accent = rgb(255, 245, 200), Body = rgb(130, 85, 30) },
+	{ Id = "Mage_Gold", Slot = "Weapon", Class = "Mage", Name = "황금 지팡이", Draw = "Rare", Blade = rgb(255, 215, 95), Accent = rgb(255, 245, 200), Body = rgb(130, 85, 30) },
+	{ Id = "Warrior_Jungle", Slot = "Weapon", Class = "Warrior", Name = "정글 검", Draw = "Rare", Form = "Stripe", Blade = rgb(140, 175, 90), Accent = rgb(235, 200, 110), Body = rgb(75, 95, 50) },
+	{ Id = "Archer_Jungle", Slot = "Weapon", Class = "Archer", Name = "정글 활", Draw = "Rare", Form = "Stripe", Blade = rgb(140, 175, 90), Accent = rgb(235, 200, 110), Body = rgb(140, 175, 90) },
+	{ Id = "Rogue_Jungle", Slot = "Weapon", Class = "Rogue", Name = "정글 단검", Draw = "Rare", Form = "Stripe", Blade = rgb(140, 175, 90), Accent = rgb(235, 200, 110), Body = rgb(75, 95, 50) },
+	{ Id = "Mage_Jungle", Slot = "Weapon", Class = "Mage", Name = "정글 지팡이", Draw = "Rare", Form = "Stripe", Blade = rgb(140, 175, 90), Accent = rgb(235, 200, 110), Body = rgb(75, 95, 50) },
+	{ Id = "Hat_Straw", Slot = "Hat", Name = "밀짚모자", Draw = "Rare", Shape = "Straw", Main = rgb(230, 200, 120), Accent = rgb(200, 60, 50) },
+	{ Id = "Hat_Cat", Slot = "Hat", Name = "검은 고양이 귀", Draw = "Rare", Shape = "Ears", Main = rgb(40, 38, 48), Accent = rgb(255, 160, 185) },
+	{ Id = "Shield_Candy", Slot = "Shield", Name = "사탕 방패", Draw = "Rare", Body = rgb(255, 130, 160), Accent = rgb(255, 245, 250), Material = M.SmoothPlastic },
+	{ Id = "Armor_Ranger", Slot = "Armor", Name = "숲지기 로브", Draw = "Rare", Shape = "Robe", Main = rgb(60, 100, 60), Accent = rgb(215, 185, 110) },
+}
+
+-- Chance: 이 등급이 나올 확률(%, 합계 100), Gems: 바로 살 때 보석 가격, Back: 이미 가진 것이 나오면 돌려주는 골드
+Items.RarityOrder = { "Legendary", "Epic", "Rare" }
+Items.Rarities = {
+	Legendary = { Name = "전설", Chance = 3, Gems = 900, Back = 500, Color = rgb(255, 190, 70) },
+	Epic = { Name = "영웅", Chance = 17, Gems = 300, Back = 150, Color = rgb(195, 125, 255) },
+	Rare = { Name = "희귀", Chance = 80, Gems = 100, Back = 60, Color = rgb(105, 185, 255) },
+}
+
+-- 보석 묶음. Product: 크리에이터 대시보드에서 만든 개발자 상품 번호 (0이면 스튜디오에서만 공짜로 시험)
+Items.Packs = {
+	{ Id = "Gems_Small", Product = 0, Gems = 100, Robux = 99 },
+	{ Id = "Gems_Medium", Product = 0, Gems = 330, Robux = 299 },
+	{ Id = "Gems_Large", Product = 0, Gems = 1200, Robux = 999 },
 }
 
 Items.ById = {}
 for _, item in Items.List do
 	Items.ById[item.Id] = item
+end
+
+-- 뽑기 상자에 든 것. 같은 등급끼리는 확률이 똑같습니다
+Items.Pool = {}
+do
+	local count = {}
+	for _, item in Items.List do
+		if item.Draw then
+			table.insert(Items.Pool, item)
+			count[item.Draw] = (count[item.Draw] or 0) + 1
+		end
+	end
+	for _, item in Items.Pool do
+		item.Gems = Items.Rarities[item.Draw].Gems
+		item.Chance = Items.Rarities[item.Draw].Chance / count[item.Draw]
+	end
+end
+
+function Items.roll(rng: Random)
+	local at = rng:NextNumber() * 100
+	for _, item in Items.Pool do
+		at -= item.Chance
+		if at < 0 then
+			return item
+		end
+	end
+	return Items.Pool[#Items.Pool]
 end
 
 -- 장착 칸 이름. 무기는 직업마다 따로 기억합니다

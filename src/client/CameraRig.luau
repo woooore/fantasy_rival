@@ -15,7 +15,8 @@ local stick = Vector2.zero
 
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Include
-params.FilterDescendantsInstances = { Workspace:WaitForChild("Arenas") }
+params.FilterDescendantsInstances = { Workspace:WaitForChild("Arenas"), Workspace.Terrain }
+params.IgnoreWater = true
 
 UserInputService.InputChanged:Connect(function(input, processed)
 	if not active then
@@ -118,6 +119,7 @@ function CameraRig.aimPoint(root: BasePart): Vector3
 	local aimParams = RaycastParams.new()
 	aimParams.FilterType = Enum.RaycastFilterType.Exclude
 	aimParams.FilterDescendantsInstances = { player.Character :: Instance }
+	aimParams.IgnoreWater = true
 	local hit = Workspace:Raycast(from, cf.LookVector * 300, aimParams)
 	return if hit then hit.Position else from + cf.LookVector * 300
 end

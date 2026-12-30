@@ -96,6 +96,9 @@
         },
         "Desert": {
           "$path": "src/map/Desert.model.json"
+        },
+        "Parking": {
+          "$path": "src/map/Parking.model.json"
         }
       }
     }
