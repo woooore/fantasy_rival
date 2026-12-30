@@ -133,6 +133,9 @@ Shop.close = function()
 	show(nil)
 end
 Draw.close = Shop.close
+Shop.gems = function()
+	show("Draw")
+end
 Pvp.onClose = Shop.close
 Pvp.toast = Menu.toast
 

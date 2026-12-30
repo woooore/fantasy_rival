@@ -2,6 +2,7 @@
 -- 로블록스 규칙: 유료 뽑기는 사기 전에 나올 수 있는 물건과 확률을 모두 보여 줘야 합니다
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -15,7 +16,6 @@ local make, round, text, button = Ui.make, Ui.round, Ui.text, Ui.button
 local INK, PAPER, GOLD, MUTED, LINE = Ui.INK, Ui.PAPER, Ui.GOLD, Ui.MUTED, Ui.LINE
 local GEM = Color3.fromRGB(110, 205, 255)
 local CARD = Color3.fromRGB(38, 35, 47)
-local ROBUX = utf8.char(0xE002)
 local LEFT = Enum.TextXAlignment.Left
 
 local Draw = {}
@@ -105,7 +105,7 @@ local limited = text(frame, { Position = UDim2.fromOffset(28, 472), Size = UDim2
 for i, pack in Items.Packs do
 	button(frame, {
 		Position = UDim2.fromOffset(28 + (i - 1) * 170, 534), Size = UDim2.fromOffset(160, 58), TextSize = 16, BackgroundColor3 = LINE, TextColor3 = PAPER,
-		Text = "보석 " .. pack.Gems .. "개\n" .. ROBUX .. " " .. pack.Robux,
+		Text = "보석 " .. pack.Gems .. "개 충전\n로벅스 " .. pack.Robux .. (if pack.Product == 0 and not RunService:IsStudio() then " (준비 중)" else ""),
 	}, function()
 		Remote:FireServer("Gems", pack.Id)
 	end)

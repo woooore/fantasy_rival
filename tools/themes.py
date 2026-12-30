@@ -346,8 +346,8 @@ def car(x, y, z, yaw, color, both=True):
     for dz in (-1.6,1.6): put("CarLight", 5.55, 2.1, dz, [.15,.6,1], [1,.95,.75], "Neon", **FLAT); put("CarLight", -5.55, 2.1, dz, [.15,.6,1], [.9,.12,.12], "Neon", **FLAT)
 
 def parking():
-    """주차타워: 5층짜리 건물 한 채와 옥상. 차 오르막, 바람 승강기, 옆 건물로 가는 구름다리"""
-    HX, HZ, BX, BZ, F, LEVELS = 78, 60, 44, 28, 12, 5
+    """주차타워: 3층짜리 건물 한 채와 옥상. 차 오르막, 바람 승강기, 옆 건물로 가는 구름다리"""
+    HX, HZ, BX, BZ, F, LEVELS = 78, 60, 44, 28, 12, 3
     accents = [[.90,.30,.25],[.95,.62,.18],[.35,.70,.38],[.22,.55,.88],[.60,.40,.85],[.92,.40,.62]]
     part("Ground", [0,-3.1,0], [330,4,290], [.30,.31,.34], "Concrete"); part("Floor", [0,-.5,0], [HX*2,1,HZ*2], ROAD, "Asphalt")
     box("Sidewalk", -BX-5, BX+5, 0, .3, -BZ-5, BZ+5, CONC, "Concrete", both=False)

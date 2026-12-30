@@ -15,10 +15,10 @@ local player = Players.LocalPlayer
 local make, round, text, button = Ui.make, Ui.round, Ui.text, Ui.button
 local INK, PAPER, GOLD, MUTED, LINE = Ui.INK, Ui.PAPER, Ui.GOLD, Ui.MUTED, Ui.LINE
 local GREEN, CARD = Color3.fromRGB(120, 180, 125), Color3.fromRGB(38, 35, 47)
-local ROBUX = utf8.char(0xE002)
 local LEFT = Enum.TextXAlignment.Left
 
 local Shop = {}
+Shop.gems = function() end -- 보석 사기 화면 열기 (Menu에서 연결)
 
 local function decode(name: string): any
 	local ok, value = pcall(function()
@@ -133,10 +133,9 @@ local function priceText(item): string
 		return item.Gold .. " 골드"
 	elseif item.Gems then
 		return "보석 " .. item.Gems .. "개"
-	elseif item.Pass == 0 and not RunService:IsStudio() then
-		return "준비 중"
 	end
-	return ROBUX .. " " .. (prices[item.Id] or item.Robux)
+	local price = "로벅스 " .. (prices[item.Id] or item.Robux)
+	return if item.Pass == 0 and not RunService:IsStudio() then price .. " (준비 중)" else price
 end
 
 local mineNow, wornNow = {}, {}
@@ -197,15 +196,28 @@ for i, id in Config.Order do
 end
 local classNote = text(frame, { Position = UDim2.fromOffset(796, 124), Size = UDim2.fromOffset(216, 32), TextSize = 13, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextXAlignment = Enum.TextXAlignment.Right, Text = "성능은 모두 같아요" })
 
+-- 무엇으로 사는지에 따라 골라 보기
+local filter = "All"
+local filterTabs = {}
+for i, info in { { "All", "전체" }, { "Pass", "로벅스" }, { "Gems", "보석" }, { "Gold", "골드" } } do
+	filterTabs[info[1]] = button(frame, { Position = UDim2.fromOffset(352 + (i - 1) * 132, 166), Size = UDim2.fromOffset(124, 32), Text = info[2], TextSize = 15 }, function()
+		filter = info[1]
+	end)
+end
+button(frame, { Position = UDim2.fromOffset(880, 166), Size = UDim2.fromOffset(124, 32), Text = "보석 충전", TextSize = 15, BackgroundColor3 = Color3.fromRGB(110, 205, 255) }, function()
+	Shop.gems()
+end)
+
 ---------------------------------------------------------------- 목록
-local list = make("ScrollingFrame", { Position = UDim2.fromOffset(348, 168), Size = UDim2.fromOffset(672, 420), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new() }, frame)
+local list = make("ScrollingFrame", { Position = UDim2.fromOffset(348, 208), Size = UDim2.fromOffset(672, 380), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new() }, frame)
 make("UIGridLayout", { CellSize = UDim2.fromOffset(208, 200), CellPadding = UDim2.fromOffset(12, 12), SortOrder = Enum.SortOrder.LayoutOrder }, list)
 make("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 4) }, list)
+local empty = text(frame, { Position = UDim2.fromOffset(348, 340), Size = UDim2.fromOffset(672, 40), Text = "여기에는 아직 없어요", TextColor3 = MUTED, Visible = false })
 local tiles = {}
 
 local function build()
 	for i, item in Items.List do
-		local tile = make("TextButton", { LayoutOrder = i, BackgroundColor3 = CARD, Text = "", BorderSizePixel = 0, AutoButtonColor = false, Visible = false }, list)
+		local tile = make("TextButton", { LayoutOrder = i + (if item.Gold == 0 then 0 elseif item.Pass then 1000 elseif item.Gems then 2000 else 3000), BackgroundColor3 = CARD, Text = "", BorderSizePixel = 0, AutoButtonColor = false, Visible = false }, list)
 		round(tile, 12)
 		local stroke = make("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = LINE }, tile)
 		local view = viewport(tile, { Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 128), BackgroundColor3 = backdrop(item.Style) })
@@ -280,9 +292,17 @@ function Shop.update()
 		tab.TextColor3 = if id == class then INK else PAPER
 	end
 	classNote.Text = if slot == "Shield" then "방패는 전사만 들어요" else "성능은 모두 같아요"
+	for id, tab in filterTabs do
+		tab.BackgroundColor3 = if id == filter then PAPER else CARD
+		tab.TextColor3 = if id == filter then INK else PAPER
+	end
+	empty.Visible = true
 	for _, tile in tiles do
 		local item = tile.item
-		tile.frame.Visible = item.Slot == slot and (not item.Class or item.Class == class)
+		tile.frame.Visible = item.Slot == slot and (not item.Class or item.Class == class) and (filter == "All" or item[filter] ~= nil)
+		if tile.frame.Visible then
+			empty.Visible = false
+		end
 		local on = (wornNow[Items.key(item)] or (item.Gold == 0 and item.Id)) == item.Id
 		tile.price.Text = if on then "장착 중" elseif owns(item, mineNow) then "보유" else (if item.Draw then Items.Rarities[item.Draw].Name .. "  " else "") .. priceText(item)
 		tile.price.TextColor3 = if on then GREEN elseif owns(item, mineNow) then MUTED elseif item.Draw then Items.Rarities[item.Draw].Color else GOLD
@@ -293,7 +313,7 @@ function Shop.update()
 	local has = owns(selected, mineNow)
 	local on = (wornNow[Items.key(selected)] or (selected.Gold == 0 and selected.Id)) == selected.Id
 	nameText.Text = selected.Name
-	note.Text = if player:GetAttribute("SaveOn") == false then "저장이 꺼져 있어 나가면 처음으로 돌아가요" elseif selected.Draw then "뽑기에서도 나와요. 겉모습만 바뀌어요" else "겉모습만 바뀌어요"
+	note.Text = if selected.Pass and not has and RunService:IsStudio() then "로벅스 상품 (스튜디오에서는 공짜 시험)" elseif player:GetAttribute("SaveOn") == false then "저장이 꺼져 있어 나가면 처음으로 돌아가요" elseif selected.Draw then "뽑기에서도 나와요. 겉모습만 바뀌어요" else "겉모습만 바뀌어요"
 	local afford = if selected.Gold then gold >= selected.Gold elseif selected.Gems then gems >= selected.Gems else true
 	action.Text = if on then (if selected.Slot == "Weapon" then "장착 중" else "벗기") elseif has then "장착하기" else priceText(selected)
 	action.BackgroundColor3 = if on then GREEN elseif has then PAPER elseif afford then GOLD else LINE

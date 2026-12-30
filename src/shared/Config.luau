@@ -157,7 +157,7 @@ Config.Maps = {
 	},
 	Parking = {
 		Name = "주차타워", Color = Color3.fromRGB(70, 90, 130),
-		Lift = { Half = 4, Top = 64, Speed = 24 }, -- 가운데 바람 승강기
+		Lift = { Half = 4, Top = 40, Speed = 24 }, -- 가운데 바람 승강기
 		Light = { ClockTime = 18.1, Brightness = 1.7, Ambient = Color3.fromRGB(125, 122, 145), OutdoorAmbient = Color3.fromRGB(120, 115, 145) },
 		Air = { Density = 0.25, Haze = 1.2, Color = Color3.fromRGB(215, 170, 160) },
 	},

@@ -138,9 +138,9 @@ end
 function Lobby.setup()
 	local lobby = Workspace:WaitForChild("Lobby")
 	local gates = {
-		{ "Practice", "훈련장", "봇과 싸우며 직업과 기술을 익히는 곳. 져도 잃는 것이 없습니다.", "훈련장 들어가기" },
-		{ "PVP", "결투장", "1대1, 3대3, 4대4, 5대5. 친구와 파티를 맺으면 같은 팀으로 싸웁니다.", "결투장 들어가기" },
-		{ "RPG", "모험의 문", "몬스터를 잡고 퀘스트로 성장하는 모험. 아직 문이 잠겨 있습니다.", "문 살펴보기" },
+		{ "Practice", "훈련장", "봇과 연습", "훈련장 들어가기" },
+		{ "PVP", "결투장", "1대1 ~ 5대5", "결투장 들어가기" },
+		{ "RPG", "모험의 문", "준비 중", "문 살펴보기" },
 	}
 	for _, gate in gates do
 		write(lobby:WaitForChild("GatePlaque_" .. gate[1]) :: BasePart, gate[2])
