@@ -105,7 +105,7 @@ local limited = text(frame, { Position = UDim2.fromOffset(28, 472), Size = UDim2
 for i, pack in Items.Packs do
 	button(frame, {
 		Position = UDim2.fromOffset(28 + (i - 1) * 170, 534), Size = UDim2.fromOffset(160, 58), TextSize = 16, BackgroundColor3 = LINE, TextColor3 = PAPER,
-		Text = "보석 " .. pack.Gems .. "개 충전\n로벅스 " .. pack.Robux .. (if pack.Product == 0 and not RunService:IsStudio() then " (준비 중)" else ""),
+		Text = "보석 " .. pack.Gems .. "개 충전\n" .. Shop.robux(pack.Robux) .. (if pack.Product == 0 and not RunService:IsStudio() then " (준비 중)" else ""),
 	}, function()
 		Remote:FireServer("Gems", pack.Id)
 	end)

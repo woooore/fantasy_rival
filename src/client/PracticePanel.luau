@@ -4,6 +4,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local MapPicker = require(script.Parent.MapPicker)
+local SkillInfo = require(script.Parent.SkillInfo)
 local Ui = require(script.Parent.Ui)
 local Remote = ReplicatedStorage.Remotes.Lobby
 
@@ -18,7 +19,7 @@ Panel.onClose = function() end
 local foe, foeClass, mine = "Bot", "Random", "Warrior"
 local down = false
 
-local frame = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromOffset(760, 500), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, Ui.screen("Practice", 6))
+local frame = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromOffset(760, 594), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, Ui.screen("Practice", 6))
 Ui.round(frame, 14)
 Ui.scaled(frame)
 local title = Ui.text(frame, { Position = UDim2.fromOffset(28, 16), Size = UDim2.fromOffset(700, 38), TextSize = 28, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = LEFT })
@@ -53,27 +54,28 @@ end
 local _, foeButtons = choices(64, 52, { { "Bot", "봇과 싸우기" }, { "Target", "과녁 맞히기" } }, function(id)
 	foe = id
 end)
-label(130, "내 직업")
+label(130, "내 직업 (아래는 기술 설명)")
 local _, classButtons = choices(154, 46, classes, function(id)
 	Panel.onPick(id)
 end)
-local foeLabel = label(214, "봇 직업")
-local foeRow, foeClassButtons = choices(238, 46, foes, function(id)
+local describe = SkillInfo.new(frame, 28, 212, 164, 180, 0)
+local foeLabel = label(300, "봇 직업")
+local foeRow, foeClassButtons = choices(324, 46, foes, function(id)
 	foeClass = id
 end)
-local mapLabel = label(298, "맵")
-local mapRow = MapPicker.new(frame, 322, 704, 58, 28)
-local hint = Ui.text(frame, { Position = UDim2.fromOffset(28, 238), Size = UDim2.fromOffset(704, 110), TextSize = 17, Font = Enum.Font.GothamMedium, TextColor3 = MUTED, TextWrapped = true, Text = "과녁 연습장으로 가요. 과녁은 반격하지 않고, 몇 개는 움직여요.\n궁수와 도적은 가운데 금색을 맞히면 피해가 더 커요." })
+local mapLabel = label(382, "맵")
+local mapRow = MapPicker.new(frame, 406, 704, 58, 28)
+local hint = Ui.text(frame, { Position = UDim2.fromOffset(28, 324), Size = UDim2.fromOffset(704, 110), TextSize = 17, Font = Enum.Font.GothamMedium, TextColor3 = MUTED, TextWrapped = true, Text = "과녁 연습장으로 가요. 과녁은 반격하지 않고, 몇 개는 움직여요.\n궁수와 도적은 가운데 금색을 맞히면 피해가 더 커요." })
 
 local function go()
 	Remote:FireServer("Practice", { foe = foe, foeClass = foeClass, class = mine, map = MapPicker.get() })
 	Panel.onClose()
 end
-local main = Ui.button(frame, { Position = UDim2.fromOffset(28, 412), Size = UDim2.fromOffset(300, 62), TextSize = 23 }, go)
-local close = Ui.button(frame, { Position = UDim2.fromOffset(340, 412), Size = UDim2.fromOffset(190, 62), TextSize = 18, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
+local main = Ui.button(frame, { Position = UDim2.fromOffset(28, 506), Size = UDim2.fromOffset(300, 62), TextSize = 23 }, go)
+local close = Ui.button(frame, { Position = UDim2.fromOffset(340, 506), Size = UDim2.fromOffset(190, 62), TextSize = 18, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
 	Panel.onClose()
 end)
-local leave = Ui.button(frame, { Position = UDim2.fromOffset(542, 412), Size = UDim2.fromOffset(190, 62), Text = "대기실로 나가기", TextSize = 18, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
+local leave = Ui.button(frame, { Position = UDim2.fromOffset(542, 506), Size = UDim2.fromOffset(190, 62), Text = "대기실로 나가기", TextSize = 18, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
 	Remote:FireServer("Leave")
 	Panel.onClose()
 end)
@@ -96,6 +98,7 @@ function Panel.update(visible: boolean, inMatch: boolean, isDown: boolean, picke
 	title.Text = if isDown then "쓰러졌어요! 무엇으로 다시 할까요?" elseif inMatch then "연습 바꾸기" else "혼자 연습"
 	paint(foeButtons, foe)
 	paint(classButtons, mine)
+	describe(mine)
 	paint(foeClassButtons, foeClass)
 	local bots = foe == "Bot"
 	foeLabel.Visible, foeRow.Visible, mapLabel.Visible, mapRow.Visible = bots, bots, bots, bots

@@ -216,8 +216,12 @@ local function slow(f, mul: number, seconds: number)
 	f.model:SetAttribute("SlowUntil", f.slowUntil)
 end
 
--- 피해를 줍니다. 방패로 막았으면 true를 돌려줍니다.
-local function damage(target, amount: number, from: Vector3, kind: string): boolean
+local function who(f)
+	return { name = f.model:GetAttribute("Label") or "봇", team = f.team, id = if f.player then f.player.UserId else 0 }
+end
+
+-- 피해를 줍니다. 방패로 막았으면 true를 돌려줍니다. attacker가 weapon(기술 이름)으로 쓰러뜨리면 킬로그에 남습니다
+local function damage(attacker, weapon: string, target, amount: number, from: Vector3, kind: string): boolean
 	if not target.match.live or not Combat.isAlive(target) then
 		return false
 	end
@@ -243,6 +247,9 @@ local function damage(target, amount: number, from: Vector3, kind: string): bool
 	end
 	if not target.isTarget then
 		target.hum.Health -= amount
+		if target.hum.Health <= 0 then
+			fx(target, "Kill", who(attacker), who(target), weapon)
+		end
 	end
 	if now() < target.invisibleUntil then
 		target.model:SetAttribute("SeenUntil", now() + 0.8) -- 맞은 순간에는 모습과 체력이 잠깐 드러납니다
@@ -264,7 +271,7 @@ local function meleeHit(f, slot, amount: number, kind: string, already: { [any]:
 				and (dist < 2 or look:Dot(flat(offset).Unit) >= minDot)
 				and reaches(f, target) then
 				already[target] = true
-				damage(target, amount, origin, kind)
+				damage(f, slot.Name, target, amount, origin, kind)
 			end
 		end
 	end
@@ -303,7 +310,7 @@ local function explode(shot, position: Vector3, direct)
 		if target.team ~= shot.owner.team and target ~= direct and Combat.isAlive(target)
 			and (target.root.Position - position).Magnitude <= shot.splashRadius
 			and exposed(position, target) then
-			damage(target, shot.splash, position, "Melee")
+			damage(shot.owner, shot.name, target, shot.splash, position, "Melee")
 		end
 	end
 end
@@ -318,14 +325,14 @@ local function hitTarget(shot, target, from: Vector3, head: boolean)
 	if shot.backMul and shot.backMul > mul and dir:Dot(flatUnit(target.root.CFrame.LookVector, -dir)) > 0.5 then
 		mul, kind = shot.backMul, "Back"
 	end
-	local blocked = damage(target, shot.amount * mul, from, kind)
+	local blocked = damage(shot.owner, shot.name, target, shot.amount * mul, from, kind)
 	if shot.frost and not blocked then
 		slow(target, shot.frost.SlowMul, shot.frost.SlowTime)
 	end
 end
 
 -- 날아가는 것 전부 (화살, 표창, 단검, 화염구, 얼음 덩어리)
--- info: kind, speed, amount, gravity, headMul?, backMul?, frost?, splash?, splashRadius?, radius?
+-- info: name(기술 이름), kind, speed, amount, gravity, headMul?, backMul?, frost?, splash?, splashRadius?, radius?
 local function shoot(f, aim: Vector3, info)
 	local origin = f.root.Position + Vector3.new(0, 1.5, 0)
 	local delta = aim - origin
@@ -334,7 +341,7 @@ local function shoot(f, aim: Vector3, info)
 	local shot = {
 		id = nextArrowId, owner = f, pos = origin, vel = dir * info.speed, life = Config.ArrowLife, radius = info.radius,
 		amount = info.amount, gravity = info.gravity, headMul = info.headMul, backMul = info.backMul, frost = info.frost,
-		splash = info.splash, splashRadius = info.splashRadius,
+		splash = info.splash, splashRadius = info.splashRadius, name = info.name,
 	}
 	fx(f, "Arrow", shot.id, origin, shot.vel, info.kind, info.gravity, f.effect)
 	-- 바로 앞에 붙은 적은 겹쳐서 지나갈 수 있어 따로 처리
@@ -454,7 +461,7 @@ handlers.Charge = {
 						local offset = target.root.Position - f.root.Position
 						if offset.Magnitude <= slot.HitRadius and flat(offset):Dot(dir) > -0.5
 							and reaches(f, target) then
-							if not damage(target, slot.Damage, f.root.Position, "Heavy") then
+							if not damage(f, slot.Name, target, slot.Damage, f.root.Position, "Heavy") then
 								stun(target, slot.Stun)
 							end
 							push(target, dir * 26, 0.2)
@@ -484,7 +491,7 @@ handlers.Slam = {
 					local offset = target.root.Position - origin
 					if flat(offset).Magnitude <= slot.Radius and math.abs(offset.Y) < 7
 						and reaches(f, target) then
-						if not damage(target, slot.Damage, origin, "Heavy") then
+						if not damage(f, slot.Name, target, slot.Damage, origin, "Heavy") then
 							slow(target, slot.SlowMul, slot.SlowTime)
 						end
 					end
@@ -514,7 +521,7 @@ handlers.Bow = {
 		end
 		fx(f, "Swing", f.model, "Shoot", 0.25)
 		shoot(f, aim, {
-			kind = "Arrow", gravity = Config.ArrowGravity, headMul = slot.HeadMul,
+			name = slot.Name, kind = "Arrow", gravity = Config.ArrowGravity, headMul = slot.HeadMul,
 			speed = slot.MinSpeed + (slot.MaxSpeed - slot.MinSpeed) * power,
 			amount = slot.MinDamage + (slot.MaxDamage - slot.MinDamage) * power,
 		})
@@ -549,19 +556,28 @@ handlers.FrostArrow = {
 		setCooldown(f, slotName, slot.Cooldown)
 		setCooldown(f, "Primary", 0.3)
 		fx(f, "Swing", f.model, "Shoot", 0.3)
-		shoot(f, aim, { kind = "Frost", gravity = Config.ArrowGravity, speed = slot.Speed, amount = slot.Damage, frost = slot })
+		shoot(f, aim, { name = slot.Name, kind = "Frost", gravity = Config.ArrowGravity, speed = slot.Speed, amount = slot.Damage, frost = slot })
 	end,
 }
 
+-- 단검과 표창은 공격속도를 함께 씁니다
+local function restThrows(f, seconds: number)
+	for name, slot in f.cfg.Slots do
+		if slot.Kind == "Throw" then
+			setCooldown(f, name, seconds)
+		end
+	end
+end
+
 handlers.Throw = {
 	repeats = true,
-	use = function(f, slotName, slot, aim)
-		setCooldown(f, slotName, slot.Cooldown)
+	use = function(f, _slotName, slot, aim)
+		restThrows(f, slot.Cooldown)
 		f.busyUntil = now() + 0.18
 		-- 단검은 오른손, 표창은 왼손으로 던집니다
 		fx(f, "Swing", f.model, if slot.Shot == "Dagger" then "Throw" else "ThrowLeft", 0.3)
 		shoot(f, aim, {
-			kind = slot.Shot, gravity = slot.Gravity, speed = slot.Speed, amount = slot.Damage,
+			name = slot.Name, kind = slot.Shot, gravity = slot.Gravity, speed = slot.Speed, amount = slot.Damage,
 			headMul = slot.HeadMul, backMul = slot.BackMul,
 		})
 	end,
@@ -570,13 +586,14 @@ handlers.Throw = {
 handlers.Fan = {
 	use = function(f, slotName, slot, aim)
 		setCooldown(f, slotName, slot.Cooldown)
+		restThrows(f, slot.Recover)
 		fx(f, "Swing", f.model, "Throw", 0.35)
 		local origin = f.root.Position + Vector3.new(0, 1.5, 0)
 		for i = 1, slot.Count do
 			local kind = if i % 2 == 0 then "Dagger" else "Shuriken"
 			local turn = CFrame.Angles(0, math.rad((i - (slot.Count + 1) / 2) * slot.SpreadDegrees), 0)
 			shoot(f, origin + turn:VectorToWorldSpace(aim - origin), {
-				kind = kind, gravity = slot.Gravity, speed = slot.Speed, amount = slot.Damage[kind],
+				name = slot.Name, kind = kind, gravity = slot.Gravity, speed = slot.Speed, amount = slot.Damage[kind],
 			})
 		end
 	end,
@@ -599,7 +616,7 @@ handlers.Fireball = {
 		fx(f, "Swing", f.model, "Cast", 0.45)
 		after(f, slot.Windup, function()
 			shoot(f, currentAim(f), {
-				kind = "Fireball", gravity = slot.Gravity, speed = slot.Speed, amount = slot.Damage,
+				name = slot.Name, kind = "Fireball", gravity = slot.Gravity, speed = slot.Speed, amount = slot.Damage,
 				splash = slot.Splash, splashRadius = slot.SplashRadius,
 			})
 		end)
@@ -638,7 +655,7 @@ handlers.IceBall = {
 		fx(f, "Swing", f.model, "Cast", 0.5)
 		after(f, slot.Windup, function()
 			shoot(f, currentAim(f), {
-				kind = "IceBall", gravity = slot.Gravity, speed = slot.Speed, amount = slot.Damage,
+				name = slot.Name, kind = "IceBall", gravity = slot.Gravity, speed = slot.Speed, amount = slot.Damage,
 				radius = slot.Radius, frost = slot,
 			})
 		end)

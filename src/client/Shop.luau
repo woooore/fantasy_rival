@@ -18,6 +18,10 @@ local GREEN, CARD = Color3.fromRGB(120, 180, 125), Color3.fromRGB(38, 35, 47)
 local LEFT = Enum.TextXAlignment.Left
 
 local Shop = {}
+-- 로벅스 모양(로블록스 글꼴에 들어 있음)과 가격
+function Shop.robux(price: number): string
+	return utf8.char(0xE002) .. " " .. price .. " 로벅스"
+end
 Shop.gems = function() end -- 보석 사기 화면 열기 (Menu에서 연결)
 
 local function decode(name: string): any
@@ -135,7 +139,7 @@ local function priceText(item): string
 	elseif item.Gems then
 		return "보석 " .. item.Gems .. "개"
 	end
-	local price = "로벅스 " .. (prices[item.Id] or item.Robux)
+	local price = Shop.robux(prices[item.Id] or item.Robux)
 	return if item.Pass == 0 and not RunService:IsStudio() then price .. " (준비 중)" else price
 end
 
@@ -359,7 +363,7 @@ function Shop.update()
 	local has = owns(selected, mineNow)
 	local on = wearing(selected)
 	nameText.Text = selected.Name
-	note.Text = if selected.Pass and not has and RunService:IsStudio() then "로벅스 상품 (스튜디오에서는 공짜 시험)" elseif player:GetAttribute("SaveOn") == false then "저장이 꺼져 있어 나가면 처음으로 돌아가요" elseif selected.Effect then "공격 모션과 이펙트도 바뀌어요 (피해는 같음)" elseif selected.Draw then "뽑기에서도 나와요. 겉모습만 바뀌어요" else "겉모습만 바뀌어요"
+	note.Text = if selected.Pass == 0 and not has and RunService:IsStudio() then "상품 ID가 아직 없어 시험용으로 지급돼요" elseif player:GetAttribute("SaveOn") == false then "저장이 꺼져 있어 나가면 처음으로 돌아가요" elseif selected.Effect then "공격 모션과 이펙트도 바뀌어요 (피해는 같음)" elseif selected.Draw then "뽑기에서도 나와요. 겉모습만 바뀌어요" else "겉모습만 바뀌어요"
 	local afford = if selected.Gold then gold >= selected.Gold elseif selected.Gems then gems >= selected.Gems else true
 	action.Text = if on then (if selected.Slot == "Weapon" then "장착 중" else "벗기") elseif has then "장착하기" else priceText(selected)
 	action.BackgroundColor3 = if on then GREEN elseif has then PAPER elseif afford then GOLD else LINE

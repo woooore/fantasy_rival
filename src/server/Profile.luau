@@ -180,7 +180,7 @@ function Profile.buy(player: Player, id: any): (boolean, string?)
 			profile.passes[item.Id] = true
 			wear(profile, item)
 			change(player, profile)
-			return true, "[스튜디오 시험용] " .. item.Name .. " 지급"
+			return true, "상품 ID가 아직 없어요. 스튜디오라 시험용으로 드렸어요"
 		end
 		return false, "아직 판매 준비 중이에요"
 	end
@@ -281,7 +281,7 @@ function Profile.buyGems(player: Player, id: any): string?
 			elseif RunService:IsStudio() then
 				profile.data.gems += pack.Gems
 				change(player, profile)
-				return "[스튜디오 시험용] 보석 " .. pack.Gems .. "개 지급"
+				return "상품 ID가 아직 없어요. 시험용 보석 " .. pack.Gems .. "개를 드렸어요"
 			end
 			return "아직 판매 준비 중이에요"
 		end
@@ -359,6 +359,20 @@ function Profile.gift(player: Player): (boolean, string)
 	profile.data.gold += Config.Economy.DailyGift
 	change(player, profile)
 	return true, "무료 선물 " .. Config.Economy.DailyGift .. "골드를 받았어요!"
+end
+
+-- 스튜디오에서 아직 로벅스와 연결하지 않은 물건이 몇 개인지 출력 창에 알려 줍니다
+if RunService:IsStudio() then
+	local missing = 0
+	for _, item in Items.List do
+		missing += if item.Pass == 0 then 1 else 0
+	end
+	for _, pack in Items.Packs do
+		missing += if pack.Product == 0 then 1 else 0
+	end
+	if missing > 0 then
+		print("상품 ID가 없는 로벅스 물건: " .. missing .. "개 (연결 방법은 README.md)")
+	end
 end
 
 function Profile.look(player: Player, class: string)

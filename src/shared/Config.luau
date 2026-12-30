@@ -90,14 +90,14 @@ Config.Classes = {
 		Color = Color3.fromRGB(150, 100, 200),
 		Health = 90,
 		Slots = {
-			-- 던지는 횟수는 표창 5번에 단검 3번 정도. 단검이 느린 대신 강합니다
+			-- 하나를 던지면 그 Cooldown 동안 단검과 표창을 모두 못 던집니다. 번갈아 던져도 더 빨라지지 않습니다
 			Primary = {
-				Kind = "Throw", Shot = "Dagger", Name = "단검 던지기", Cooldown = 1.25,
+				Kind = "Throw", Shot = "Dagger", Name = "단검 던지기", Cooldown = 1,
 				Damage = 13, Speed = 135, Gravity = 18, HeadMul = 1.25,
 				BackMul = 1.3, -- 등을 맞히면 피해 증가
 			},
 			Secondary = {
-				Kind = "Throw", Shot = "Shuriken", Name = "표창", Cooldown = 0.75,
+				Kind = "Throw", Shot = "Shuriken", Name = "표창", Cooldown = 0.6,
 				Damage = 6, Speed = 150, Gravity = 10, HeadMul = 1.25,
 			},
 			Skill1 = {
@@ -108,6 +108,7 @@ Config.Classes = {
 				-- 표창과 단검을 번갈아 부채꼴로 한꺼번에 던집니다
 				Kind = "Fan", Name = "칼날 폭풍", Cooldown = 10,
 				Damage = { Shuriken = 5, Dagger = 8 }, Speed = 140, Gravity = 12, Count = 5, SpreadDegrees = 7,
+				Recover = 0.6, -- 쓴 뒤 단검과 표창을 다시 던질 때까지
 			},
 		},
 	},

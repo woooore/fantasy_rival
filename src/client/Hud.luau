@@ -4,6 +4,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local SkillText = require(ReplicatedStorage.Shared.SkillText)
+local SkillInfo = require(script.Parent.SkillInfo)
 local Ui = require(script.Parent.Ui)
 local player = Players.LocalPlayer
 
@@ -67,7 +69,7 @@ local healthText = text(healthFill.Parent, { Size = UDim2.fromScale(1, 1), TextS
 local guardBack, guardFill = bar(-142, 9, Color3.fromRGB(110, 165, 245))
 local status = text(bottom, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -160), Size = UDim2.fromOffset(400, 26), TextSize = 20, TextStrokeTransparency = 0.4 })
 
-local KEYS = { Primary = "왼쪽 클릭", Secondary = "오른쪽 클릭", Skill1 = "Q", Skill2 = "E" }
+local KEYS = SkillText.KEYS
 local slots = {}
 for i, name in Config.Slots do
 	local button = make("TextButton", {
@@ -94,6 +96,13 @@ for i, name in Config.Slots do
 	end)
 	slots[name] = { cover = cover, label = label, key = key }
 end
+
+-- 연습할 때만 왼쪽에 나오는 기술 설명 (휴대폰은 화면이 좁아 고르는 화면에서만 보여 줍니다)
+local guide = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 20, 1, -20), Size = UDim2.fromOffset(224, 334), BackgroundColor3 = INK, BackgroundTransparency = 0.3, BorderSizePixel = 0, Visible = false }, combat)
+round(guide, 10)
+scaled(guide)
+local guideTitle = text(guide, { Position = UDim2.fromOffset(14, 10), Size = UDim2.fromOffset(196, 24), TextSize = 18, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left })
+local describe = SkillInfo.new(guide, 14, 42, 196, 0, 72)
 
 -- 조준점
 local cross = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(60, 60), BackgroundTransparency = 1 }, combat)
@@ -212,6 +221,11 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 	if not character or not class or not hum then
 		return 0
 	end
+	guide.Visible = not touch and state ~= nil and state:GetAttribute("Mode") == "Practice"
+	if guide.Visible then
+		guideTitle.Text = class.Name .. "  체력 " .. class.Health
+		describe(character:GetAttribute("Class"))
+	end
 	healthFill.Size = UDim2.fromScale(math.clamp(hum.Health / math.max(1, hum.MaxHealth), 0, 1), 1)
 	healthText.Text = math.ceil(hum.Health) .. " / " .. math.ceil(hum.MaxHealth)
 	local maxGuard = character:GetAttribute("MaxGuard")
@@ -232,7 +246,7 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 		local remain = (character:GetAttribute("CD_" .. name) or 0) - t
 		local long = info.Cooldown and info.Cooldown > 2
 		slot.label.Text = if long and remain > info.Cooldown + 0.05 then "사용 중" elseif long and remain > 0 then string.format("%.1f", remain) else info.Name
-		slot.cover.Size = UDim2.fromScale(1, if long and remain > 0 then math.clamp(remain / info.Cooldown, 0, 1) else 0)
+		slot.cover.Size = UDim2.fromScale(1, if (long or info.Kind == "Throw") and remain > 0 then math.clamp(remain / info.Cooldown, 0, 1) else 0)
 	end
 
 	local power = 0

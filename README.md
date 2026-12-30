@@ -32,7 +32,7 @@
 |---|---|---|---|---|
 | 전사 | 베기 3연속 | 누르고 있으면 방패 막기 | 방패 돌진 (기절) | 대지 강타 (느려짐) |
 | 궁수 | 누르고 있다가 놓으면 발사 | 활로 후려치기 | 슈퍼 점프 | 서리 화살 (느려짐) |
-| 도적 | 단검 던지기 (느리고 강함, 등에 맞으면 1.3배) | 표창 (빠르고 약함) | 그림자 질주 (5초 동안 2배 속도, 벽 타기) | 칼날 폭풍 (표창 3개와 단검 2개) |
+| 도적 | 단검 던지기 (1초마다, 등에 맞으면 1.3배) | 표창 (0.6초마다, 약함). 단검과 표창은 대기시간을 함께 씀 | 그림자 질주 (5초 동안 2배 속도, 벽 타기) | 칼날 폭풍 (표창 3개와 단검 2개) |
 | 마법사 | 화염구 (폭발) | 투명 변신 (맞으면 피해는 입음, 공격하면 풀림) | 순간이동 | 얼음 덩어리 (맞으면 3초 느려짐) |
 
 ## 고칠 곳
@@ -40,7 +40,7 @@
 - 맵: 성, 대기실, 과녁 연습장은 `tools/make_map.py`, 주차타워·협곡·설산·물놀이장은 `tools/themes.py`를 고친 뒤 `python tools/make_map.py`. 산과 강의 높이표는 `src/server/ground`에 저장됩니다. 이름과 하늘빛은 `Config.luau`의 `Maps`
 - 상점 물건: `src/shared/Items.luau`, 생김새: `src/shared/Cosmetics.luau`, 전설 무기 이펙트: `src/client/ShotSkins.luau`, 골드 보상: `Config.luau`의 `Economy`
 - 과녁 위치와 움직임: `src/server/Practice.luau`의 `TARGETS`
-- 새 직업 기술: `src/server/Combat.luau`의 `handlers`
+- 새 직업 기술: `src/server/Combat.luau`의 `handlers`, 화면에 나오는 설명: `src/shared/SkillText.luau` (수치는 `Config.luau`에서 저절로 가져옴)
 
 고친 뒤 `rojo build -o build/ClassArena.rbxl`로 다시 만듭니다.
 

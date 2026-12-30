@@ -9,6 +9,7 @@ local Draw = require(script.Parent.Draw)
 local Practice = require(script.Parent.PracticePanel)
 local Pvp = require(script.Parent.PvpPanel)
 local Shop = require(script.Parent.Shop)
+local SkillInfo = require(script.Parent.SkillInfo)
 local Ui = require(script.Parent.Ui)
 local Remote = ReplicatedStorage.Remotes.Lobby
 local player = Players.LocalPlayer
@@ -80,7 +81,7 @@ local fillButton = button(queueBar, { AnchorPoint = Vector2.new(1, 0.5), Positio
 end)
 
 ---------------------------------------------------------------- 직업 카드 (대기실, 라운드 사이에 공용)
-local classPanel = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Size = UDim2.fromOffset(912, 466), BackgroundTransparency = 1, Visible = false }, gui)
+local classPanel = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Size = UDim2.fromOffset(912, 556), BackgroundTransparency = 1, Visible = false }, gui)
 Ui.scaled(classPanel)
 local classTitle = text(classPanel, { Size = UDim2.new(1, 0, 0, 40), TextSize = 30, Font = Enum.Font.GothamBlack, TextStrokeTransparency = 0.5 })
 local strokes = {}
@@ -98,22 +99,16 @@ end
 for i, id in Config.Order do
 	local class = Config.Classes[id]
 	local card = make("TextButton", {
-		Position = UDim2.fromOffset((i - 1) * 231, 54), Size = UDim2.fromOffset(219, 320),
+		Position = UDim2.fromOffset((i - 1) * 231, 54), Size = UDim2.fromOffset(219, 418),
 		BackgroundColor3 = INK, BackgroundTransparency = 0.06, Text = "", BorderSizePixel = 0,
 	}, classPanel)
 	round(card, 12)
 	strokes[id] = make("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, card)
 	round(make("Frame", { Position = UDim2.fromOffset(16, 18), Size = UDim2.fromOffset(36, 6), BackgroundColor3 = class.Color, BorderSizePixel = 0 }, card), 3)
-	text(card, { Position = UDim2.fromOffset(16, 32), Size = UDim2.fromOffset(187, 36), Text = class.Name, TextSize = 30, Font = Enum.Font.GothamBlack, TextXAlignment = LEFT })
-	text(card, { Position = UDim2.fromOffset(16, 72), Size = UDim2.fromOffset(187, 54), Text = class.Desc, TextSize = 14, Font = Enum.Font.Gotham, TextWrapped = true, TextColor3 = MUTED, TextXAlignment = LEFT, TextYAlignment = TOP })
-	text(card, {
-		Position = UDim2.fromOffset(16, 136), Size = UDim2.fromOffset(187, 174), TextSize = 15, LineHeight = 1.35, Font = Enum.Font.GothamMedium,
-		TextWrapped = true, TextXAlignment = LEFT, TextYAlignment = TOP,
-		Text = table.concat({
-			"체력  " .. class.Health, "",
-			class.Slots.Primary.Name, class.Slots.Secondary.Name, class.Slots.Skill1.Name, class.Slots.Skill2.Name,
-		}, "\n"),
-	})
+	text(card, { Position = UDim2.fromOffset(16, 32), Size = UDim2.fromOffset(100, 36), Text = class.Name, TextSize = 30, Font = Enum.Font.GothamBlack, TextXAlignment = LEFT })
+	text(card, { Position = UDim2.fromOffset(16, 72), Size = UDim2.fromOffset(187, 50), Text = class.Desc, TextSize = 13, Font = Enum.Font.Gotham, TextWrapped = true, TextColor3 = MUTED, TextXAlignment = LEFT, TextYAlignment = TOP })
+	text(card, { Position = UDim2.fromOffset(110, 38), Size = UDim2.fromOffset(93, 26), Text = "체력 " .. class.Health, TextSize = 17, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Right })
+	SkillInfo.new(card, 16, 128, 187, 0, 72)(id)
 	card.Activated:Connect(function()
 		pick(id)
 	end)

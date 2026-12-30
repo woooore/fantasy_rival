@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Target = require(ReplicatedStorage.Shared.Target)
 local BowPose = require(script.Parent.BowPose)
 local CameraRig = require(script.Parent.CameraRig)
+local KillFeed = require(script.Parent.KillFeed)
 local ShotSkins = require(script.Parent.ShotSkins)
 
 local player = Players.LocalPlayer
@@ -443,6 +444,7 @@ function handlers.Swing(model: Model?, kind: string, duration: number)
 end
 
 handlers.Arrow = addArrow
+handlers.Kill = KillFeed.add
 
 function handlers.Explode(position: Vector3, radius: number, effect: string?)
 	local skin = ShotSkins.get(effect)
