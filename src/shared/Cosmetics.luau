@@ -99,18 +99,18 @@ local function equipWeapon(holder: Model, model: Model, class: string, look)
 	end
 
 	if class == "Warrior" then
-		local long = if form == "Katana" then 4.9 elseif fancy then 4.4 else 3.8
-		local width = if form == "Katana" then 0.36 elseif form == "Great" then 0.95 elseif fancy then 0.7 else 0.55
+		local long = if form == "Katana" then 6.2 elseif fancy then 5.8 else 5.4
+		local width = if form == "Katana" then 0.36 elseif form == "Great" then 0.95 elseif fancy then 0.75 else 0.62
 		add(right, "Handle", Vector3.new(0.25, 0.25, 1.1), CFrame.new(0, 0, 0), LEATHER, M.Fabric)
 		add(right, "Guard", if form == "Katana" then Vector3.new(0.8, 0.8, 0.16) else Vector3.new(0.3, 1.3, 0.25), CFrame.new(0, 0, -0.6), accent, M.Metal)
 		local main = add(right, "Blade", Vector3.new(0.14, width, long), CFrame.new(0, 0, -0.7 - long / 2), blade, shine)
 		local tip = add(right, "Tip", Vector3.new(0.14, width * 0.7, 0.5), CFrame.new(0, 0, -0.9 - long), blade, shine)
-		stripes(right, 0.6, -1.2, -4, 4)
+		stripes(right, 0.67, -1.2, -0.4 - long, 5)
 		if form == "Great" then
 			-- 칼날 둘레에 떠 있는 별 조각
 			for i = 0, 5 do
 				local side = if i % 2 == 0 then 1 else -1
-				add(right, "Shard", Vector3.new(0.14, 0.34, 0.34), CFrame.new(0, side * 0.85, -1.6 - i * 0.55) * CFrame.Angles(math.rad(45), 0, 0), accent, M.Neon)
+				add(right, "Shard", Vector3.new(0.14, 0.34, 0.34), CFrame.new(0, side * 0.85, -1.6 - i * 0.8) * CFrame.Angles(math.rad(45), 0, 0), accent, M.Neon)
 			end
 		end
 		if fancy and form ~= "Katana" then

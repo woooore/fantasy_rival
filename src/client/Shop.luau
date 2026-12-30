@@ -268,7 +268,8 @@ function Shop.update()
 	end
 	local a = math.sin(os.clock() * 0.7) * 0.9
 	local camera = big.CurrentCamera :: Camera
-	camera.CFrame = CFrame.lookAt(Vector3.new(math.sin(a) * 11.5, 1.6, -math.cos(a) * 11.5), Vector3.new(0, 0.1, 0))
+	local far = if class == "Warrior" then 14.5 else 11.5 -- 긴 칼이 화면 밖으로 나가지 않게
+	camera.CFrame = CFrame.lookAt(Vector3.new(math.sin(a) * far, 1.6, -math.cos(a) * far), Vector3.new(0, 0.4, 0))
 	if os.clock() < paintAt then
 		return
 	end
