@@ -196,6 +196,20 @@ local function equipWeapon(holder: Model, model: Model, class: string, look)
 					add(right, "Petal", Vector3.new(0.75, 0.95, 0.16), turn * CFrame.new(0, 0.8, 0.25) * CFrame.Angles(math.rad(25), 0, 0), accent, M.SmoothPlastic)
 				end
 			end
+		elseif form == "Dragon" then
+			-- 구슬을 문 용의 턱과 뿔
+			for _, side in { 1, -1 } do
+				add(right, "Jaw", Vector3.new(0.3, 0.3, 1.5), CFrame.new(0, side * 0.75, -3.8) * CFrame.Angles(math.rad(side * -18), 0, 0), accent, M.Metal)
+				add(right, "Fang", Vector3.new(0.16, 0.5, 0.2), CFrame.new(0, side * 0.62, -4.6), rgb(255, 240, 215), M.SmoothPlastic)
+				add(right, "Horn", Vector3.new(0.2, 0.2, 1.4), CFrame.new(side * 0.6, 0.55, -2.7) * CFrame.Angles(math.rad(35), math.rad(side * -25), 0), accent, M.Metal)
+			end
+		elseif form == "Bolt" then
+			-- 번개 모양 뿔
+			for _, side in { 1, -1 } do
+				add(right, "Bolt", Vector3.new(0.16, 0.24, 1.1), CFrame.new(0, side * 0.8, -3.4) * CFrame.Angles(math.rad(side * 35), 0, 0), accent, M.Neon)
+				add(right, "Bolt", Vector3.new(0.16, 0.24, 0.9), CFrame.new(0, side * 0.8, -4.2) * CFrame.Angles(math.rad(side * -40), 0, 0), accent, M.Neon)
+				add(right, "Bolt", Vector3.new(0.16, 0.24, 1.1), CFrame.new(0, side * 0.8, -5) * CFrame.Angles(math.rad(side * 35), 0, 0), accent, M.Neon)
+			end
 		elseif fancy then
 			for i = 0, 2 do
 				local turn = CFrame.Angles(0, 0, math.rad(i * 120))

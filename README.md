@@ -37,7 +37,7 @@
 ## 고칠 곳
 - 밸런스 수치: `src/shared/Config.luau`
 - 맵: 성과 대기실은 `tools/make_map.py`, 주차타워·협곡·설산·물놀이장은 `tools/themes.py`를 고친 뒤 `python tools/make_map.py`. 산과 강의 높이표는 `src/server/ground`에 저장됩니다. 이름과 하늘빛은 `Config.luau`의 `Maps`
-- 상점 물건: `src/shared/Items.luau`, 생김새: `src/shared/Cosmetics.luau`, 골드 보상: `Config.luau`의 `Economy`
+- 상점 물건: `src/shared/Items.luau`, 생김새: `src/shared/Cosmetics.luau`, 전설 무기 이펙트: `src/client/ShotSkins.luau`, 골드 보상: `Config.luau`의 `Economy`
 - 새 직업 기술: `src/server/Combat.luau`의 `handlers`
 
 고친 뒤 `rojo build -o build/ClassArena.rbxl`로 다시 만듭니다.

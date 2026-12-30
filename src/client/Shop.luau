@@ -314,7 +314,7 @@ function Shop.update()
 	local has = owns(selected, mineNow)
 	local on = (wornNow[Items.key(selected)] or (selected.Gold == 0 and selected.Id)) == selected.Id
 	nameText.Text = selected.Name
-	note.Text = if selected.Pass and not has and RunService:IsStudio() then "로벅스 상품 (스튜디오에서는 공짜 시험)" elseif player:GetAttribute("SaveOn") == false then "저장이 꺼져 있어 나가면 처음으로 돌아가요" elseif selected.Draw then "뽑기에서도 나와요. 겉모습만 바뀌어요" else "겉모습만 바뀌어요"
+	note.Text = if selected.Pass and not has and RunService:IsStudio() then "로벅스 상품 (스튜디오에서는 공짜 시험)" elseif player:GetAttribute("SaveOn") == false then "저장이 꺼져 있어 나가면 처음으로 돌아가요" elseif selected.Effect then "공격 모션과 이펙트도 바뀌어요 (피해는 같음)" elseif selected.Draw then "뽑기에서도 나와요. 겉모습만 바뀌어요" else "겉모습만 바뀌어요"
 	local afford = if selected.Gold then gold >= selected.Gold elseif selected.Gems then gems >= selected.Gems else true
 	action.Text = if on then (if selected.Slot == "Weapon" then "장착 중" else "벗기") elseif has then "장착하기" else priceText(selected)
 	action.BackgroundColor3 = if on then GREEN elseif has then PAPER elseif afford then GOLD else LINE

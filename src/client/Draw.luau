@@ -126,8 +126,8 @@ for _, rarity in Items.RarityOrder do
 			order += 1
 			local row = make("Frame", { LayoutOrder = order, Size = UDim2.new(1, 0, 0, 25), BackgroundTransparency = 1 }, list)
 			local kind = Items.SlotNames[item.Slot] .. (if item.Class then ", " .. Config.Classes[item.Class].Name else "")
-			text(row, { Position = UDim2.fromOffset(18, 0), Size = UDim2.new(1, -110, 1, 0), Text = item.Name .. "  (" .. kind .. ")", TextSize = 15, Font = Enum.Font.GothamMedium, TextXAlignment = LEFT })
-			text(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 0), Size = UDim2.new(0, 80, 1, 0), Text = string.format("%.1f%%", item.Chance), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Right })
+			text(row, { Position = UDim2.fromOffset(18, 0), Size = UDim2.new(1, -110, 1, 0), Text = (if item.Effect then "★ " else "") .. item.Name .. "  (" .. kind .. ")", TextSize = 15, Font = Enum.Font.GothamMedium, TextXAlignment = LEFT })
+			text(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 0), Size = UDim2.new(0, 80, 1, 0), Text = string.format("%.2f%%", item.Chance), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Right })
 		end
 	end
 end
@@ -135,8 +135,8 @@ local back = {}
 for _, rarity in Items.RarityOrder do
 	table.insert(back, Items.Rarities[rarity].Name .. " " .. Items.Rarities[rarity].Back)
 end
-text(frame, { Position = UDim2.fromOffset(556, 542), Size = UDim2.fromOffset(456, 50), TextSize = 14, TextWrapped = true, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextXAlignment = LEFT,
-	Text = "확률은 언제나 같아요. 이미 가진 스킨도 나올 수 있고, 그때는 골드로 바꿔 드려요 (" .. table.concat(back, ", ") .. ")" })
+text(frame, { Position = UDim2.fromOffset(556, 542), Size = UDim2.fromOffset(456, 54), TextSize = 13, TextWrapped = true, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextXAlignment = LEFT,
+	Text = "★은 공격 모션과 이펙트도 바뀌어요 (피해는 같음). 이미 가진 스킨도 나올 수 있고, 그때는 골드로 바꿔 드려요 (" .. table.concat(back, ", ") .. ")" })
 
 ---------------------------------------------------------------- 갱신
 function Draw.update(open: boolean)

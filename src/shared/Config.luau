@@ -152,23 +152,23 @@ Config.Maps = {
 	Castle = { Name = "왕의 성", Color = Color3.fromRGB(112, 106, 118) },
 	Snow = {
 		Name = "눈보라 설산", Color = Color3.fromRGB(96, 146, 190), Snowing = true,
-		Light = { ClockTime = 17.2, Brightness = 1.8, Ambient = Color3.fromRGB(120, 128, 155), OutdoorAmbient = Color3.fromRGB(125, 138, 170) },
-		Air = { Density = 0.33, Haze = 1.5, Color = Color3.fromRGB(205, 220, 240) },
+		Light = { ClockTime = 13.5, Brightness = 2.3, Ambient = Color3.fromRGB(162, 168, 185), OutdoorAmbient = Color3.fromRGB(160, 168, 188) },
+		Air = { Density = 0.22, Haze = 0.7, Color = Color3.fromRGB(205, 220, 240) },
 	},
 	Parking = {
 		Name = "주차타워", Color = Color3.fromRGB(70, 90, 130),
 		Lift = { Half = 4, Top = 40, Speed = 24 }, -- 가운데 바람 승강기
-		Light = { ClockTime = 18.1, Brightness = 1.7, Ambient = Color3.fromRGB(125, 122, 145), OutdoorAmbient = Color3.fromRGB(120, 115, 145) },
-		Air = { Density = 0.25, Haze = 1.2, Color = Color3.fromRGB(215, 170, 160) },
+		Light = { ClockTime = 14, Brightness = 2.9, Ambient = Color3.fromRGB(178, 178, 188), OutdoorAmbient = Color3.fromRGB(165, 165, 178) },
+		Air = { Density = 0.15, Haze = 0.4, Color = Color3.fromRGB(205, 220, 240) },
 	},
 	Playground = {
 		Name = "물놀이 놀이터", Color = Color3.fromRGB(225, 115, 60),
-		Light = { ClockTime = 13, Brightness = 2.6, Ambient = Color3.fromRGB(150, 145, 150), OutdoorAmbient = Color3.fromRGB(145, 145, 155) },
+		Light = { ClockTime = 13, Brightness = 2.9, Ambient = Color3.fromRGB(172, 168, 172), OutdoorAmbient = Color3.fromRGB(165, 165, 172) },
 	},
 	Desert = {
 		Name = "오아시스 협곡", Color = Color3.fromRGB(190, 145, 70),
-		Light = { ClockTime = 16.6, Brightness = 2.7, Ambient = Color3.fromRGB(145, 120, 100), OutdoorAmbient = Color3.fromRGB(150, 125, 105) },
-		Air = { Density = 0.28, Haze = 1.8, Color = Color3.fromRGB(240, 210, 165) },
+		Light = { ClockTime = 14.2, Brightness = 2.9, Ambient = Color3.fromRGB(178, 163, 148), OutdoorAmbient = Color3.fromRGB(172, 160, 146) },
+		Air = { Density = 0.17, Haze = 0.7, Color = Color3.fromRGB(240, 210, 165) },
 	},
 }
 

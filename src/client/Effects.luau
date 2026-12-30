@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local BowPose = require(script.Parent.BowPose)
 local CameraRig = require(script.Parent.CameraRig)
+local ShotSkins = require(script.Parent.ShotSkins)
 
 local player = Players.LocalPlayer
 local Effects = {}
@@ -127,6 +128,15 @@ local SWINGS = {
 	Slam = { arm(195, 0), arm(10, 0) },
 	Throw = { arm(150, -40), arm(75, 25) },
 	Cast = { arm(100, 0), arm(25, 0) },
+	-- 전설 무기는 동작도 다릅니다 (이름 뒤에 이펙트 이름). 걸리는 시간은 같습니다
+	CastInferno = { arm(125, -70), arm(60, 40) },
+	CastStorm = { arm(192, 0), arm(80, 0) },
+	CastGalaxy = { arm(140, 65), arm(75, -45) },
+	ThrowRaven = { arm(80, 75), arm(85, -60) },
+	ThrowStorm = { arm(200, -15), arm(55, 10) },
+	ThrowGalaxy = { arm(60, -80), arm(95, 45) },
+	Sword1Inferno = { arm(175, -70), arm(20, 70) },
+	Sword2Inferno = { arm(50, 85), arm(120, -75) },
 }
 
 -- 투명 변신: 적에게는 완전히 안 보이고, 본인과 우리 팀에게는 흐릿하게 보입니다
@@ -211,7 +221,7 @@ function Effects.updateRigs(dt: number)
 			if p >= 1 then
 				rig.swing = nil
 			elseif SWINGS[swing.kind] then
-				local pose = SWINGS[swing.kind]
+				local pose = swing.pose or SWINGS[swing.kind]
 				-- 앞 35%는 들어 올리고, 나머지는 빠르게 내려칩니다
 				r = if p < 0.35 then pose[1] else pose[2]
 				snap = 1 - math.exp(-34 * dt)
@@ -287,8 +297,13 @@ local SHOTS = {
 	Fireball = { Color3.fromRGB(255, 130, 50), Vector3.new(1.6, 1.6, 1.6) },
 }
 
-local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: string, gravity: number)
+local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: string, gravity: number, effect: string?)
 	local color, size = SHOTS[kind][1], SHOTS[kind][2]
+	-- 느려지게 하는 얼음 기술은 알아보기 쉽게 원래 모습을 지킵니다
+	local skin = if kind ~= "Frost" and kind ~= "IceBall" then ShotSkins.get(effect) else nil
+	if skin then
+		color = skin.Second
+	end
 	local shaft = effectPart(size, CFrame.lookAt(origin, origin + velocity), color)
 	local width = if kind == "Fireball" then 0.7 elseif kind == "Shuriken" then 0.55 elseif kind == "Dagger" then 0.3 elseif kind == "IceBall" then 1.2 else 0.12
 	local extra: Part? = nil
@@ -336,7 +351,17 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 	trail.FaceCamera = true
 	trail.LightEmission = 0.6
 	trail.Parent = shaft
-	arrows[id] = { part = shaft, pos = origin, vel = velocity, gravity = gravity, extra = extra, ice = kind == "IceBall", dagger = kind == "Dagger", life = Config.ArrowLife + 0.5 }
+	local skinParts, skinUpdate = nil, nil
+	if skin and effect then
+		trail.Color = ColorSequence.new(skin.Second, skin.Main)
+		trail.Lifetime = 0.4
+		skinParts, skinUpdate = ShotSkins.dress(shaft, effect, effectPart)
+		ShotSkins.muzzle(origin, velocity, effect, effectPart)
+	end
+	arrows[id] = {
+		skinParts = skinParts, skinUpdate = skinUpdate, effect = if skin then effect else nil, boom = kind == "Fireball",
+		part = shaft, pos = origin, vel = velocity, gravity = gravity, extra = extra, ice = kind == "IceBall", dagger = kind == "Dagger", life = Config.ArrowLife + 0.5,
+	}
 end
 
 function Effects.updateArrows(dt: number)
@@ -345,6 +370,9 @@ function Effects.updateArrows(dt: number)
 		arrow.vel -= Vector3.new(0, arrow.gravity * dt, 0)
 		arrow.pos += arrow.vel * dt
 		local cf = CFrame.lookAt(arrow.pos, arrow.pos + arrow.vel)
+		if arrow.skinUpdate then
+			arrow.skinUpdate(cf)
+		end
 		if arrow.ice then
 			cf *= CFrame.Angles(os.clock() * 4, os.clock() * 2.5, 0)
 			arrow.extra.CFrame = cf * CFrame.Angles(rad(45), rad(45), 0)
@@ -372,13 +400,23 @@ function handlers.Swing(model: Model?, kind: string, duration: number)
 		return
 	end
 	local rig = getRig(model)
-	rig.swing = { kind = kind, start = os.clock(), time = math.max(0.3, math.min(duration, 0.6)) }
+	local time = math.max(0.3, math.min(duration, 0.6))
+	local effect = model:GetAttribute("Effect")
+	local skin = ShotSkins.get(effect)
+	rig.swing = { kind = kind, start = os.clock(), time = time, pose = if effect then SWINGS[kind .. effect] else nil }
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if root then
 		sound(if kind == "Shoot" or kind:sub(1, 5) == "Throw" then "Shoot" elseif kind == "Charge" then "Dash" else "Swing", root.Position)
 	end
 	if kind:sub(1, 5) == "Sword" or kind == "Bash" then
 		local blade = model:FindFirstChild(if kind == "Bash" then "LimbTip" else "Blade", true) :: BasePart?
+		if skin and root and kind ~= "Bash" then
+			task.delay(time * 0.38, function()
+				if root.Parent then
+					ShotSkins.slash(root, kind, effect, effectPart)
+				end
+			end)
+		end
 		if blade then
 			local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 			a0.Position, a1.Position = Vector3.new(0, 0, blade.Size.Z / 2), Vector3.new(0, 0, -blade.Size.Z / 2)
@@ -388,6 +426,10 @@ function handlers.Swing(model: Model?, kind: string, duration: number)
 			trail.Lifetime = 0.16
 			trail.Transparency = NumberSequence.new(0.4, 1)
 			trail.LightEmission = 0.8
+			if skin then
+				trail.Color = ColorSequence.new(skin.Second, skin.Main)
+				trail.Lifetime = 0.25
+			end
 			trail.Parent = blade
 			for _, item in { a0, a1, trail } do
 				Debris:AddItem(item, 0.45)
@@ -398,8 +440,12 @@ end
 
 handlers.Arrow = addArrow
 
-function handlers.Explode(position: Vector3, radius: number)
-	local ball = effectPart(Vector3.one * 2, CFrame.new(position), Color3.fromRGB(255, 150, 60))
+function handlers.Explode(position: Vector3, radius: number, effect: string?)
+	local skin = ShotSkins.get(effect)
+	if skin and effect then
+		ShotSkins.burst(position, effect, effectPart, radius)
+	end
+	local ball = effectPart(Vector3.one * 2, CFrame.new(position), if skin then skin.Main else Color3.fromRGB(255, 150, 60))
 	ball.Shape = Enum.PartType.Ball
 	ball.Transparency = 0.3
 	TweenService:Create(ball, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
@@ -454,6 +500,14 @@ function handlers.ArrowEnd(id: number, position: Vector3, vanish: boolean)
 		return
 	end
 	arrows[id] = nil
+	if arrow.effect then
+		if not arrow.boom then -- 화염구는 Explode에서 터집니다
+			ShotSkins.burst(position, arrow.effect, effectPart)
+		end
+		for _, part in arrow.skinParts do
+			part:Destroy()
+		end
+	end
 	if arrow.ice then
 		-- 얼음 조각이 사방으로 튑니다
 		for _ = 1, 10 do

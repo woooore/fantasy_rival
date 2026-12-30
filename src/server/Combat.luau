@@ -5,6 +5,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Push = require(ReplicatedStorage.Shared.Push)
 local Cosmetics = require(ReplicatedStorage.Shared.Cosmetics)
+local Items = require(ReplicatedStorage.Shared.Items)
 local Remotes = ReplicatedStorage.Remotes
 
 local Combat = {}
@@ -90,6 +91,8 @@ function Combat.newFighter(match, team: number, model: Model, class: string, pla
 	model:SetAttribute("Team", team)
 	model:SetAttribute("Class", class)
 	Cosmetics.apply(model, class, look)
+	local effect = Items.weapon(class, look and look.Weapon).Effect -- 전설 무기의 이펙트 (피해는 같음)
+	model:SetAttribute("Effect", effect)
 
 	local shield = cfg.Slots.Secondary.MaxGuard
 	local f = {
@@ -99,6 +102,7 @@ function Combat.newFighter(match, team: number, model: Model, class: string, pla
 		hum = hum,
 		root = model:WaitForChild("HumanoidRootPart") :: BasePart,
 		class = class,
+		effect = effect,
 		cfg = cfg,
 		player = player,
 		hold = {}, -- 누르고 있는 버튼
@@ -271,7 +275,7 @@ local function explode(shot, position: Vector3, direct)
 	if not shot.splash then
 		return
 	end
-	fx(shot.owner, "Explode", position, shot.splashRadius)
+	fx(shot.owner, "Explode", position, shot.splashRadius, shot.owner.effect)
 	for _, target in shot.owner.match.fighters do
 		if target.team ~= shot.owner.team and target ~= direct and Combat.isAlive(target)
 			and (target.root.Position - position).Magnitude <= shot.splashRadius
@@ -309,7 +313,7 @@ local function shoot(f, aim: Vector3, info)
 		amount = info.amount, gravity = info.gravity, headMul = info.headMul, backMul = info.backMul, frost = info.frost,
 		splash = info.splash, splashRadius = info.splashRadius,
 	}
-	fx(f, "Arrow", shot.id, origin, shot.vel, info.kind, info.gravity)
+	fx(f, "Arrow", shot.id, origin, shot.vel, info.kind, info.gravity, f.effect)
 	-- 바로 앞에 붙은 적은 겹쳐서 지나갈 수 있어 따로 처리
 	for _, target in f.match.fighters do
 		if target.team ~= f.team and Combat.isAlive(target) then
