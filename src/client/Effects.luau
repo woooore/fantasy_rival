@@ -21,15 +21,18 @@ local rigs = {}
 local arrows = {}
 local rad = math.rad
 
+-- { 파일, 빠르기, 크기 }. 파일마다 원래 음량이 크게 달라(폭발음이 칼 소리보다 약 23dB 큼) 크기로 맞춥니다
 local SOUNDS = {
-	Swing = { "action_get_up.mp3", 2.2, 0.35 },
-	Shoot = { "action_jump.mp3", 1.9, 0.5 },
-	Hit = { "action_jump_land.mp3", 1.3, 1 },
-	Block = { "volume_slider.ogg", 0.7, 1 },
-	Head = { "volume_slider.ogg", 1.7, 1 },
-	Slam = { "impact_explosion_03.mp3", 1.4, 0.6 },
-	Break = { "impact_explosion_03.mp3", 2.2, 0.5 },
-	Dash = { "action_get_up.mp3", 1.3, 0.6 },
+	Swing = { "action_get_up.mp3", 2.2, 1.6 },
+	Shoot = { "action_jump.mp3", 1.9, 1.3 },
+	Dash = { "action_get_up.mp3", 1.3, 1.2 },
+	Hit = { "action_jump_land.mp3", 1.3, 1.3 },
+	Block = { "volume_slider.ogg", 0.7, 0.45 },
+	Head = { "volume_slider.ogg", 1.7, 0.45 },
+	Slam = { "impact_explosion_03.mp3", 1.4, 0.13 },
+	Explode = { "impact_explosion_03.mp3", 1.8, 0.09 },
+	Ice = { "impact_explosion_03.mp3", 2.6, 0.09 },
+	Break = { "impact_explosion_03.mp3", 2.2, 0.12 },
 }
 
 local function sound(name: string, position: Vector3)
@@ -258,14 +261,14 @@ local SHOTS = {
 	Arrow = { Color3.fromRGB(235, 220, 180), Vector3.new(0.14, 0.14, 2.8) },
 	Frost = { Color3.fromRGB(120, 210, 255), Vector3.new(0.18, 0.18, 2.8) },
 	Shuriken = { Color3.fromRGB(120, 245, 255), Vector3.new(2.6, 0.16, 0.55) },
-	Hook = { Color3.fromRGB(190, 195, 205), Vector3.new(0.9, 0.9, 1.4) },
+	IceBall = { Color3.fromRGB(150, 225, 255), Vector3.new(2.7, 2.7, 2.7) },
 	Fireball = { Color3.fromRGB(255, 130, 50), Vector3.new(1.6, 1.6, 1.6) },
 }
 
 local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: string, gravity: number)
 	local color, size = SHOTS[kind][1], SHOTS[kind][2]
 	local shaft = effectPart(size, CFrame.lookAt(origin, origin + velocity), color)
-	local width = if kind == "Fireball" then 0.7 elseif kind == "Shuriken" then 0.55 elseif kind == "Hook" then 0.22 else 0.12
+	local width = if kind == "Fireball" then 0.7 elseif kind == "Shuriken" then 0.55 elseif kind == "IceBall" then 1.2 else 0.12
 	local extra: Part? = nil
 	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 	a0.Position, a1.Position = Vector3.new(0, width, size.Z * 0.4), Vector3.new(0, -width, size.Z * 0.4)
@@ -278,8 +281,17 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 		light.Range = 9
 		light.Brightness = 2.5
 		light.Parent = shaft
-	elseif kind == "Hook" then
-		shaft.Material = Enum.Material.Metal
+	elseif kind == "IceBall" then
+		-- 얼음 덩이 두 개를 엇갈려 겹쳐 울퉁불퉁한 덩어리로 만듭니다
+		shaft.Material = Enum.Material.Ice
+		extra = effectPart(size * 0.95, shaft.CFrame, Color3.fromRGB(215, 245, 255))
+		extra.Material = Enum.Material.Ice
+		extra.Parent = shaft
+		local light = Instance.new("PointLight")
+		light.Color = color
+		light.Range = 14
+		light.Brightness = 2.5
+		light.Parent = shaft
 	elseif kind == "Fireball" then
 		shaft.Shape = Enum.PartType.Ball
 		local light = Instance.new("PointLight")
@@ -293,11 +305,11 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 	trail.Attachment0, trail.Attachment1 = a0, a1
 	trail.Color = ColorSequence.new(color)
 	trail.Transparency = NumberSequence.new(0.35, 1)
-	trail.Lifetime = if kind == "Hook" then 0.7 elseif kind == "Shuriken" then 0.32 else 0.22
+	trail.Lifetime = if kind == "IceBall" then 0.45 elseif kind == "Shuriken" then 0.32 else 0.22
 	trail.FaceCamera = true
 	trail.LightEmission = 0.6
 	trail.Parent = shaft
-	arrows[id] = { part = shaft, pos = origin, vel = velocity, gravity = gravity, extra = extra, life = Config.ArrowLife + 0.5 }
+	arrows[id] = { part = shaft, pos = origin, vel = velocity, gravity = gravity, extra = extra, ice = kind == "IceBall", life = Config.ArrowLife + 0.5 }
 end
 
 function Effects.updateArrows(dt: number)
@@ -306,7 +318,10 @@ function Effects.updateArrows(dt: number)
 		arrow.vel -= Vector3.new(0, arrow.gravity * dt, 0)
 		arrow.pos += arrow.vel * dt
 		local cf = CFrame.lookAt(arrow.pos, arrow.pos + arrow.vel)
-		if arrow.extra then
+		if arrow.ice then
+			cf *= CFrame.Angles(os.clock() * 4, os.clock() * 2.5, 0)
+			arrow.extra.CFrame = cf * CFrame.Angles(rad(45), rad(45), 0)
+		elseif arrow.extra then
 			-- 뒤에서도 넓은 면이 보이도록 기울여 돌립니다
 			cf *= CFrame.Angles(math.rad(50), 0, 0) * CFrame.Angles(0, os.clock() * 28, 0)
 			arrow.extra.CFrame = cf
@@ -366,7 +381,7 @@ function handlers.Explode(position: Vector3, radius: number)
 		Size = Vector3.one * radius * 2, Transparency = 1,
 	}):Play()
 	Debris:AddItem(ball, 0.35)
-	sound("Slam", position)
+	sound("Explode", position)
 end
 
 function handlers.Puff(position: Vector3)
@@ -414,6 +429,19 @@ function handlers.ArrowEnd(id: number, position: Vector3, vanish: boolean)
 		return
 	end
 	arrows[id] = nil
+	if arrow.ice then
+		-- 얼음 조각이 사방으로 튑니다
+		for _ = 1, 10 do
+			local dir = Vector3.new(math.random() - 0.5, math.random() - 0.2, math.random() - 0.5) * 9
+			local shard = effectPart(Vector3.new(0.5, 0.5, 1.3), CFrame.lookAt(position, position + dir), Color3.fromRGB(170, 230, 255))
+			shard.Material = Enum.Material.Ice
+			TweenService:Create(shard, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Position = position + dir, Size = Vector3.one * 0.1, Transparency = 0.6,
+			}):Play()
+			Debris:AddItem(shard, 0.5)
+		end
+		sound("Ice", position)
+	end
 	if vanish then
 		arrow.part:Destroy()
 	else
@@ -426,8 +454,8 @@ function handlers.ArrowEnd(id: number, position: Vector3, vanish: boolean)
 	end
 end
 
-function handlers.Slam(position: Vector3, radius: number, ice: boolean?)
-	local ring = effectPart(Vector3.new(0.4, 2, 2), CFrame.new(position + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, 0, rad(90)), if ice then Color3.fromRGB(130, 215, 255) else Color3.fromRGB(255, 170, 80))
+function handlers.Slam(position: Vector3, radius: number)
+	local ring = effectPart(Vector3.new(0.4, 2, 2), CFrame.new(position + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, 0, rad(90)), Color3.fromRGB(255, 170, 80))
 	ring.Shape = Enum.PartType.Cylinder
 	ring.Transparency = 0.35
 	TweenService:Create(ring, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {

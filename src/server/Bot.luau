@@ -138,13 +138,15 @@ function Bot:warrior(target, targetPos: Vector3, dist: number, sees: boolean, t:
 	local slots = f.cfg.Slots
 	if dist < slots.Primary.Range - 1 and sees then
 		self.guardUntil = 0
-		Combat.input(f, "Primary", true)
+		if self:can("Skill2") and rng:NextNumber() < 0.15 then
+			self:press("Skill2")
+		else
+			Combat.input(f, "Primary", true)
+		end
 	else
 		Combat.input(f, "Primary", false)
 		if sees and dist > 9 and dist < 25 and self:can("Skill1") and walkable(f.root.Position, targetPos) and rng:NextNumber() < 0.2 then
 			self:press("Skill1")
-		elseif sees and dist > 12 and dist < 42 and self:can("Skill2") and rng:NextNumber() < 0.1 then
-			self:press("Skill2", self:aimAt(target, slots.Skill2.Speed, 0))
 		end
 	end
 	-- 상대가 활을 거의 다 당겼으면 가끔 방패를 듭니다
@@ -227,8 +229,8 @@ function Bot:mage(target, targetPos: Vector3, dist: number, sees: boolean, _t: n
 	if not sees then
 		return self:follow(targetPos)
 	end
-	if dist < 9 and self:can("Skill2") then
-		self:press("Skill2")
+	if dist < 40 and self:can("Skill2") then
+		self:press("Skill2", self:aimAt(target, slots.Skill2.Speed, slots.Skill2.Gravity))
 	elseif dist < 13 and self:can("Skill1") then
 		self:press("Skill1")
 	elseif self:can("Secondary") and (dist < 14 or f.hum.Health < f.hum.MaxHealth * 0.4) then

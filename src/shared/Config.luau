@@ -20,15 +20,15 @@ Config.Economy = {
 
 Config.Slots = { "Primary", "Secondary", "Skill1", "Skill2" }
 
--- 이동속도는 모든 직업이 같습니다
-Config.Speed = 16.5
+-- 이동속도. 붙어서 싸우는 전사만 조금 빠릅니다
+Config.Speed = { Warrior = 18, Archer = 16.5, Rogue = 16.5, Mage = 16.5 }
 
 Config.Order = { "Warrior", "Archer", "Rogue", "Mage" }
 
 Config.Classes = {
 	Warrior = {
 		Name = "전사",
-		Desc = "칼과 방패. 공격을 막고 적을 끌어옵니다.",
+		Desc = "칼과 방패. 공격을 막고 땅을 내려칩니다.",
 		Color = Color3.fromRGB(214, 84, 70),
 		Health = 140,
 		Slots = {
@@ -49,9 +49,8 @@ Config.Classes = {
 				Damage = 10, Speed = 65, Duration = 0.42, Stun = 0.6, HitRadius = 5,
 			},
 			Skill2 = {
-				-- 맞은 적을 자기 앞으로 끌어옵니다. 높은 곳에 있는 적도 끌어내립니다
-				Kind = "Hook", Name = "사슬 갈고리", Cooldown = 11,
-				Damage = 10, Speed = 115, Range = 48, PullSpeed = 75,
+				Kind = "Slam", Name = "대지 강타", Cooldown = 12,
+				Damage = 20, Radius = 11, Windup = 0.35, SlowMul = 0.6, SlowTime = 1.5,
 			},
 		},
 	},
@@ -124,8 +123,9 @@ Config.Classes = {
 			},
 			Skill1 = { Kind = "Blink", Name = "순간이동", Cooldown = 9, Distance = 24 },
 			Skill2 = {
-				Kind = "Nova", Name = "얼음 폭발", Cooldown = 12,
-				Damage = 14, Radius = 11, Windup = 0.2, SlowMul = 0.5, SlowTime = 2.2, Knockback = 40,
+				-- 크고 느린 얼음 덩어리. 맞으면 3초 동안 절반 속도가 됩니다
+				Kind = "IceBall", Name = "얼음 덩어리", Cooldown = 10,
+				Damage = 16, Speed = 70, Gravity = 8, Radius = 1.7, Windup = 0.25, SlowMul = 0.5, SlowTime = 3,
 			},
 		},
 	},

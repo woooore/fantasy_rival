@@ -257,30 +257,20 @@ end
 local function hitTarget(shot, target, from: Vector3, head: boolean)
 	local mul = if head and shot.headMul then shot.headMul else 1
 	local blocked = damage(target, shot.amount * mul, from, if mul > 1 then "Head" else "Arrow")
-	if shot.pull and not blocked then
-		-- 던진 사람 바로 앞까지 끌어옵니다
-		local offset = shot.owner.root.Position - target.root.Position
-		local distance = math.max(0, offset.Magnitude - 4)
-		if distance > 1 then
-			push(target, offset.Unit * shot.pull, distance / shot.pull, "Pull")
-		end
-		cancelDraw(target)
-		reveal(target)
-	end
 	if shot.frost and not blocked then
 		slow(target, shot.frost.SlowMul, shot.frost.SlowTime)
 	end
 end
 
--- 날아가는 것 전부 (화살, 표창, 화염구)
--- info: kind, speed, amount, gravity, headMul?, frost?, splash?, splashRadius?
+-- 날아가는 것 전부 (화살, 표창, 화염구, 얼음 덩어리)
+-- info: kind, speed, amount, gravity, headMul?, frost?, splash?, splashRadius?, radius?
 local function shoot(f, aim: Vector3, info)
 	local origin = f.root.Position + Vector3.new(0, 1.5, 0)
 	local delta = aim - origin
 	local dir = if delta.Magnitude > 0.5 then delta.Unit else f.root.CFrame.LookVector
 	nextArrowId += 1
 	local shot = {
-		id = nextArrowId, owner = f, pos = origin, vel = dir * info.speed, life = info.life or Config.ArrowLife, pull = info.pull,
+		id = nextArrowId, owner = f, pos = origin, vel = dir * info.speed, life = Config.ArrowLife, radius = info.radius,
 		amount = info.amount, gravity = info.gravity, headMul = info.headMul, frost = info.frost,
 		splash = info.splash, splashRadius = info.splashRadius,
 	}
@@ -310,6 +300,12 @@ local function stepArrow(shot, dt: number): boolean
 	local models = {}
 	for _, target in shot.owner.match.fighters do
 		if target.team ~= shot.owner.team and Combat.isAlive(target) then
+			-- 큰 덩어리는 이미 몸과 겹쳐 있으면 아래 Spherecast가 놓치므로 따로 확인
+			if shot.radius and (target.root.Position - shot.pos).Magnitude < shot.radius + 1 then
+				hitTarget(shot, target, shot.pos - shot.vel.Unit * 3, false)
+				fx(shot.owner, "ArrowEnd", shot.id, shot.pos, true)
+				return true
+			end
 			table.insert(models, target.model)
 		end
 	end
@@ -317,7 +313,7 @@ local function stepArrow(shot, dt: number): boolean
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = models
 	local hit = if #models > 0 and reach > 0.01
-		then Workspace:Spherecast(shot.pos, Config.ArrowRadius, move.Unit * reach, params)
+		then Workspace:Spherecast(shot.pos, shot.radius or Config.ArrowRadius, move.Unit * reach, params)
 		else nil
 	if hit then
 		for _, target in shot.owner.match.fighters do
@@ -333,7 +329,7 @@ local function stepArrow(shot, dt: number): boolean
 	end
 	if wall then
 		explode(shot, wall.Position + wall.Normal * 0.5, nil)
-		fx(shot.owner, "ArrowEnd", shot.id, wall.Position, shot.splash ~= nil)
+		fx(shot.owner, "ArrowEnd", shot.id, wall.Position, shot.splash ~= nil or shot.radius ~= nil)
 		return true
 	end
 	shot.pos += move
@@ -412,16 +408,27 @@ handlers.Charge = {
 	end,
 }
 
-handlers.Hook = {
-	use = function(f, slotName, slot, aim)
+handlers.Slam = {
+	use = function(f, slotName, slot)
 		setGuarding(f, false)
 		setCooldown(f, slotName, slot.Cooldown)
-		f.busyUntil = now() + 0.3
-		fx(f, "Swing", f.model, "Throw", 0.4)
-		shoot(f, aim, {
-			kind = "Hook", gravity = 0, speed = slot.Speed, amount = slot.Damage,
-			life = slot.Range / slot.Speed, pull = slot.PullSpeed,
-		})
+		f.busyUntil = now() + slot.Windup + 0.15
+		fx(f, "Swing", f.model, "Slam", slot.Windup + 0.3)
+		after(f, slot.Windup, function()
+			local origin = f.root.Position
+			fx(f, "Slam", origin - Vector3.new(0, 2.8, 0), slot.Radius)
+			for _, target in f.match.fighters do
+				if target.team ~= f.team and Combat.isAlive(target) then
+					local offset = target.root.Position - origin
+					if flat(offset).Magnitude <= slot.Radius and math.abs(offset.Y) < 5
+						and Combat.clearView(origin, target.root.Position) then
+						if not damage(target, slot.Damage, origin, "Heavy") then
+							slow(target, slot.SlowMul, slot.SlowTime)
+						end
+					end
+				end
+			end
+		end)
 	end,
 }
 
@@ -556,25 +563,16 @@ handlers.Blink = {
 	end,
 }
 
-handlers.Nova = {
+handlers.IceBall = {
 	use = function(f, slotName, slot)
 		setCooldown(f, slotName, slot.Cooldown)
 		f.busyUntil = now() + slot.Windup + 0.1
-		fx(f, "Swing", f.model, "Slam", slot.Windup + 0.3)
+		fx(f, "Swing", f.model, "Cast", 0.5)
 		after(f, slot.Windup, function()
-			local origin = f.root.Position
-			fx(f, "Slam", origin - Vector3.new(0, 2.8, 0), slot.Radius, true)
-			for _, target in f.match.fighters do
-				if target.team ~= f.team and Combat.isAlive(target) then
-					local offset = target.root.Position - origin
-					if offset.Magnitude <= slot.Radius and Combat.clearView(origin, target.root.Position) then
-						if not damage(target, slot.Damage, origin, "Heavy") then
-							slow(target, slot.SlowMul, slot.SlowTime)
-						end
-						push(target, flatUnit(offset, f.root.CFrame.LookVector) * slot.Knockback, 0.25)
-					end
-				end
-			end
+			shoot(f, currentAim(f), {
+				kind = "IceBall", gravity = slot.Gravity, speed = slot.Speed, amount = slot.Damage,
+				radius = slot.Radius, frost = slot,
+			})
 		end)
 	end,
 }
@@ -633,7 +631,7 @@ local function stepFighter(f, dt: number)
 		end
 	end
 
-	local speed = Config.Speed
+	local speed = Config.Speed[f.class]
 	if f.maxGuard then
 		local shield = slots.Secondary
 		local can = f.hold.Secondary and t >= f.guardBrokenUntil and t >= f.stunUntil and t >= f.busyUntil
