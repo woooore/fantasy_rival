@@ -56,7 +56,7 @@ Config.Classes = {
 	},
 	Archer = {
 		Name = "궁수",
-		Desc = "활과 호신용 칼. 높이 뛰어올라 멀리서 쏩니다.",
+		Desc = "높이 뛰어올라 멀리서 쏘고, 붙으면 활로 후려칩니다.",
 		Color = Color3.fromRGB(88, 170, 96),
 		Health = 100,
 		Slots = {
@@ -67,7 +67,7 @@ Config.Classes = {
 				HeadMul = 1.25, SpeedMul = 0.6,
 			},
 			Secondary = {
-				Kind = "Dagger", Name = "호신용 칼", Cooldown = 0.65,
+				Kind = "Bash", Name = "활 후려치기", Cooldown = 0.65,
 				Damage = 12, Windup = 0.1, Range = 6.5, ArcDegrees = 100,
 			},
 			Skill1 = {

@@ -131,8 +131,6 @@ local function equipWeapon(holder: Model, model: Model, class: string, look)
 			emit(limb, style, 0.8)
 		end
 		add(left, "String", Vector3.new(0.05, 0.05, 5), CFrame.new(0, 0.88, 0), Color3.new(1, 1, 1), if fancy then M.Neon else M.SmoothPlastic)
-		add(right, "DaggerHandle", Vector3.new(0.25, 0.25, 0.8), CFrame.new(0, 0, 0), LEATHER, M.Fabric)
-		flow(add(right, "DaggerBlade", Vector3.new(0.12, 0.42, 2), CFrame.new(0, 0, -1.4), blade, shine), style)
 	elseif class == "Rogue" then
 		for _, limb in { right, left } do
 			add(limb, "Handle", Vector3.new(0.25, 0.25, 0.8), CFrame.new(0, 0, 0), body, M.Fabric)

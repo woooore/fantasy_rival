@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local BowPose = require(script.Parent.BowPose)
 local CameraRig = require(script.Parent.CameraRig)
 
 local player = Players.LocalPlayer
@@ -74,15 +75,13 @@ local JOINTS = {
 	LeftShoulder = "left", ["Left Shoulder"] = "left",
 	RightElbow = "straight", RightWrist = "straight",
 	LeftElbow = "straight", LeftWrist = "straight",
+	Waist = "waist", Neck = "neck", -- 윗몸을 틀 때만 씁니다
 }
-local BOW = { BowGrip = true, Limb = true, LimbTip = true, String = true }
-local DAGGER = { DaggerHandle = true, DaggerBlade = true }
 
 local function scan(model: Model, rig)
 	rig.scanAt = os.clock() + 0.5
 	table.clear(rig.joints)
-	table.clear(rig.bow)
-	table.clear(rig.dagger)
+	table.clear(rig.byName)
 	for _, item in model:GetDescendants() do
 		if item:IsA("Motor6D") or item:IsA("AnimationConstraint") then
 			local role = JOINTS[item.Name]
@@ -91,22 +90,26 @@ local function scan(model: Model, rig)
 				local base = if item:IsA("Motor6D") then item.C0.Rotation
 					elseif item.Attachment0 then item.Attachment0.CFrame.Rotation
 					else CFrame.identity
-				table.insert(rig.joints, { item = item, role = role, base = base })
-			end
-		elseif item:IsA("BasePart") then
-			if BOW[item.Name] then
-				table.insert(rig.bow, item)
-			elseif DAGGER[item.Name] then
-				table.insert(rig.dagger, item)
+				local joint = { item = item, role = role, base = base, p0 = Vector3.zero, p1 = Vector3.zero }
+				if item:IsA("Motor6D") then
+					joint.p0, joint.p1 = item.C0.Position, item.C1.Position
+				elseif item.Attachment0 and item.Attachment1 then
+					joint.p0, joint.p1 = item.Attachment0.Position, item.Attachment1.Position
+				end
+				table.insert(rig.joints, joint)
+				rig.byName[item.Name] = joint
 			end
 		end
+	end
+	if model:GetAttribute("Class") == "Archer" and not rig.line then
+		rig.line = BowPose.string(model)
 	end
 end
 
 local function getRig(model: Model)
 	local rig = rigs[model]
 	if not rig then
-		rig = { joints = {}, bow = {}, dagger = {}, scanAt = 0, daggerUntil = 0, r = CFrame.identity, l = CFrame.identity }
+		rig = { joints = {}, byName = {}, scanAt = 0, r = CFrame.identity, l = CFrame.identity, yaw = 0, aim = 0, pull = BowPose.REST }
 		rigs[model] = rig
 	end
 	return rig
@@ -122,7 +125,6 @@ local SWINGS = {
 	Sword2 = { arm(80, 75), arm(75, -65) },
 	Sword3 = { arm(195, 0), arm(20, 0) },
 	Slam = { arm(195, 0), arm(10, 0) },
-	Dagger = { arm(110, -45), arm(80, 45) },
 	Stab1 = { arm(95, -55), arm(85, 45) },
 	Stab2 = { arm(85, 50), arm(80, -45) },
 	Stab3 = { arm(160, -10), arm(70, 10) },
@@ -185,34 +187,25 @@ function Effects.updateRigs(dt: number)
 		end
 		updateInvisible(model, rig, t)
 		local class = model:GetAttribute("Class")
-		local useDagger = class == "Archer" and os.clock() < rig.daggerUntil and not model:GetAttribute("DrawStart")
 		local r, l, snap = arm(48, 0), arm(50, -35), alpha
 		if class == "Rogue" then
 			r, l = arm(55, 5), arm(55, -5)
 		elseif class == "Mage" then
 			l = arm(20, 0)
 		elseif class == "Archer" then
-			if useDagger then
-				r, l = arm(65, 5), arm(15, 0)
-			else
-				r, l = arm(10, 0), arm(50, 0)
-			end
-			for _, part in rig.bow do
-				part.Transparency = if useDagger then 1 else 0
-			end
-			for _, part in rig.dagger do
-				part.Transparency = if useDagger then 0 else 1
-			end
+			r, l = arm(10, 0), arm(50, 0)
 		end
 		if model:GetAttribute("Guarding") then
 			l = arm(88, -75)
 			r = arm(50, -20)
 		end
+		local aiming, yaw, pull = false, 0, rig.pull
 		local draw = model:GetAttribute("DrawStart")
 		if draw then
 			local power = math.clamp((t - draw) / Config.Classes.Archer.Slots.Primary.DrawTime, 0, 1)
-			l = arm(90, -8)
-			r = arm(90, 30 - 45 * power)
+			l, r = arm(90, -8), arm(90, 10) -- 팔꿈치가 없는 R6용. R15는 아래 BowPose가 덮어씁니다
+			aiming, yaw = true, BowPose.YAW
+			pull = BowPose.REST + (BowPose.FULL - BowPose.REST) * power
 		end
 		local swing = rig.swing
 		if swing then
@@ -227,8 +220,15 @@ function Effects.updateRigs(dt: number)
 			elseif swing.kind == "Charge" then
 				l = arm(88, -75)
 				snap = 1 - math.exp(-40 * dt)
+			elseif swing.kind == "Bash" then
+				-- 활을 왼쪽으로 뺐다가 몸을 틀며 오른쪽으로 후려칩니다
+				l = if p < 0.3 then arm(95, 75) else arm(75, -60)
+				yaw = if p < 0.3 then 35 else -45
+				snap = 1 - math.exp(-34 * dt)
 			elseif swing.kind == "Shoot" then
-				l, r = arm(90, -8), arm(95, -40)
+				l, r = arm(90, -8), arm(90, 10)
+				aiming, yaw = true, BowPose.YAW
+				pull = BowPose.FULL + 0.35 -- 놓은 손이 살짝 뒤로 빠집니다
 			end
 		end
 		rig.r = rig.r:Lerp(r, snap)
@@ -239,10 +239,30 @@ function Effects.updateRigs(dt: number)
 			local wave = math.sin(os.clock() * 14) * 35
 			rig.r, rig.l = arm(145 + wave, 0), arm(145 - wave, 0)
 		end
+		-- 활을 겨누는 정도(0~1), 몸을 트는 각도, 시위를 당긴 길이를 부드럽게 바꿉니다
+		rig.aim += ((if aiming then 1 else 0) - rig.aim) * (1 - math.exp(-16 * dt))
+		rig.yaw += (yaw - rig.yaw) * snap
+		rig.pull += ((if aiming then pull else BowPose.REST) - rig.pull) * alpha
+		local solved = if rig.aim > 0.02 then BowPose.solve(rig.byName, rig.yaw, rig.pull) else nil
+		if rig.line then
+			BowPose.updateString(rig.line, if draw then rig.pull else BowPose.REST, draw ~= nil and rig.aim > 0.6)
+		end
+		local twisting = math.abs(rig.yaw) > 0.5
 		for _, joint in rig.joints do
 			local pose = if joint.role == "right" then rig.r elseif joint.role == "left" then rig.l else CFrame.identity
+			if joint.role == "waist" or joint.role == "neck" then
+				-- 머리는 반대로 돌려 계속 앞을 봅니다. 틀지 않을 때는 기본 애니메이션에 맡깁니다
+				if not twisting and not rig.twisted then
+					continue
+				end
+				local turn = if not twisting then 0 elseif joint.role == "waist" then rig.yaw else -rig.yaw
+				pose = CFrame.Angles(0, rad(turn), 0)
+			elseif solved then
+				pose = pose:Lerp(solved[joint.item.Name], rig.aim)
+			end
 			joint.item.Transform = joint.base:Inverse() * pose * joint.base
 		end
+		rig.twisted = twisting
 	end
 	-- 오로라 물건은 색이 천천히 흐릅니다
 	for i, part in CollectionService:GetTagged("Aurora") do
@@ -343,17 +363,12 @@ function handlers.Swing(model: Model?, kind: string, duration: number)
 	end
 	local rig = getRig(model)
 	rig.swing = { kind = kind, start = os.clock(), time = math.max(0.3, math.min(duration, 0.6)) }
-	if kind == "Dagger" then
-		rig.daggerUntil = os.clock() + 1.5 -- 휘두른 뒤에도 잠시 칼을 들고 있습니다
-	elseif kind == "Shoot" then
-		rig.daggerUntil = 0
-	end
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if root then
 		sound(if kind == "Shoot" or kind == "Throw" then "Shoot" elseif kind == "Charge" then "Dash" else "Swing", root.Position)
 	end
-	if kind:sub(1, 5) == "Sword" or kind:sub(1, 4) == "Stab" or kind == "Dagger" then
-		local blade = model:FindFirstChild(if kind == "Dagger" then "DaggerBlade" else "Blade", true) :: BasePart?
+	if kind:sub(1, 5) == "Sword" or kind:sub(1, 4) == "Stab" or kind == "Bash" then
+		local blade = model:FindFirstChild(if kind == "Bash" then "LimbTip" else "Blade", true) :: BasePart?
 		if blade then
 			local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 			a0.Position, a1.Position = Vector3.new(0, 0, blade.Size.Z / 2), Vector3.new(0, 0, -blade.Size.Z / 2)

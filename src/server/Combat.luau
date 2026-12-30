@@ -459,13 +459,13 @@ handlers.Bow = {
 	end,
 }
 
-handlers.Dagger = {
+handlers.Bash = {
 	repeats = true,
 	use = function(f, slotName, slot)
 		cancelDraw(f)
 		setCooldown(f, slotName, slot.Cooldown)
 		f.busyUntil = now() + slot.Windup + 0.1
-		fx(f, "Swing", f.model, "Dagger", 0.35)
+		fx(f, "Swing", f.model, "Bash", 0.4)
 		after(f, slot.Windup, function()
 			meleeHit(f, slot, slot.Damage, "Melee")
 		end)
