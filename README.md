@@ -42,3 +42,7 @@
 - 솔로 모험 진행: `src/server/Adventure.luau`, 몬스터: `src/server/Creatures.luau`, 화면: `src/client/AdventurePanel.luau`, `Talk.luau`(대화), `QuestHud.luau`(퀘스트 안내), `QuestPath.luau`(바닥 화살표)
 - 맵 생성·검증 스크립트: `python tools/make_map.py`, `python tools/check_map.py`, 개인전 시작 자리 `python tools/make_spawns.py`
 - 모험 마을과 NPC·몬스터 자리: `tools/village.py` (make_map.py가 함께 실행)
+
+## 게임 아이콘과 썸네일
+- 완성된 그림: `art/icon.png`(512×512), `art/thumbnail.png`(1920×1080)
+- 다시 만들기: `tools/art`에서 `npm install` → `node shot.mjs icon 130`, `node shot.mjs thumb 70` → `python comp.py icon`, `python comp.py thumb title --dn` (크롬 필요). 포즈와 구도는 `scene.js`의 `LAYOUT`, 배경과 제목은 `comp.py`
