@@ -5,6 +5,7 @@ import check_map as cm
 COUNT, OUT = 10, os.path.join(cm.ROOT, "server", "spawns.json")
 result = {}
 for name in cm.SPOTS:
+    if name == "Village": continue
     seen, solid, swim, (HX, HZ, NX, NY, NZ) = cm.check(name, None)
     good = []
     for x, y, z in seen:

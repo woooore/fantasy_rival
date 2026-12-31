@@ -70,7 +70,7 @@ function actions.Practice(player: Player, options: any)
 	end
 end
 
--- 솔로 모험(RPG) 시작 또는 재도전
+-- 솔로 모험 시작. 모험 중이면 고른 직업으로 바꾸고 마을 광장으로 돌아갑니다
 function actions.Adventure(player: Player, options: any)
 	local currentId = player:GetAttribute("MatchId")
 	if Lobby.spawning[player] or (currentId and tostring(currentId):sub(1, 1) ~= "A") then
@@ -82,8 +82,13 @@ function actions.Adventure(player: Player, options: any)
 	end
 end
 
-function actions.AdventureRevive(player: Player, useGems: any)
-	toast(player, Adventure.revive(player, useGems == true))
+function actions.AdventureRevive(player: Player, how: any)
+	toast(player, Adventure.revive(player, how))
+end
+
+-- 대화 마지막 줄의 단추: 퀘스트 맡기 또는 보상 받기
+function actions.TalkAnswer(player: Player)
+	Adventure.answer(player)
 end
 
 function actions.AwakeTrial(player: Player)

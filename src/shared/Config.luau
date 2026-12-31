@@ -29,7 +29,7 @@ Config.Economy = {
 	-- Round: 라운드 승리마다, Win: 최종 승리, Finish: 지거나 비겨도 끝까지 했을 때
 	PVP = { Round = 10, Win = 60, Finish = 20 },
 	FFA = { Kill = 3, Rank = { 50, 30, 20 }, Finish = 10 }, -- 개인전: 처치마다, 1~3등, 나머지
-	Practice = { Kill = 2 }, -- 연습에서 봇을 쓰러뜨릴 때마다
+	Practice = { Easy = 1, Normal = 2, Hard = 3 }, -- 연습에서 봇을 쓰러뜨릴 때마다 (난이도별)
 }
 
 -- 뽑기 가격. 확률과 스킨 목록은 Items.luau에 있습니다. 무료 뽑기는 하루에 한 번, Pity 횟수마다 전설 확정
@@ -154,11 +154,24 @@ Config.ArrowGravity = 18
 Config.ArrowLife = 2.5
 Config.ArrowRadius = 0.5
 
--- 연습용 봇 난이도
-Config.Bot = {
-	AimErrorDegrees = 2.6,
-	Reaction = 0.25,
-	GuardChance = 0.55,
+-- 봇 난이도. 연습에서는 직접 고르고, 대결의 빈자리를 채우는 봇은 Config.FillBot을 씁니다
+Config.BotOrder = { "Easy", "Normal", "Hard" }
+Config.FillBot = "Normal"
+Config.Bots = {
+	-- AimError: 조준이 빗나가는 각도, Lead: 움직임을 미리 읽는 정도, Reaction: 나를 보고 공격하기까지 걸리는 시간
+	-- Rest: 공격한 뒤 쉬는 시간, Skill: 기술을 쓸 확률, Guard: 방패를 들 확률, Dodge: 옆으로 피하는 정도, Keep: 거리를 벌리는 정도
+	Easy = {
+		Name = "초급 AI", Desc = "천천히 움직이고 자주 빗나가요",
+		AimError = 9, Lead = 0.2, Reaction = 1, Rest = { 1.2, 2.2 }, Skill = 0.15, Guard = 0.1, Dodge = 0.2, Keep = 0.5, Speed = 0.72, Damage = 0.55,
+	},
+	Normal = {
+		Name = "중급 AI", Desc = "기술을 가끔 쓰고 조금 쉬어 가며 싸워요",
+		AimError = 5, Lead = 0.6, Reaction = 0.5, Rest = { 0.35, 0.9 }, Skill = 0.5, Guard = 0.35, Dodge = 0.6, Keep = 0.8, Speed = 0.88, Damage = 0.8,
+	},
+	Hard = {
+		Name = "고급 AI", Desc = "쉬지 않고 정확하게 공격해요",
+		AimError = 2.6, Lead = 0.9, Reaction = 0.15, Rest = { 0, 0 }, Skill = 1, Guard = 0.55, Dodge = 1, Keep = 1, Speed = 1, Damage = 1,
+	},
 }
 
 -- 맵. 모양은 tools/make_map.py와 tools/themes.py에서 만들고, 여기서는 이름과 하늘빛을 정합니다
@@ -166,6 +179,11 @@ Config.MapOrder = { "Castle", "Parking", "Desert", "Snow", "Playground" }
 Config.Maps = {
 	-- 과녁 연습에만 쓰는 곳이라 위의 MapOrder에는 넣지 않습니다
 	Range = { Name = "과녁 연습장", Color = Color3.fromRGB(60, 170, 200) },
+	Village = {
+		Name = "달빛 마을", Color = Color3.fromRGB(90, 130, 90),
+		Light = { ClockTime = 15.2, Brightness = 2.7, Ambient = Color3.fromRGB(168, 166, 172), OutdoorAmbient = Color3.fromRGB(165, 165, 172) },
+		Air = { Density = 0.2, Haze = 0.6, Color = Color3.fromRGB(215, 225, 240) },
+	},
 	Castle = { Name = "왕의 성", Color = Color3.fromRGB(112, 106, 118) },
 	Snow = {
 		Name = "눈보라 설산", Color = Color3.fromRGB(96, 146, 190), Snowing = true,

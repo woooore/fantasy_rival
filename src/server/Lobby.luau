@@ -147,7 +147,7 @@ function Lobby.setup()
 	local gates = {
 		{ "Practice", "혼자 연습", "봇 또는 과녁", "연습하기" },
 		{ "PVP", "플레이어와의 대결", "1대1 · 팀전 · 개인전", "대결하기" },
-		{ "RPG", "솔로 모험", "직업 퀘스트와 각성", "모험하기" },
+		{ "RPG", "솔로 모험", "마을 · 퀘스트 · 전직", "모험하기" },
 	}
 	for _, gate in gates do
 		write(lobby:WaitForChild("GatePlaque_" .. gate[1]) :: BasePart, gate[2])

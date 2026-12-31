@@ -31,27 +31,27 @@ end
 
 local function ensureAdventure(raw: any)
 	local adv = if type(raw) == "table" then raw else {}
-	-- 깬 챕터 번호를 하나씩 기억합니다. 3장을 먼저 깨도 1, 2장의 첫 정복 보너스가 남습니다
-	local cleared = {}
-	local saved = if type(adv.cleared) == "table" then adv.cleared else {}
-	for id in saved do
-		cleared[tostring(id)] = true
-	end
-	for id = 1, tonumber(adv.maxChapter) or 0 do
-		cleared[tostring(id)] = true
-	end
-	adv.cleared, adv.maxChapter = cleared, nil
-	adv.classes = if type(adv.classes) == "table" then adv.classes else {}
+	local classes = if type(adv.classes) == "table" then adv.classes else {}
+	local result = {}
 	for _, class in Config.Order do
-		local c = if type(adv.classes[class]) == "table" then adv.classes[class] else {}
-		adv.classes[class] = {
-			kills = tonumber(c.kills) or 0,
-			special = tonumber(c.special) or 0,
-			bosses = tonumber(c.bosses) or 0,
+		local c = if type(classes[class]) == "table" then classes[class] else {}
+		-- step이 없으면 웨이브 방식일 때의 기록입니다. 그때 연 기술과 레벨은 그대로 이어 줍니다
+		local old = c.step == nil
+		local have, savedHave = {}, if type(c.have) == "table" then c.have else {}
+		for i, count in savedHave do
+			have[i] = tonumber(count) or 0
+		end
+		result[class] = {
+			exp = tonumber(if old then c.kills else c.exp) or 0,
+			step = math.clamp(tonumber(c.step) or 1, 1, #AdventureConfig.Classes[class].Quests + 1),
+			active = c.active == true,
+			have = have,
+			move = c.move == true or (old and (tonumber(c.special) or 0) >= (if class == "Mage" then 8 else 5)),
+			awake = c.awake == true or (old and (tonumber(c.kills) or 0) >= 15),
 			boughtAwake = c.boughtAwake == true,
 		}
 	end
-	return adv
+	return { classes = result }
 end
 
 local function owns(profile, item): boolean
@@ -594,61 +594,54 @@ function Profile.gift(player: Player): (boolean, string)
 	return true, "무료 선물 " .. Config.Economy.DailyGift .. "골드를 받았어요!"
 end
 
----------------------------------------------------------------- 솔로 모험 성장 & 퀘스트
+---------------------------------------------------------------- 솔로 모험 이야기와 성장
+-- 직업의 모험 기록: step(할 차례인 퀘스트), active(맡았는지), have(목표별 개수), exp. 저장소를 못 읽었으면 nil
+function Profile.story(player: Player, class: string)
+	local profile = profiles[player]
+	return if profile then profile.data.adventure.classes[class] else nil
+end
+
+-- 위에서 얻은 기록을 고친 뒤 부릅니다
+function Profile.storyChanged(player: Player)
+	local profile = profiles[player]
+	if profile then
+		change(player, profile)
+	end
+end
+
+local function unlocked(stats, class: string): (boolean, boolean)
+	local job = AdventureConfig.jobOf(class, stats.step)
+	return stats.boughtAwake or stats.move or job >= 1, stats.boughtAwake or stats.awake or job >= 2
+end
+
 function Profile.adventureInfo(player: Player, class: string)
 	local profile = profiles[player]
-	local cfg = AdventureConfig.Classes[class]
-	if not profile or not cfg then
+	if not profile then
 		return { level = 1, move = false, awake = false }
 	end
 	local stats = profile.data.adventure.classes[class]
-	local q1 = stats.boughtAwake or stats[cfg.Quests[1].Stat] >= cfg.Quests[1].Need
-	local q2 = stats.boughtAwake or stats[cfg.Quests[2].Stat] >= cfg.Quests[2].Need
+	local move, awake = unlocked(stats, class)
 	local trial = profile.awakeTrial == true
-	if trial and not (q1 and q2) then
+	if trial and not (move and awake) then
 		profile.awakeWorn = true
 	end
-	return {
-		level = AdventureConfig.levelOf(stats.kills),
-		move = q1 or trial,
-		awake = q2 or trial,
-	}
+	return { level = AdventureConfig.levelOf(stats.exp), move = move or trial, awake = awake or trial }
 end
 
-function Profile.recordAdventure(player: Player, class: string, statName: string, add: number)
+-- 이야기 퀘스트 하나를 끝냅니다. 보상을 주고 다음 퀘스트로 넘어갑니다
+function Profile.finishQuest(player: Player, class: string, quest)
 	local profile = profiles[player]
-	local cfg = AdventureConfig.Classes[class]
-	if not profile or not cfg or add <= 0 then
+	if not profile then
 		return
 	end
 	local stats = profile.data.adventure.classes[class]
-	local before = {}
-	for i, q in cfg.Quests do
-		before[i] = stats[q.Stat] >= q.Need
-	end
-	stats[statName] = (stats[statName] or 0) + add
-	for i, q in cfg.Quests do
-		if not before[i] and stats[q.Stat] >= q.Need then
-			if i == 3 then
-				grantOwned(profile, "Aura_Master")
-			end
-			ReplicatedStorage.Remotes.Lobby:FireClient(player, "Toast", "🎉 퀘스트 완료! " .. q.Reward)
-		end
+	stats.step += 1
+	stats.active, stats.have = false, {}
+	profile.data.gold += quest.Gold
+	if quest.Final then
+		grantOwned(profile, "Aura_Master")
 	end
 	change(player, profile)
-end
-
-function Profile.clearChapter(player: Player, chapterId: number): boolean
-	local profile = profiles[player]
-	if not profile then
-		return false
-	end
-	local adv = profile.data.adventure
-	local id = tostring(chapterId)
-	local first = not adv.cleared[id]
-	adv.cleared[id] = true
-	change(player, profile)
-	return first
 end
 
 function Profile.toggleAwakeTrial(player: Player): (boolean, string)
@@ -657,19 +650,19 @@ function Profile.toggleAwakeTrial(player: Player): (boolean, string)
 		return false, "잠시 후 다시 시도해 주세요"
 	end
 	if profile.awakeWorn then
-		return false, "체험 중에는 끌 수 없어요. 이번 모험이 끝나면 자동으로 꺼져요"
+		return false, "체험 중에는 끌 수 없어요. 대기실로 나가면 자동으로 꺼져요"
 	end
 	if profile.awakeTrial then
 		profile.awakeTrial = false
 		publish(player, profile)
-		return true, "모험 각성 체험 선택을 해제했어요"
+		return true, "체험을 껐어요"
 	end
 	if profile.data.awakeTrialDay >= todayNumber() then
-		return false, "오늘의 모험 풀각성 무료 체험(1회)은 이미 사용했어요!"
+		return false, "오늘 체험은 이미 썼어요"
 	end
 	profile.awakeTrial = true
 	publish(player, profile)
-	return true, "🔥 다음에 출발하는 모험 1판 동안 전용 이동기(F)와 각성 스킬이 모두 열립니다!"
+	return true, "🔥 다음에 출발하는 모험 한 번 동안 전직 기술 두 개를 모두 쓸 수 있어요!"
 end
 
 function Profile.consumeAwakeTrial(player: Player)
@@ -687,8 +680,8 @@ function Profile.buyInstantAwake(player: Player, class: any): (boolean, string)
 		return false, "잠시 후 다시 시도해 주세요"
 	end
 	local stats = profile.data.adventure.classes[class]
-	local quests = AdventureConfig.Classes[class].Quests
-	if stats.boughtAwake or (stats[quests[1].Stat] >= quests[1].Need and stats[quests[2].Stat] >= quests[2].Need) then
+	local move, awake = unlocked(stats, class)
+	if move and awake then
 		return false, "이미 모든 모험 스킬이 열려 있어요"
 	end
 	local cost = AdventureConfig.InstantAwakeGems
@@ -698,7 +691,7 @@ function Profile.buyInstantAwake(player: Player, class: any): (boolean, string)
 	profile.data.gems -= cost
 	stats.boughtAwake = true
 	change(player, profile)
-	return true, Config.Classes[class].Name .. " 모험 전용 이동기(F) + 각성 스킬 즉시 해금 완료!"
+	return true, Config.Classes[class].Name .. "의 모험 기술 두 개를 모두 배웠어요! 다음에 마을에 들어갈 때부터 쓸 수 있어요"
 end
 
 function Profile.spendRevive(player: Player, useGems: boolean): (boolean, string?)

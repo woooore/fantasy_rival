@@ -4,7 +4,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local AdventureConfig = require(ReplicatedStorage.Shared.AdventureConfig)
 local Config = require(ReplicatedStorage.Shared.Config)
 local SkillText = require(ReplicatedStorage.Shared.SkillText)
 local SkillInfo = require(script.Parent.SkillInfo)
@@ -133,7 +132,7 @@ local advButton = make("TextButton", {
 round(advButton, 9)
 make("UIStroke", { Color = GOLD, Thickness = 2 }, advButton)
 local advCover = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), BackgroundColor3 = Color3.new(), BackgroundTransparency = 0.4, BorderSizePixel = 0 }, advButton)
-text(advButton, { Position = UDim2.fromOffset(0, 7), Size = UDim2.new(1, 0, 0, 16), Text = if touch then "모험 이동기" else "F · 모험", TextSize = 12, TextColor3 = GOLD, ZIndex = 3 })
+text(advButton, { Position = UDim2.fromOffset(0, 7), Size = UDim2.new(1, 0, 0, 16), Text = if touch then "전직 기술" else "F · 전직 기술", TextSize = 12, TextColor3 = GOLD, ZIndex = 3 })
 local advLabel = text(advButton, { Position = UDim2.fromOffset(4, 26), Size = UDim2.new(1, -8, 0, 44), TextSize = 16, TextWrapped = true, ZIndex = 3 })
 advButton.InputBegan:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.Touch and Hud.onSlot then
@@ -200,14 +199,14 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 	local t = Workspace:GetServerTimeNow()
 	local phase = if state then state:GetAttribute("Phase") or "Loading" else "Lobby"
 	local left = if state then math.max(0, (state:GetAttribute("EndsAt") or 0) - t) else 0
-	top.Visible = state ~= nil and phase ~= "Loading" and phase ~= "Vote"
-	local message = ""
+	local adventure = state ~= nil and state:GetAttribute("Mode") == "Adventure"
+	top.Visible = state ~= nil and not adventure and phase ~= "Loading" and phase ~= "Vote" -- 모험은 QuestHud가 대신합니다
+	local message = if adventure and state then state:GetAttribute("Message") or "" else ""
 	board.Visible = top.Visible and state ~= nil and state:GetAttribute("Mode") == "FFA" and phase ~= "Pick"
 	if state and top.Visible then
 		local mine = player:GetAttribute("MatchTeam")
 		local mode = state:GetAttribute("Mode")
 		local practice = mode == "Practice"
-		local adventure = mode == "Adventure"
 		local ffa = mode == "FFA"
 		local list = if ffa then readBoard(state) else {}
 		local myKills = 0
@@ -224,13 +223,10 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 			end
 		end
 		local targets = state:GetAttribute("Foe") == "Target"
-		local ch = adventure and AdventureConfig.Chapters[state:GetAttribute("Chapter") or 1]
 		for side, label in { leftName, rightName } do
 			local name = state:GetAttribute("N" .. side) or ""
 			if ffa then
 				name = if side == 1 then "내 처치  " .. myKills .. " / " .. Config.FreeForAll.KillsToWin elseif list[1] then "1등  " .. list[1].name else ""
-			elseif adventure then
-				name = if side == 1 then (if ch then ch.Name else "솔로 모험") else "남은 적  " .. (state:GetAttribute("EnemiesLeft") or 0) .. "마리"
 			elseif practice then
 				name = if targets then (if side == 1 then "과녁 연습" else "") elseif side == 1 then "쓰러뜨린 봇  " .. (state:GetAttribute("Kills") or 0) else "내가 쓰러짐  " .. (state:GetAttribute("Deaths") or 0)
 			elseif (state:GetAttribute("Size") or 1) > 1 then
@@ -244,19 +240,18 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 			label.Text = name
 			label.TextColor3 = if side == (if ffa then 1 else mine) then GOLD else PAPER
 		end
-		clock.Text = if adventure then (state:GetAttribute("Wave") or 1) .. "/" .. (state:GetAttribute("TotalWaves") or 3)
-			elseif practice then "연습"
+		clock.Text = if practice then "연습"
 			elseif left > 0 then tostring(math.ceil(left))
 			else "–"
-		roundText.Text = if ffa then "개인전" elseif adventure then "웨이브" elseif practice then (if touch then "" else "M: 바꾸기") else (state:GetAttribute("Round") or 1) .. "라운드"
+		roundText.Text = if ffa then "개인전" elseif practice then (if touch then "" else "M: 바꾸기") else (state:GetAttribute("Round") or 1) .. "라운드"
 		for side = 1, 2 do
 			for i, pip in pips[side] do
-				pip.Visible = not practice and not adventure and not ffa
+				pip.Visible = not practice and not ffa
 				pip.BackgroundColor3 = if i <= (state:GetAttribute("S" .. side) or 0) then GOLD else Ui.LINE
 			end
 		end
 		message = state:GetAttribute("Message") or ""
-		if phase == "Countdown" and not adventure then
+		if phase == "Countdown" then
 			message = tostring(math.max(1, math.ceil(left)))
 		elseif phase == "MatchEnd" then
 			local gold = state:GetAttribute("Gold" .. player.UserId) or 0
@@ -270,7 +265,7 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 		end
 	end
 	banner.Text = message
-	banner.TextSize = if phase == "Countdown" and state and state:GetAttribute("Mode") ~= "Adventure" then 70 elseif phase == "Pick" then 28 else 38
+	banner.TextSize = if phase == "Countdown" then 70 elseif phase == "Pick" then 28 else 38
 	banner.Position = UDim2.fromScale(0.5, if phase == "Pick" then 0.17 else 0.24)
 
 	hurt.BackgroundTransparency = math.min(1, hurt.BackgroundTransparency + dt * 1.4)
@@ -278,7 +273,7 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 
 	local camPos = Workspace.CurrentCamera.CFrame.Position
 	for _, child in Workspace:GetChildren() do
-		if child:IsA("Model") and child ~= character and child:GetAttribute("Class") then
+		if child:IsA("Model") and child ~= character and (child:GetAttribute("Class") or child:GetAttribute("Creature")) then
 			local root = child:FindFirstChild("HumanoidRootPart") :: BasePart?
 			if root and (root.Position - camPos).Magnitude <= 260 then
 				plate(child)
@@ -297,7 +292,8 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 			local class = Config.Classes[model:GetAttribute("Class")]
 			item.board.Enabled = other.Health > 0 and (ally or (model:GetAttribute("InvisibleUntil") or 0) <= t or (model:GetAttribute("SeenUntil") or 0) > t)
 			item.board.AlwaysOnTop = ally or boss
-			item.label.Text = if boss then (model:GetAttribute("Label") or class.Name) else (if ally then "우리 팀  " else "") .. class.Name .. "  " .. (model:GetAttribute("Label") or "")
+			-- 모험의 적은 직업 대신 이름만 보여 줍니다
+			item.label.Text = if boss or not class or adventure then model:GetAttribute("Label") or "" else (if ally then "우리 팀  " else "") .. class.Name .. "  " .. (model:GetAttribute("Label") or "")
 			item.label.TextColor3 = if boss then GOLD elseif ally then ALLY else PAPER
 			item.fill.BackgroundColor3 = if ally then ALLY else ENEMY
 			item.fill.Size = UDim2.fromScale(math.clamp(other.Health / math.max(1, other.MaxHealth), 0, 1), 1)

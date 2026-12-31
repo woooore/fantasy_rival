@@ -283,4 +283,5 @@ def target_range():
 if __name__ == "__main__":
     target_range(); save("Range")
     lobby(); save("Lobby")
-    import themes  # 설산, 협곡, 주차타워, 물놀이장
+    import themes, village  # 설산, 협곡, 주차타워, 물놀이장 / 모험 마을
+    themes.build_all(); village.build()

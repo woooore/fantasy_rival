@@ -13,7 +13,8 @@ GROUND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src
 CELL = 4
 class Land:
     """4칸 간격의 높이표. 모든 모양은 반대편에도 똑같이 적용됩니다"""
-    def __init__(self, half_x, half_z, base, mat):
+    def __init__(self, half_x, half_z, base, mat, sides=(1,-1)):
+        self.sides = sides      # (1,)이면 반대편에 똑같이 만들지 않습니다
         self.nx, self.nz = half_x*2//CELL, half_z*2//CELL
         self.hx, self.hz = half_x, half_z
         self.h = [[base(*self.at(i,j)) for j in range(self.nz)] for i in range(self.nx)]
@@ -30,14 +31,14 @@ class Land:
             n = max(1, int(math.hypot(x1-x0, z1-z0)))
             dots += [(x0+(x1-x0)*k/n, z0+(z1-z0)*k/n, y0+(y1-y0)*k/n) for k in range(n+1)]
         def fn(x, z, h):
-            best = min((math.hypot(s*px-x, s*pz-z), py) for s in (1,-1) for px,pz,py in dots)
+            best = min((math.hypot(s*px-x, s*pz-z), py) for s in self.sides for px,pz,py in dots)
             t = min(1, max(0, (best[0]-width)/blend))
             return best[1]*(1-t)+h*t
         self.each(fn)
     def pad(self, x0, x1, z0, z1, y, blend=8):
         """건물이나 시작점을 놓을 평평한 자리"""
         def fn(x, z, h):
-            d = min(math.hypot(max(x0-s*x,0,s*x-x1), max(z0-s*z,0,s*z-z1)) for s in (1,-1))
+            d = min(math.hypot(max(x0-s*x,0,s*x-x1), max(z0-s*z,0,s*z-z1)) for s in self.sides)
             t = min(1, max(0, (d-2)/blend))
             return y*(1-t)+h*t
         self.each(fn)
@@ -417,5 +418,6 @@ def parking():
         for y in range(8, int(h)-4, 9): pair("CityWindow", [HX+2.9,y,z], [.3,3,21], rng.choice(([.95,.85,.55],[.55,.70,.85])), "Neon", **FLAT)
     edges(HX, HZ, 140); spawns(66, 46)
 
-for name, build in (("Snow",snow),("Desert",desert),("Parking",parking),("Playground",playground)):
-    build(); m.save(name)
+def build_all():
+    for name, build in (("Snow",snow),("Desert",desert),("Parking",parking),("Playground",playground)):
+        build(); m.save(name)

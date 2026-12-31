@@ -13,6 +13,8 @@ local CameraRig = require(script.Parent.CameraRig)
 local Effects = require(script.Parent.Effects)
 local Hud = require(script.Parent.Hud)
 local Menu = require(script.Parent.Menu)
+local QuestHud = require(script.Parent.QuestHud)
+local Talk = require(script.Parent.Talk)
 local Theme = require(script.Parent.Theme)
 local Remotes = ReplicatedStorage.Remotes
 
@@ -56,7 +58,7 @@ local function send(slot: string, down: boolean)
 		held[slot] = nil
 		return
 	end
-	if (down and not Menu.paused) or held[slot] then
+	if (down and not Menu.paused and not Talk.open) or held[slot] then
 		held[slot] = if down then true else nil
 		Remotes.Action:FireServer(slot, down, CameraRig.aimPoint(root))
 	end
@@ -111,7 +113,7 @@ RunService:BindToRenderStep("ArenaCamera", Enum.RenderPriority.Camera.Value + 1,
 	end
 	if id then
 		local center = state and state:GetAttribute("Center") or Vector3.zero
-		CameraRig.update(dt, if alive then root else nil, hum, center, Menu.paused)
+		CameraRig.update(dt, if alive then root else nil, hum, center, Menu.paused or Talk.open)
 	else
 		CameraRig.lobby()
 	end
@@ -122,6 +124,7 @@ RunService:BindToRenderStep("ArenaCamera", Enum.RenderPriority.Camera.Value + 1,
 	end
 	Theme.update(state and state:GetAttribute("Map"))
 	Menu.update(state)
+	QuestHud.update(state, root)
 	local power = Hud.update(dt, state, character, hum)
 	CameraRig.setZoom(power or 0)
 	Effects.updateArrows(dt)

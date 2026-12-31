@@ -11,6 +11,7 @@ SPOTS={
  "Desert":{"높은 절벽":(56,26,-36),"낮은 절벽":(44,13,42),"출렁다리":(2,14,-39),"돌다리":(0,2,0),"강물":(13,-2,14)},
  "Parking":{"2층":(35,12,10),"3층":(35,24,10),"옥상":(20,36,8),"옆 건물 옥상":(62,24,-30),"구름다리":(50,24,-23)},
  "Playground":{"탑 1층":(58,12,-20),"탑 2층":(58,24,-20),"탑 꼭대기":(58,36,-20),"다이빙대":(40,12,-15),"수영장":(12,-1,-20),"터널 안":(-20,0,46)},
+ "Village":{},   # 모험 마을: 아래에서 village.json의 자리를 모두 검사합니다
 }
 SKIP={"Ground","Floor","PoolFloor","Slide","SlideRail","SeesawPlank","Barrier","Lift"}
 def load(name):
@@ -26,7 +27,7 @@ def load(name):
     ground=np.zeros((NX,NZ))
     if "heights" in G:
         H=np.array(G["heights"]).reshape(G["nx"],G["nz"]); M=np.array(G["mats"]).reshape(G["nx"],G["nz"])
-        col={"Snow":(235,242,250),"Rock":(120,120,128),"Glacier":(170,205,225),"Ice":(140,200,230),"Sand":(222,190,130),"Sandstone":(178,120,80),"Mud":(110,90,70),"Grass":(100,150,70)}
+        col={"Snow":(235,242,250),"Rock":(120,120,128),"Glacier":(170,205,225),"Ice":(140,200,230),"Sand":(222,190,130),"Sandstone":(178,120,80),"Mud":(110,90,70),"Grass":(100,150,70),"LeafyGrass":(86,136,64),"Ground":(150,122,86),"Cobblestone":(150,146,142)}
         for x in range(NX):
             for z in range(NZ):
                 u=(x+.5-HX+G["nx"]*2-2)/4; v=(z+.5-HZ+G["nz"]*2-2)/4; i,j=int(u),int(v); a,b=u-i,v-j
@@ -93,6 +94,14 @@ def check(name,out):
             if 0<=Y[i]<Hh-hh and 0<=X[i]<W-w: im[Y[i]:Y[i]+hh,X[i]:X[i]+w]=C[i]
         if name not in("Snow","Desert"): pass
         Image.fromarray(im).save(os.path.join(out,name+".png"))
+    if name=="Village":
+        V=json.load(open(os.path.join(ROOT,"server","village.json"),encoding="utf8"))
+        for kind in("npcs","herds","picks"):
+            for k,spots in V[kind].items():
+                if k=="Cliff": continue   # 점프나 벽 타기로 올라가는 곳
+                for s in([spots] if kind=="npcs" else spots):
+                    if not near(cell(s),3,3): print("   못 가는 자리!",kind,k,s)
+        print("   NPC, 몬스터, 물건 자리 검사 끝")
     return seen,solid,swim,(HX,HZ,NX,NY,NZ)
 if __name__=="__main__":
     for name in SPOTS: check(name,sys.argv[1] if len(sys.argv)>1 else None)

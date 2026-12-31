@@ -32,7 +32,7 @@ local function duel(match, arena, classes, flip)
 		local model = Bot.createModel(classes[i])
 		model.Parent = Workspace
 		model:PivotTo(arena.model["Spawn" .. (if flip then 3 - i else i)].CFrame * CFrame.new(0, 3.2, 0))
-		mine[i] = Bot.new(Combat.newFighter(match, i, model, classes[i], nil))
+		mine[i] = Bot.new(Combat.newFighter(match, i, model, classes[i], nil), "Hard")
 		table.insert(bots, mine[i])
 	end
 	match.live = true

@@ -13,6 +13,7 @@ local Practice = require(script.Parent.PracticePanel)
 local Pvp = require(script.Parent.PvpPanel)
 local Shop = require(script.Parent.Shop)
 local SkillInfo = require(script.Parent.SkillInfo)
+local Talk = require(script.Parent.Talk)
 local Ui = require(script.Parent.Ui)
 local VotePanel = require(script.Parent.VotePanel)
 local Remote = ReplicatedStorage.Remotes.Lobby
@@ -212,6 +213,8 @@ end
 Remote.OnClientEvent:Connect(function(action, value)
 	if action == "Toast" then
 		Menu.toast(value)
+	elseif action == "Talk" then
+		Talk.show(value)
 	elseif action == "Drawn" then
 		Draw.drawn(value)
 	elseif action == "Invite" then
@@ -291,7 +294,8 @@ function Menu.update(state: Instance?)
 	local adventure = mode == "Adventure"
 	local down = phase == "Down"
 	Practice.update(open == "Practice" or (practice and (Menu.paused or down)), inMatch, practice and down, picked)
-	Adventure.update(open == "Adventure" or (adventure and Menu.paused), inMatch, adventure and down, picked)
+	Adventure.update(open == "Adventure" or (adventure and Menu.paused), inMatch, adventure and down, picked, if adventure and state then state:GetAttribute("Class") else nil)
+	Talk.update(adventure and phase == "Fight", Menu.paused)
 
 	pause.Visible = Menu.paused and not practice and not adventure
 	pauseButton.Visible = inMatch and not Menu.paused and not down and phase ~= "Vote" and phase ~= "Loading"

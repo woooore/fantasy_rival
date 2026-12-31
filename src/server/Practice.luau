@@ -84,6 +84,7 @@ local function read(player: Player, value: any)
 	return {
 		target = v.foe == "Target",
 		foeClass = known(v.foeClass),
+		level = if type(v.level) == "string" and Config.Bots[v.level] then v.level else "Easy",
 		map = if type(v.map) == "string" and table.find(Config.MapOrder, v.map) then v.map else nil,
 	}
 end
@@ -153,8 +154,8 @@ local function spawnBot(s, me)
 	local from = me.root.Position
 	model:PivotTo((if (a.Position - from).Magnitude > (b.Position - from).Magnitude then a else b) * CFrame.new(0, 3.2, 0))
 	local f = Combat.newFighter(s.match, 2, model, class)
-	model:SetAttribute("Label", "봇")
-	s.bot = Bot.new(f)
+	model:SetAttribute("Label", Config.Bots[s.options.level].Name)
+	s.bot = Bot.new(f, s.options.level)
 end
 
 local function removeBot(s)
@@ -246,7 +247,7 @@ local function play(s)
 			s.bot:update()
 		else
 			count(s, "Kills")
-			Profile.addGold(s.player, Config.Economy.Practice.Kill)
+			Profile.addGold(s.player, Config.Economy.Practice[s.options.level])
 			me.hum.Health = me.hum.MaxHealth -- 다음 봇과 싸울 수 있게 회복
 			nextBotAt = os.clock() + 1.5
 		end

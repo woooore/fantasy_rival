@@ -95,6 +95,9 @@
         "Parking": {
           "$path": "src/map/Parking.model.json"
         },
+        "Village": {
+          "$path": "src/map/Village.model.json"
+        },
         "Range": {
           "$path": "src/map/Range.model.json"
         }

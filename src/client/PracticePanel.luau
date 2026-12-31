@@ -16,10 +16,10 @@ local Panel = {}
 -- Menu에서 연결합니다
 Panel.onPick = function(_class: string) end
 Panel.onClose = function() end
-local foe, foeClass, mine = "Bot", "Random", "Warrior"
+local foe, foeClass, mine, level = "Bot", "Random", "Warrior", "Easy"
 local down = false
 
-local frame = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromOffset(760, 594), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, Ui.screen("Practice", 6))
+local frame = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(760, 674), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, Ui.screen("Practice", 6))
 Ui.round(frame, 14)
 Ui.scaled(frame)
 local title = Ui.text(frame, { Position = UDim2.fromOffset(28, 16), Size = UDim2.fromOffset(700, 38), TextSize = 28, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = LEFT })
@@ -59,24 +59,32 @@ local _, classButtons = choices(154, 46, classes, function(id)
 	Panel.onPick(id)
 end)
 local describe = SkillInfo.new(frame, 28, 212, 164, 180, 0)
-local foeLabel = label(300, "봇 직업")
-local foeRow, foeClassButtons = choices(324, 46, foes, function(id)
+local levels = {}
+for _, id in Config.BotOrder do
+	table.insert(levels, { id, Config.Bots[id].Name })
+end
+local levelLabel = label(296, "봇 난이도")
+local levelRow, levelButtons = choices(320, 48, levels, function(id)
+	level = id
+end)
+local foeLabel = label(380, "봇 직업")
+local foeRow, foeClassButtons = choices(404, 46, foes, function(id)
 	foeClass = id
 end)
-local mapLabel = label(382, "맵")
-local mapPicker = MapPicker.new(frame, 406, 704, 58, 28)
+local mapLabel = label(462, "맵")
+local mapPicker = MapPicker.new(frame, 486, 704, 58, 28)
 local mapRow = mapPicker.row
 local hint = Ui.text(frame, { Position = UDim2.fromOffset(28, 324), Size = UDim2.fromOffset(704, 110), TextSize = 17, Font = Enum.Font.GothamMedium, TextColor3 = MUTED, TextWrapped = true, Text = "과녁 연습장으로 가요. 과녁은 반격하지 않고, 몇 개는 움직여요.\n궁수와 도적은 가운데 금색을 맞히면 피해가 더 커요." })
 
 local function go()
-	Remote:FireServer("Practice", { foe = foe, foeClass = foeClass, class = mine, map = mapPicker.get() })
+	Remote:FireServer("Practice", { foe = foe, foeClass = foeClass, level = level, class = mine, map = mapPicker.get() })
 	Panel.onClose()
 end
-local main = Ui.button(frame, { Position = UDim2.fromOffset(28, 506), Size = UDim2.fromOffset(300, 62), TextSize = 23 }, go)
-local close = Ui.button(frame, { Position = UDim2.fromOffset(340, 506), Size = UDim2.fromOffset(190, 62), TextSize = 18, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
+local main = Ui.button(frame, { Position = UDim2.fromOffset(28, 586), Size = UDim2.fromOffset(300, 62), TextSize = 23 }, go)
+local close = Ui.button(frame, { Position = UDim2.fromOffset(340, 586), Size = UDim2.fromOffset(190, 62), TextSize = 18, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
 	Panel.onClose()
 end)
-local leave = Ui.button(frame, { Position = UDim2.fromOffset(542, 506), Size = UDim2.fromOffset(190, 62), Text = "대기실로 나가기", TextSize = 18, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
+local leave = Ui.button(frame, { Position = UDim2.fromOffset(542, 586), Size = UDim2.fromOffset(190, 62), Text = "대기실로 나가기", TextSize = 18, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
 	Remote:FireServer("Leave")
 	Panel.onClose()
 end)
@@ -101,7 +109,10 @@ function Panel.update(visible: boolean, inMatch: boolean, isDown: boolean, picke
 	paint(classButtons, mine)
 	describe(mine)
 	paint(foeClassButtons, foeClass)
+	paint(levelButtons, level)
+	levelLabel.Text = "봇 난이도 (" .. Config.Bots[level].Desc .. ")"
 	local bots = foe == "Bot"
+	levelLabel.Visible, levelRow.Visible = bots, bots
 	foeLabel.Visible, foeRow.Visible, mapLabel.Visible, mapRow.Visible = bots, bots, bots, bots
 	hint.Visible = not bots
 	main.Text = if isDown then (if Ui.touch then "다시 하기" else "다시 하기 (스페이스)") elseif inMatch then "이대로 바꾸기" else "연습 시작"

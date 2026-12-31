@@ -81,11 +81,25 @@ local function reaches(f, target): boolean
 	return exposed(f.root.Position, target) or exposed(f.root.Position + HEAD, target)
 end
 
+-- 모험 레벨에 맞춰 체력과 공격력을 바꾸고 체력을 가득 채웁니다
+function Combat.setLevel(f, level: number)
+	f.hum.MaxHealth = math.round(f.cfg.Health * (1 + (level - 1) * 0.08))
+	f.hum.Health = f.hum.MaxHealth
+	f.dmgMul = 1 + (level - 1) * 0.06
+end
+
+-- 모험 기술 배우기 (move: F 이동기, awake: 각성)
+function Combat.learn(f, move: boolean, awake: boolean)
+	local info = AdventureConfig.Classes[f.class]
+	f.adventure.move, f.adventure.awake = move, awake
+	f.model:SetAttribute("AdvMove", if move then info.Move.Name else nil)
+	f.model:SetAttribute("AdvMoveCD", info.Move.Cooldown)
+end
+
 function Combat.newFighter(match, team: number, model: Model, class: string, player: Player?, look: any?, advOptions: any?)
 	local cfg = Config.Classes[class]
 	local hum = model:WaitForChild("Humanoid") :: Humanoid
-	local hpScale = if advOptions then (advOptions.hpMul or 1) * (if advOptions.level then (1 + (advOptions.level - 1) * 0.08) else 1) else 1
-	local maxHp = math.max(10, math.round(cfg.Health * hpScale))
+	local maxHp = math.max(10, math.round(cfg.Health * (if advOptions and advOptions.hpMul then advOptions.hpMul else 1)))
 	hum.MaxHealth = maxHp
 	hum.Health = maxHp
 	hum.WalkSpeed = 0
@@ -99,21 +113,8 @@ function Combat.newFighter(match, team: number, model: Model, class: string, pla
 	local shotForm = weaponItem.ShotForm -- 투사체 외형 스킨 (짱돌, 피자, 버블티 등)
 	local finisher = look and look.Finisher -- 처치 연출 스킨
 	model:SetAttribute("Effect", effect)
-	if advOptions then
-		local advClass = AdventureConfig.Classes[class]
-		if advOptions.level then
-			model:SetAttribute("AdvLevel", advOptions.level)
-		end
-		if advOptions.move and advClass then
-			model:SetAttribute("AdvMove", advClass.Move.Name)
-			model:SetAttribute("AdvMoveCD", advClass.Move.Cooldown)
-		end
-		if advOptions.awake and advClass then
-			model:SetAttribute("AdvAwake", advClass.Awake.Name)
-		end
-		if advOptions.boss then
-			model:SetAttribute("Boss", true)
-		end
+	if advOptions and advOptions.boss then
+		model:SetAttribute("Boss", true)
 	end
 
 	local shield = cfg.Slots.Secondary.MaxGuard
@@ -128,7 +129,7 @@ function Combat.newFighter(match, team: number, model: Model, class: string, pla
 		shotForm = shotForm,
 		finisher = finisher,
 		adventure = advOptions,
-		dmgMul = if advOptions then (advOptions.dmgMul or 1) * (if advOptions.level then (1 + (advOptions.level - 1) * 0.06) else 1) else 1,
+		dmgMul = if advOptions and advOptions.dmgMul then advOptions.dmgMul else 1,
 		cfg = cfg,
 		player = player,
 		hold = {}, -- 누르고 있는 버튼
@@ -155,6 +156,27 @@ function Combat.newFighter(match, team: number, model: Model, class: string, pla
 	end
 	table.insert(match.fighters, f)
 	return f
+end
+
+-- 몬스터: 직업 기술은 없고 Creatures.luau가 직접 움직입니다. 공격은 Combat.strike로 합니다
+function Combat.newCreature(match, team: number, model: Model, kind: string)
+	local f = {
+		match = match, team = team, model = model, creature = true, kind = kind, dmgMul = 1,
+		root = model:FindFirstChild("HumanoidRootPart") :: BasePart,
+		hum = model:FindFirstChildOfClass("Humanoid") :: Humanoid,
+		guarding = false, stunUntil = 0, slowUntil = 0, slowMul = 1, invisibleUntil = 0,
+	}
+	model:SetAttribute("Creature", true)
+	model:SetAttribute("Team", team)
+	table.insert(match.fighters, f)
+	return f
+end
+
+function Combat.remove(f)
+	local i = table.find(f.match.fighters, f)
+	if i then
+		table.remove(f.match.fighters, i)
+	end
 end
 
 -- 과녁: 맞기만 하고 쓰러지지 않습니다. model에는 HumanoidRootPart가 있어야 합니다
@@ -217,7 +239,9 @@ local function push(f, velocity: Vector3, duration: number, mode: string?)
 	if f.isTarget then
 		return
 	end
-	if f.player then
+	if f.creature then
+		f.shove, f.shoveUntil = flat(velocity), os.clock() + duration
+	elseif f.player then
 		Remotes.Impulse:FireClient(f.player, velocity, duration, mode)
 	else
 		Push(f.root, velocity, duration, mode)
@@ -266,7 +290,7 @@ local function damage(attacker, weapon: string, target, amount: number, from: Ve
 			target.guardHitAt = now()
 			amount *= 1 - shield.Reduction
 			if target.adventure and target.adventure.onEvent then
-				target.adventure.onEvent("Block", attacker)
+				target.adventure.onEvent("Block", attacker, weapon)
 			end
 			if target.guard <= 0 then
 				target.guard = 0
@@ -280,17 +304,17 @@ local function damage(attacker, weapon: string, target, amount: number, from: Ve
 	end
 	if not blocked and attacker and attacker.adventure and attacker.adventure.onEvent then
 		if kind == "Head" then
-			attacker.adventure.onEvent("Head", target)
+			attacker.adventure.onEvent("Head", target, weapon)
 		elseif kind == "Back" then
-			attacker.adventure.onEvent("Back", target)
-		elseif weapon == "화염구" or weapon == "화염구 폭발" or weapon == "얼음 덩어리" then
-			attacker.adventure.onEvent("Spell", target)
+			attacker.adventure.onEvent("Back", target, weapon)
 		end
 	end
 	if not target.isTarget then
 		target.hum.Health -= amount
 		if target.hum.Health <= 0 then
-			fx(target, "Kill", who(attacker), who(target), weapon)
+			if not target.creature then
+				fx(target, "Kill", who(attacker), who(target), weapon)
+			end
 			if target.match.onKill then
 				target.match.onKill(attacker, target)
 			end
@@ -303,7 +327,7 @@ local function damage(attacker, weapon: string, target, amount: number, from: Ve
 					attacker.hum.Health = math.min(attacker.hum.MaxHealth, attacker.hum.Health + heal)
 				end
 				if attacker.adventure.onEvent then
-					attacker.adventure.onEvent("Kill", target)
+					attacker.adventure.onEvent("Kill", target, weapon)
 				end
 			end
 		end
@@ -314,6 +338,13 @@ local function damage(attacker, weapon: string, target, amount: number, from: Ve
 	fx(target, "Hit", target.model, math.max(1, math.round(amount)), if blocked then "Block" else kind)
 	return blocked
 end
+
+-- 몬스터의 공격과 보스의 땅 울리기. 플레이어의 방패로 막을 수 있습니다
+function Combat.strike(attacker, name: string, target, amount: number, from: Vector3)
+	return damage(attacker, name, target, amount, from, "Heavy")
+end
+
+Combat.fx = fx
 
 -- already: 이번 휘두르기에 이미 맞은 상대. 한 번에 한 대만 맞게 합니다
 local function meleeHit(f, slot, amount: number, kind: string, already: { [any]: boolean })
@@ -939,6 +970,7 @@ local function stepFighter(f, dt: number)
 	if (f.hasteUntil or 0) > t then
 		speed *= 1.45
 	end
+	speed *= f.speedMul or 1 -- 봇 난이도
 	if t < f.slowUntil then
 		speed *= f.slowMul
 	end
@@ -960,7 +992,7 @@ end
 function Combat.step(dt: number)
 	for _, match in matches do
 		for _, f in match.fighters do
-			if not f.isTarget and Combat.isAlive(f) then
+			if not f.isTarget and not f.creature and Combat.isAlive(f) then
 				stepFighter(f, dt)
 			end
 		end
