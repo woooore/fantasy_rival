@@ -46,3 +46,14 @@
 ## 게임 아이콘과 썸네일
 - 완성된 그림: `art/icon.png`(512×512), `art/thumbnail.png`(1920×1080)
 - 다시 만들기: `tools/art`에서 `npm install` → `node shot.mjs icon 130`, `node shot.mjs thumb 70` → `python comp.py icon`, `python comp.py thumb title --dn` (크롬 필요). 포즈와 구도는 `scene.js`의 `LAYOUT`, 배경과 제목은 `comp.py`
+
+### 액션 썸네일 3장
+| 그림 | 내용 |
+|---|---|
+| `art/thumbnail_clash` | 전사(염룡 대검)와 도적(까마귀 단검)의 정면충돌, VS |
+| `art/thumbnail_tuna`, `_en` | 거대 냉동 참치로 마법사를 때리는 장면, "참치가 무기?!" |
+| `art/thumbnail_run`, `_en` | 솔로 모험 보스 그림자 왕에게서 도망치는 장면, "도망쳐!!" |
+
+- 모두 1920×1080, 3MB 이하입니다. `_en`은 영어 글자판입니다. 배경은 게임 맵(`src/map`)을 그대로 불러와 그렸습니다.
+- 다시 만들기: `tools/art`에서 `npm install`, `pip install bpy openexr scipy pillow` → `node export.mjs clash` → `python render.py clash 64 1` → `python comp_action.py clash ko` (`clash` 자리에 `tuna`, `run`). 빠른 미리보기는 `python render.py clash 12 .4`
+- 포즈·표정·무기는 `action.js`, 조명·불꽃·맵은 `render.py`, 색감·글자는 `comp_action.py`에서 바꿉니다. 글꼴은 Black Han Sans(OFL)입니다.

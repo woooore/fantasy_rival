@@ -122,7 +122,7 @@ export const LAYOUT={
   s.add(place(rogue({main:'r',l:V(-1.6,-.7,1.2),r:V(1.7,1.0,1.7),ss:1.2,look:[.06,-.2,-.08],lf:V(-1.3,-1.9,-.9),rf:V(1.2,-2.0,.3),dd:V(-.5,.6,.6)}),7.05,.75,-.5,-.36,.15,-.1,1.18));}},
 };
 const Q=new URLSearchParams(location.search),name=Q.get('l')||'icon',L=LAYOUT[name],Z=+(Q.get('z')||1);L.w=Math.round(L.w*Z);L.h=Math.round(L.h*Z);
-export {warrior,archer,rogue,mage,shuriken,place,V};
+export {warrior,archer,rogue,mage,shuriken,place,V,marks,mat,metal,glow,add,box,star,taper,two,fireMat,limb};
 export async function run(L,samples){
  const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});r.setPixelRatio(1);r.setSize(L.w,L.h);document.body.appendChild(r.domElement);r.toneMapping=THREE.NeutralToneMapping;r.toneMappingExposure=1.0;
  const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(L.fov,L.w/L.h,.1,200);c.position.set(...L.cam);c.lookAt(...L.at);c.updateMatrixWorld();L.build(s);

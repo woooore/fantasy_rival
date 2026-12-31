@@ -5,3 +5,4 @@ __pycache__/
 node_modules/
 tools/art/*.png
 tools/art/*_pts.json
+tools/art/out/
