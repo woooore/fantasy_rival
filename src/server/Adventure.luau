@@ -159,7 +159,7 @@ local function runChapter(s)
 				s.match.live = false
 				s.revive = false
 				state:SetAttribute("Phase", "Down")
-				state:SetAttribute("Message", "쓰러졌어요! 그 자리에서 부활하거나 다시 도전할 수 있어요")
+				state:SetAttribute("Message", "쓰러졌어요! 바로 부활하거나 다시 도전할 수 있어요")
 				state:SetAttribute("EndsAt", Workspace:GetServerTimeNow() + Config.PracticeDownTimeout)
 				local deadline = os.clock() + Config.PracticeDownTimeout
 				while not gone(s) and not s.retry and not s.revive do
@@ -257,7 +257,7 @@ function Adventure.start(player: Player, options: any): boolean
 	if type(v.class) == "string" and Config.Classes[v.class] then
 		Lobby.picks[player] = v.class
 	end
-	local chapterId = math.clamp(tonumber(v.chapter) or 1, 1, #AdventureConfig.Chapters)
+	local chapterId = if type(v.chapter) == "number" and AdventureConfig.Chapters[v.chapter] then v.chapter else 1
 	local existing = sessions[player]
 	if existing then
 		existing.chapterId = chapterId
@@ -311,9 +311,7 @@ function Adventure.start(player: Player, options: any): boolean
 		clearAll(s)
 		Combat.endMatch(s.match)
 		Arenas.release(arena)
-		if s.fought then
-			Profile.consumeAwakeTrial(player)
-		end
+		Profile.consumeAwakeTrial(player)
 		Match.sendBack(player, s.fought)
 		state:Destroy()
 	end)
@@ -330,6 +328,9 @@ function Adventure.revive(player: Player, useGems: boolean): string?
 		return problem
 	end
 	s.revive = true
+	-- 화면을 바로 닫습니다. 캐릭터를 불러오는 동안 한 번 더 눌러 값을 두 번 내지 않게
+	s.state:SetAttribute("Phase", "Revive")
+	s.state:SetAttribute("Message", "부활하는 중...")
 	return "즉시 부활했습니다!"
 end
 

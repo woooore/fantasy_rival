@@ -356,6 +356,10 @@ button(offerFrame, { Position = UDim2.fromOffset(34, 398), Size = UDim2.new(1, -
 	offerFrame.Visible = false
 end)
 
+function Shop.hideOffer()
+	offerFrame.Visible = false
+end
+
 function Shop.showTrialOffer(itemId: string)
 	local item = Items.ById[itemId]
 	if not item then

@@ -86,7 +86,7 @@ AdventureConfig.Classes = {
 		Move = { Name = "서리 연속 점멸", Cooldown = 4.5, Desc = "전방으로 빠르게 순간이동하며 주변 적들에게 냉기 피해와 감속을 겁니다." },
 		Awake = { Name = "삼중 비전 과충전", Desc = "화염구 폭발 범위가 커지고 얼음 덩어리가 3갈래로 나가며 처치 시 체력을 12 회복합니다." },
 		Quests = {
-			{ Stat = "special", Need = 8, Title = "화염 폭발 또는 얼음 덩어리로 적 8회 타격", Reward = "모험 이동기 [F: 서리 연속 점멸] 해금" },
+			{ Stat = "special", Need = 8, Title = "화염구 또는 얼음 덩어리로 적 8회 타격", Reward = "모험 이동기 [F: 서리 연속 점멸] 해금" },
 			{ Stat = "kills", Need = 15, Title = "마법사로 모험 적 15마리 처치", Reward = "모험 각성 [삼중 비전 과충전] 해금" },
 			{ Stat = "bosses", Need = 2, Title = "마법사로 모험 보스 2회 처치", Reward = "명예 오라 [모험 정복자의 빛] 영구 획득" },
 		},

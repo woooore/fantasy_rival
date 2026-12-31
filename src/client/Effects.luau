@@ -513,7 +513,10 @@ function handlers.Swing(model: Model?, kind: string, duration: number)
 		end
 		if blade then
 			local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
-			a0.Position, a1.Position = Vector3.new(0, 0, blade.Size.Z / 2), Vector3.new(0, 0, -blade.Size.Z / 2)
+			-- 형광봉이나 뿅망치처럼 원기둥인 무기는 X가 긴 방향입니다
+			local size = blade.Size
+			local half = if size.X > size.Z then Vector3.new(size.X / 2, 0, 0) else Vector3.new(0, 0, size.Z / 2)
+			a0.Position, a1.Position = half, -half
 			a0.Parent, a1.Parent = blade, blade
 			local trail = Instance.new("Trail")
 			trail.Attachment0, trail.Attachment1 = a0, a1

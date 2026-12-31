@@ -223,7 +223,7 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 		end
 	end
 	banner.Text = message
-	banner.TextSize = if phase == "Countdown" then 70 elseif phase == "Pick" then 28 else 38
+	banner.TextSize = if phase == "Countdown" and state and state:GetAttribute("Mode") ~= "Adventure" then 70 elseif phase == "Pick" then 28 else 38
 	banner.Position = UDim2.fromScale(0.5, if phase == "Pick" then 0.17 else 0.24)
 
 	hurt.BackgroundTransparency = math.min(1, hurt.BackgroundTransparency + dt * 1.4)

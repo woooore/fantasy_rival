@@ -31,7 +31,16 @@ end
 
 local function ensureAdventure(raw: any)
 	local adv = if type(raw) == "table" then raw else {}
-	adv.maxChapter = tonumber(adv.maxChapter) or 0
+	-- 깬 챕터 번호를 하나씩 기억합니다. 3장을 먼저 깨도 1, 2장의 첫 정복 보너스가 남습니다
+	local cleared = {}
+	local saved = if type(adv.cleared) == "table" then adv.cleared else {}
+	for id in saved do
+		cleared[tostring(id)] = true
+	end
+	for id = 1, tonumber(adv.maxChapter) or 0 do
+		cleared[tostring(id)] = true
+	end
+	adv.cleared, adv.maxChapter = cleared, nil
 	adv.classes = if type(adv.classes) == "table" then adv.classes else {}
 	for _, class in Config.Order do
 		local c = if type(adv.classes[class]) == "table" then adv.classes[class] else {}
@@ -205,7 +214,9 @@ function Profile.load(player: Player)
 		dirty = false,
 		limited = true,
 		trialItem = nil :: string?,
+		trialWorn = false, -- 이번 판에서 체험 스킨을 실제로 들었는지
 		awakeTrial = false,
+		awakeWorn = false, -- 이번 모험에서 체험 각성을 실제로 썼는지
 	}
 	profiles[player] = profile
 	player:SetAttribute("SaveOn", canSave)
@@ -222,22 +233,34 @@ function Profile.save(player: Player): boolean
 	profile.dirty = false
 	profile.data.saveSeq = (profile.data.saveSeq or 0) + 1
 	local snapshot = profile.data
+	local written = false
 	local ok, err = pcall(function()
 		(store :: DataStore):UpdateAsync(key(player), function(old)
 			if type(old) == "table" and (tonumber(old.saveSeq) or 0) > snapshot.saveSeq then
+				written = false
 				return nil -- 더 최신 서버 기록이 있으면 덮어쓰지 않습니다
 			end
+			written = true
 			return snapshot
 		end)
 	end)
-	if not ok then
+	if not ok or not written then
 		profile.dirty = true
-		warn("저장 실패:", player.Name, err)
+		warn("저장 실패:", player.Name, if ok then "더 최신 기록이 있음" else err)
+		return false -- 보석 구매는 정말 저장됐을 때만 완료로 알립니다
 	end
-	return ok
+	return true
 end
 
 function Profile.release(player: Player)
+	-- 체험 도중에 게임을 꺼도 오늘 체험은 쓴 것으로 칩니다
+	local profile = profiles[player]
+	if profile and profile.trialWorn then
+		profile.data.trialDay, profile.dirty = todayNumber(), true
+	end
+	if profile and profile.awakeWorn then
+		profile.data.awakeTrialDay, profile.dirty = todayNumber(), true
+	end
 	Profile.save(player)
 	profiles[player] = nil
 end
@@ -366,6 +389,9 @@ function Profile.startTrial(player: Player, id: any, fallbackClass: string?): (b
 	if not item or item.Slot ~= "Weapon" then
 		return false, "무기 스킨만 체험할 수 있어요", nil
 	end
+	if profile.trialWorn then
+		return false, "체험 중에는 바꿀 수 없어요. 이번 판이 끝나면 다시 골라 주세요", nil
+	end
 	if profile.trialItem == item.Id then
 		profile.trialItem = nil
 		publish(player, profile)
@@ -391,10 +417,15 @@ function Profile.startTrial(player: Player, id: any, fallbackClass: string?): (b
 	return true, "🎁 [" .. item.Name .. "] 1판 무료 체험 적용! 이번 판 동안 직접 써 볼 수 있어요", item.Class
 end
 
--- 한 판이 끝났을 때 무료 체험권을 소모하고 구매 유도 팝업을 띄웁니다
-function Profile.consumeTrial(player: Player)
+-- 한 판이 끝났을 때 체험 스킨을 실제로 들고 싸웠으면 체험권을 소모하고 구매 제안을 띄웁니다
+function Profile.endTrial(player: Player, fought: boolean)
 	local profile = profiles[player]
-	if not profile or not profile.trialItem then
+	if not profile then
+		return
+	end
+	local used = profile.trialWorn
+	profile.trialWorn = false
+	if not profile.trialItem or not used or not fought then
 		return
 	end
 	local usedId = profile.trialItem
@@ -431,6 +462,10 @@ function Profile.draw(player: Player, kind: any): (string?, { any }?)
 		end
 		data.drawDay = today
 	elseif kind == "Gold" then
+		-- 스타터 팩으로 산 골드도 돈을 낸 뽑기가 되므로 같은 제한을 지킵니다
+		if profile.limited and data.starter then
+			return "이 계정에서는 골드 뽑기를 할 수 없어요", nil
+		end
 		if data.gold < Config.Draw.Gold then
 			return "골드가 " .. (Config.Draw.Gold - data.gold) .. " 모자라요", nil
 		end
@@ -525,7 +560,7 @@ function Profile.equip(player: Player, id: any): (boolean, string?)
 		change(player, profile)
 		return true, item.Name .. " 해제"
 	end
-	if item.Slot == "Weapon" and profile.trialItem and Items.ById[profile.trialItem] and Items.ById[profile.trialItem].Class == item.Class then
+	if item.Slot == "Weapon" and not profile.trialWorn and profile.trialItem and Items.ById[profile.trialItem] and Items.ById[profile.trialItem].Class == item.Class then
 		profile.trialItem = nil
 	end
 	wear(profile, item)
@@ -564,17 +599,19 @@ function Profile.adventureInfo(player: Player, class: string)
 	local profile = profiles[player]
 	local cfg = AdventureConfig.Classes[class]
 	if not profile or not cfg then
-		return { level = 1, move = false, awake = false, trial = false }
+		return { level = 1, move = false, awake = false }
 	end
 	local stats = profile.data.adventure.classes[class]
 	local q1 = stats.boughtAwake or stats[cfg.Quests[1].Stat] >= cfg.Quests[1].Need
 	local q2 = stats.boughtAwake or stats[cfg.Quests[2].Stat] >= cfg.Quests[2].Need
 	local trial = profile.awakeTrial == true
+	if trial and not (q1 and q2) then
+		profile.awakeWorn = true
+	end
 	return {
 		level = AdventureConfig.levelOf(stats.kills),
 		move = q1 or trial,
 		awake = q2 or trial,
-		trial = trial and not (q1 and q2),
 	}
 end
 
@@ -607,10 +644,9 @@ function Profile.clearChapter(player: Player, chapterId: number): boolean
 		return false
 	end
 	local adv = profile.data.adventure
-	local first = chapterId > (adv.maxChapter or 0)
-	if first then
-		adv.maxChapter = chapterId
-	end
+	local id = tostring(chapterId)
+	local first = not adv.cleared[id]
+	adv.cleared[id] = true
 	change(player, profile)
 	return first
 end
@@ -619,6 +655,9 @@ function Profile.toggleAwakeTrial(player: Player): (boolean, string)
 	local profile = profiles[player]
 	if not profile then
 		return false, "잠시 후 다시 시도해 주세요"
+	end
+	if profile.awakeWorn then
+		return false, "체험 중에는 끌 수 없어요. 이번 모험이 끝나면 자동으로 꺼져요"
 	end
 	if profile.awakeTrial then
 		profile.awakeTrial = false
@@ -630,13 +669,13 @@ function Profile.toggleAwakeTrial(player: Player): (boolean, string)
 	end
 	profile.awakeTrial = true
 	publish(player, profile)
-	return true, "🔥 이번 모험 1판 동안 전용 이동기(F)와 각성 스킬이 모두 열립니다!"
+	return true, "🔥 다음에 출발하는 모험 1판 동안 전용 이동기(F)와 각성 스킬이 모두 열립니다!"
 end
 
 function Profile.consumeAwakeTrial(player: Player)
 	local profile = profiles[player]
-	if profile and profile.awakeTrial then
-		profile.awakeTrial = false
+	if profile and profile.awakeWorn then
+		profile.awakeTrial, profile.awakeWorn = false, false
 		profile.data.awakeTrialDay = todayNumber()
 		change(player, profile)
 	end
@@ -648,7 +687,8 @@ function Profile.buyInstantAwake(player: Player, class: any): (boolean, string)
 		return false, "잠시 후 다시 시도해 주세요"
 	end
 	local stats = profile.data.adventure.classes[class]
-	if stats.boughtAwake then
+	local quests = AdventureConfig.Classes[class].Quests
+	if stats.boughtAwake or (stats[quests[1].Stat] >= quests[1].Need and stats[quests[2].Stat] >= quests[2].Need) then
 		return false, "이미 모든 모험 스킬이 열려 있어요"
 	end
 	local cost = AdventureConfig.InstantAwakeGems
@@ -701,6 +741,9 @@ function Profile.look(player: Player, class: string)
 		local trial = Items.ById[profile.trialItem]
 		if trial and trial.Slot == "Weapon" and trial.Class == class and not owns(profile, trial) then
 			current.Weapon = trial.Id
+			if player:GetAttribute("MatchId") then
+				profile.trialWorn = true
+			end
 		end
 	end
 	return current

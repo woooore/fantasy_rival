@@ -234,6 +234,7 @@ function Menu.update(state: Instance?)
 	local picking = phase == "Pick"
 	if inMatch then
 		open = nil
+		Shop.hideOffer() -- 구매 제안이 다음 판 화면을 가리지 않게
 	else
 		Menu.paused = false
 	end

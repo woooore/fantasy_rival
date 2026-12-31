@@ -130,14 +130,14 @@ local order = 0
 for _, rarity in Items.RarityOrder do
 	local info = Items.Rarities[rarity]
 	order += 1
-	text(list, { LayoutOrder = order, Size = UDim2.new(1, 0, 0, 34), Text = "   " .. info.Name .. "  합계 " .. info.Chance .. "%", TextSize = 17, TextColor3 = info.Color, TextXAlignment = LEFT })
+	text(list, { LayoutOrder = order, Size = UDim2.new(1, 0, 0, 34), Text = "   " .. info.Name .. "  합계 " .. info.Chance .. "%" .. (if rarity == "Legendary" then "  (" .. Config.Draw.Pity .. "번째까지 안 나오면 전설 확정)" else ""), TextSize = 17, TextColor3 = info.Color, TextXAlignment = LEFT })
 	for _, item in Items.Pool do
 		if item.Draw == rarity then
 			order += 1
 			local row = make("Frame", { LayoutOrder = order, Size = UDim2.new(1, 0, 0, 25), BackgroundTransparency = 1 }, list)
 			local kind = Items.SlotNames[item.Slot] .. (if item.Class then ", " .. Config.Classes[item.Class].Name else "")
 			text(row, { Position = UDim2.fromOffset(18, 0), Size = UDim2.new(1, -110, 1, 0), Text = (if item.Effect then "★ " else "") .. item.Name .. "  (" .. kind .. ")", TextSize = 15, Font = Enum.Font.GothamMedium, TextXAlignment = LEFT })
-			text(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 0), Size = UDim2.new(0, 80, 1, 0), Text = string.format("%.2f%%", item.Chance), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Right })
+			text(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 0), Size = UDim2.new(0, 80, 1, 0), Text = string.format("%.3f%%", item.Chance), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Right })
 		end
 	end
 end

@@ -65,12 +65,13 @@ function BowPose.string(model: Model)
 		return nil
 	end
 	old.Transparency = 1
+	local half = old.Size.Z / 2 -- 새총은 시위가 짧습니다
 	local nock = Instance.new("Attachment")
 	nock.Position = Vector3.new(0, BowPose.REST, 0)
 	nock.Parent = hand
 	for _, side in { 1, -1 } do
 		local tip = Instance.new("Attachment")
-		tip.Position = Vector3.new(0, BowPose.REST, side * 2.5)
+		tip.Position = Vector3.new(0, BowPose.REST, side * half)
 		tip.Parent = hand
 		local beam = Instance.new("Beam")
 		beam.Attachment0, beam.Attachment1 = tip, nock

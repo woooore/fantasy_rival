@@ -281,7 +281,7 @@ local function damage(attacker, weapon: string, target, amount: number, from: Ve
 			attacker.adventure.onEvent("Head", target)
 		elseif kind == "Back" then
 			attacker.adventure.onEvent("Back", target)
-		elseif weapon == "화염구 폭발" or weapon == "얼음 덩어리" then
+		elseif weapon == "화염구" or weapon == "화염구 폭발" or weapon == "얼음 덩어리" then
 			attacker.adventure.onEvent("Spell", target)
 		end
 	end

@@ -65,6 +65,8 @@ local tipLabel = text(tipBox, {
 
 local lastMatchId: string? = nil
 local lastMap: string? = nil
+local lastPhase: string? = nil
+local shown = false
 local showUntil = 0
 local startedAt = 0
 
@@ -75,6 +77,7 @@ local MODE_NAMES = {
 }
 
 local function trigger(mode: string?, duration: number)
+	shown = true
 	startedAt = os.clock()
 	showUntil = startedAt + duration
 	tipLabel.Text = Tips.pick(mode)
@@ -97,12 +100,17 @@ function Loading.update(state: Instance?)
 		trigger(mode, 1.35)
 	end
 
-	if phase == "Loading" and os.clock() >= showUntil then
-		trigger(mode, 0.9)
+	-- 연습에서 같은 맵으로 다시 시작할 때는 화면을 가리지 않습니다
+	if phase == "Loading" and lastPhase ~= "Loading" and not shown and mode ~= "Practice" then
+		trigger(mode, 1.4)
 	end
+	lastPhase = phase
 
-	-- 투표 화면일 때는 바로 투표할 수 있도록 로딩을 가리지 않습니다
-	local active = matchId ~= nil and phase ~= "Vote" and (phase == "Loading" or os.clock() < showUntil)
+	-- 불러오기가 끝나면 바로 사라져 투표나 전투를 가리지 않습니다
+	if matchId == nil or (phase ~= nil and phase ~= "Loading") then
+		shown = false
+	end
+	local active = shown
 	root.Visible = active
 	if not active then
 		return

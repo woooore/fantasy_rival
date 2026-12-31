@@ -63,9 +63,7 @@ function Match.sendBack(player: Player, usedTrial: boolean?)
 		player:SetAttribute("MatchId", nil)
 		player:SetAttribute("MatchTeam", nil)
 		player:SetAttribute("VotedMap", nil)
-		if usedTrial then
-			Profile.consumeTrial(player)
-		end
+		Profile.endTrial(player, usedTrial == true)
 		task.spawn(Lobby.spawn, player)
 	end
 end

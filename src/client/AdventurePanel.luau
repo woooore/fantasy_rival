@@ -123,8 +123,8 @@ local downFrame = make("Frame", {
 round(downFrame, 16)
 Ui.scaled(downFrame)
 make("UIStroke", { Color = GOLD, Thickness = 2 }, downFrame)
-text(downFrame, { Position = UDim2.fromOffset(24, 18), Size = UDim2.new(1, -48, 0, 36), Text = "전투 불능! 그 자리에서 부활할까요?", TextSize = 23, Font = Enum.Font.GothamBlack, TextColor3 = GOLD })
-text(downFrame, { Position = UDim2.fromOffset(24, 56), Size = UDim2.new(1, -48, 0, 40), Text = "즉시 부활하면 보스와 남은 적의 체력을 그대로 유지한 채 이어서 싸웁니다!", TextSize = 14, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextWrapped = true })
+text(downFrame, { Position = UDim2.fromOffset(24, 18), Size = UDim2.new(1, -48, 0, 36), Text = "전투 불능! 바로 부활할까요?", TextSize = 23, Font = Enum.Font.GothamBlack, TextColor3 = GOLD })
+text(downFrame, { Position = UDim2.fromOffset(24, 56), Size = UDim2.new(1, -48, 0, 40), Text = "시작 위치에서 부활해요. 보스와 남은 적의 체력을 그대로 유지한 채 이어서 싸웁니다!", TextSize = 14, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextWrapped = true })
 button(downFrame, {
 	Position = UDim2.fromOffset(28, 108), Size = UDim2.fromOffset(196, 54), TextSize = 17, BackgroundColor3 = GEM, TextColor3 = INK,
 	Text = "보석 " .. AdventureConfig.ReviveGems .. "개로 부활",
@@ -218,10 +218,10 @@ function Panel.update(visible: boolean, inMatch: boolean, isDown: boolean, curre
 		instantAwakeBtn.Text = "💎 보석 " .. AdventureConfig.InstantAwakeGems .. "개로\n이동기+각성 즉시 해금"
 	end
 
-	local maxCleared = tonumber(adv.maxChapter) or 0
+	local clearedIds = adv.cleared or {}
 	for i, ch in AdventureConfig.Chapters do
 		local card = chapterCards[i]
-		local cleared = maxCleared >= ch.Id
+		local cleared = clearedIds[tostring(ch.Id)] == true
 		card.stroke.Color = if chapterId == ch.Id then GOLD else LINE
 		card.stroke.Thickness = if chapterId == ch.Id then 3 else 1
 		card.name.TextColor3 = if chapterId == ch.Id then GOLD else PAPER
