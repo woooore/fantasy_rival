@@ -1,10 +1,10 @@
--- 플레이어와 대전 화면: 인원 고르기, 파티 초대, 받은 초대
+-- 플레이어와의 대결 화면: 인원 고르기, 파티 초대, 받은 초대
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SocialService = game:GetService("SocialService")
 local Workspace = game:GetService("Workspace")
 
-local MapPicker = require(script.Parent.MapPicker)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Ui = require(script.Parent.Ui)
 local Remote = ReplicatedStorage.Remotes.Lobby
 local player = Players.LocalPlayer
@@ -17,13 +17,13 @@ local LEFT = Enum.TextXAlignment.Left
 local Pvp = {}
 Pvp.toast = nil :: ((message: string) -> ())?
 Pvp.onClose = nil :: (() -> ())?
-local size = 1
+local size: any = 1 -- 1, 3, 4, 5 또는 "FFA"(개인전)
 
 local gui = Ui.screen("Pvp", 6)
 local frame = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromOffset(820, 586), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, gui)
 round(frame, 14)
 Ui.scaled(frame)
-text(frame, { Position = UDim2.fromOffset(28, 18), Size = UDim2.fromOffset(300, 38), Text = "플레이어와 대전", TextSize = 28, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = LEFT })
+text(frame, { Position = UDim2.fromOffset(28, 18), Size = UDim2.fromOffset(300, 38), Text = "플레이어와의 대결", TextSize = 28, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = LEFT })
 button(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0, 20), Size = UDim2.fromOffset(84, 38), Text = "닫기", TextSize = 16, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
 	if Pvp.onClose then
 		Pvp.onClose()
@@ -31,14 +31,18 @@ button(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0,
 end)
 
 ---------------------------------------------------------------- 인원
-local sizes = {}
+local sizes: { [any]: TextButton } = {}
 for i, count in { 1, 3, 4, 5 } do
 	sizes[count] = button(frame, { Position = UDim2.fromOffset(28 + ((i - 1) % 2) * 180, 76 + math.floor((i - 1) / 2) * 116), Size = UDim2.fromOffset(170, 106), RichText = true, TextSize = 27,
 		Text = count .. " 대 " .. count .. "\n<font size=\"14\">" .. (if count == 1 then "혼자서 겨루기" else count .. "명이 한 팀") .. "</font>" }, function()
 		size = count
 	end)
 end
-local hint = text(frame, { Position = UDim2.fromOffset(28, 312), Size = UDim2.fromOffset(350, 66), TextSize = 15, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextWrapped = true, TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top })
+sizes.FFA = button(frame, { Position = UDim2.fromOffset(28, 308), Size = UDim2.fromOffset(350, 106), RichText = true, TextSize = 27,
+	Text = "개인전\n<font size=\"14\">" .. Config.FreeForAll.Players .. "명이 모두 서로 적</font>" }, function()
+	size = "FFA"
+end)
+local hint = text(frame, { Position = UDim2.fromOffset(28, 424), Size = UDim2.fromOffset(350, 70), TextSize = 15, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextWrapped = true, TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top })
 local start = button(frame, { Position = UDim2.fromOffset(28, 500), Size = UDim2.fromOffset(350, 62), Text = "상대 찾기", TextSize = 25 }, function()
 	Remote:FireServer("Queue", size)
 	if Pvp.onClose then
@@ -46,15 +50,12 @@ local start = button(frame, { Position = UDim2.fromOffset(28, 500), Size = UDim2
 	end
 end)
 
-text(frame, { Position = UDim2.fromOffset(28, 386), Size = UDim2.fromOffset(764, 26), Text = "선호 맵 미리 고르기 (대전이 잡히면 참가자 실시간 투표 후 추첨으로 결정돼요)", TextSize = 15, TextColor3 = MUTED, TextXAlignment = LEFT })
-MapPicker.new(frame, 418, 764, 62, 28, true)
-
 ---------------------------------------------------------------- 파티
 local partyTitle = text(frame, { Position = UDim2.fromOffset(410, 76), Size = UDim2.fromOffset(240, 30), TextSize = 20, TextXAlignment = LEFT })
 local leaveParty = button(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -28, 0, 74), Size = UDim2.fromOffset(110, 34), Text = "파티 나가기", TextSize = 14, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
 	Remote:FireServer("LeaveParty")
 end)
-local list = make("ScrollingFrame", { Position = UDim2.fromOffset(410, 116), Size = UDim2.fromOffset(382, 262), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new() }, frame)
+local list = make("ScrollingFrame", { Position = UDim2.fromOffset(410, 116), Size = UDim2.fromOffset(382, 370), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new() }, frame)
 make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
 button(frame, { Position = UDim2.fromOffset(410, 500), Size = UDim2.fromOffset(382, 62), Text = "로블록스 친구 부르기", TextSize = 19, BackgroundColor3 = PAPER }, function()
 	local ok = pcall(function()
@@ -153,9 +154,11 @@ function Pvp.update(visible: boolean, inMatch: boolean)
 		item.BackgroundColor3 = if count == size then GOLD else CARD
 		item.TextColor3 = if count == size then INK else PAPER
 	end
-	local fits = #party <= size or (size == 1 and #party == 2)
+	local free = size == "FFA"
+	local fits = free or #party <= size or (size == 1 and #party == 2)
 	hint.Text = if not lead then "파티장이 시작하면 함께 들어가요."
 		elseif not fits then "파티가 " .. #party .. "명이라 이 인원으로는 할 수 없어요."
+		elseif free then "먼저 " .. Config.FreeForAll.KillsToWin .. "명을 쓰러뜨리면 1등! 쓰러져도 다시 나와요. 파티원끼리도 서로 적이에요. 빈자리는 봇이 채워요."
 		elseif size == 1 and #party == 2 then "파티원과 둘이서 겨룹니다."
 		elseif size == 1 then "다른 사람 한 명과 겨룹니다."
 		else "파티는 같은 팀이 됩니다. 사람이 모자라면 봇으로 채워 바로 시작할 수 있어요."

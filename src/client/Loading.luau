@@ -71,7 +71,8 @@ local showUntil = 0
 local startedAt = 0
 
 local MODE_NAMES = {
-	PVP = "플레이어와 대전",
+	PVP = "플레이어와의 대결",
+	FFA = "개인전",
 	Practice = "혼자 연습",
 	Adventure = "솔로 모험",
 }

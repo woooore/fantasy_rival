@@ -66,7 +66,7 @@ local function show(screen: string?)
 	open = screen
 end
 local MENU_ITEMS = {
-	{ "PVP", "플레이어와 대전" },
+	{ "PVP", "플레이어와의 대결" },
 	{ "Adventure", "솔로 모험" },
 	{ "Practice", "혼자 연습" },
 	{ "Class", "직업" },
@@ -244,8 +244,8 @@ function Menu.update(state: Instance?)
 	queueBar.Visible = queued ~= nil
 	if queued then
 		local size = player:GetAttribute("QueueSize") or 1
-		queueText.Text = "대전 상대를 찾는 중 (" .. size .. " 대 " .. size .. ")  " .. math.max(0, math.floor(Workspace:GetServerTimeNow() - queued)) .. "초"
-		fillButton.Visible = size > 1 and Pvp.isLeader()
+		queueText.Text = (if size == "FFA" then "개인전 참가자를 모으는 중  " else "대전 상대를 찾는 중 (" .. size .. " 대 " .. size .. ")  ") .. math.max(0, math.floor(Workspace:GetServerTimeNow() - queued)) .. "초"
+		fillButton.Visible = size ~= 1 and Pvp.isLeader()
 	end
 	local openNotice = ReplicatedStorage:GetAttribute("QueueNotice")
 	publicBar.Visible = not inMatch and queued == nil and open == nil and type(openNotice) == "string" and openNotice ~= ""
@@ -254,10 +254,14 @@ function Menu.update(state: Instance?)
 	end
 
 	side.Visible = open == nil
-	classPanel.Visible = picking or open == "Class"
-	classTitle.Text = if picking then "" else "직업 선택"
-	startButton.Visible = not picking
-	closeClass.Visible = not picking
+	-- 개인전에서 쓰러지면 다시 나올 때까지 직업을 바꿀 수 있습니다
+	local respawnAt = if phase == "Fight" then player:GetAttribute("RespawnAt") else nil
+	classPanel.Visible = picking or respawnAt ~= nil or open == "Class"
+	classTitle.Text = if picking then ""
+		elseif respawnAt then math.max(0, math.ceil(respawnAt - Workspace:GetServerTimeNow())) .. "초 뒤에 다시 나와요. 직업을 바꿀 수 있어요"
+		else "직업 선택"
+	startButton.Visible = open == "Class"
+	closeClass.Visible = open == "Class"
 	if classPanel.Visible then
 		local recId = Items.TrialDefaults[picked]
 		local recItem = recId and Items.ById[recId]
@@ -292,7 +296,7 @@ function Menu.update(state: Instance?)
 	pause.Visible = Menu.paused and not practice and not adventure
 	pauseButton.Visible = inMatch and not Menu.paused and not down and phase ~= "Vote" and phase ~= "Loading"
 	if pause.Visible then
-		pauseText.Text = if state and (state:GetAttribute("Size") or 1) > 1 then "지금 나가면 우리 팀이 불리해져요" else "지금 나가면 상대가 승리해요"
+		pauseText.Text = if mode == "FFA" then "지금 나가면 순위 보상을 받지 못해요" elseif state and (state:GetAttribute("Size") or 1) > 1 then "지금 나가면 우리 팀이 불리해져요" else "지금 나가면 상대가 승리해요"
 	end
 end
 

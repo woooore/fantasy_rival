@@ -43,10 +43,6 @@ function actions.Pick(player: Player, class: any)
 	end
 end
 
-function actions.Map(player: Player, map: any)
-	Lobby.maps[player] = if type(map) == "string" and table.find(Config.MapOrder, map) then map else nil
-end
-
 function actions.VoteMap(player: Player, map: any)
 	Match.vote(player, map)
 end
@@ -172,7 +168,7 @@ function actions.Gems(player: Player, id: any)
 end
 
 -- 액션별로 과도한 연타만 막아 서로 다른 버튼 클릭이 씹히지 않게 합니다
-local INSTANT = { Pick = true, Map = true, VoteMap = true, Equip = true, Trial = true }
+local INSTANT = { Pick = true, VoteMap = true, Equip = true, Trial = true }
 local lastAction: { [Player]: { [string]: number } } = {}
 Remotes.Lobby.OnServerEvent:Connect(function(player, name, value)
 	local action = type(name) == "string" and actions[name]
@@ -222,7 +218,6 @@ Players.PlayerRemoving:Connect(function(player)
 	Practice.leave(player)
 	Party.forget(player)
 	Lobby.picks[player] = nil
-	Lobby.maps[player] = nil
 	lastAction[player] = nil
 	Profile.release(player)
 end)

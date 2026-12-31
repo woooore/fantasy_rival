@@ -93,4 +93,6 @@ def check(name,out):
             if 0<=Y[i]<Hh-hh and 0<=X[i]<W-w: im[Y[i]:Y[i]+hh,X[i]:X[i]+w]=C[i]
         if name not in("Snow","Desert"): pass
         Image.fromarray(im).save(os.path.join(out,name+".png"))
-for name in SPOTS: check(name,sys.argv[1] if len(sys.argv)>1 else None)
+    return seen,solid,swim,(HX,HZ,NX,NY,NZ)
+if __name__=="__main__":
+    for name in SPOTS: check(name,sys.argv[1] if len(sys.argv)>1 else None)

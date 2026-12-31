@@ -251,6 +251,8 @@ end
 local function damage(attacker, weapon: string, target, amount: number, from: Vector3, kind: string): boolean
 	if not target.match.live or not Combat.isAlive(target) then
 		return false
+	elseif (target.safeUntil or 0) > now() then
+		return true -- 개인전에서 막 나온 사람은 막은 것처럼 기절이나 감속도 받지 않습니다
 	end
 	amount *= (attacker and attacker.dmgMul or 1)
 	local blocked = false
@@ -289,6 +291,9 @@ local function damage(attacker, weapon: string, target, amount: number, from: Ve
 		target.hum.Health -= amount
 		if target.hum.Health <= 0 then
 			fx(target, "Kill", who(attacker), who(target), weapon)
+			if target.match.onKill then
+				target.match.onKill(attacker, target)
+			end
 			if attacker and attacker.finisher then
 				fx(target, "Finisher", target.root.Position, attacker.finisher)
 			end

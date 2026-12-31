@@ -1,12 +1,11 @@
--- 맵 고르기 줄. 화면마다 독립된 선택 상태를 가질 수도 있고, 서버에 선호 맵을 보낼 수도 있습니다
+-- 연습 화면의 맵 고르기 줄
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Ui = require(script.Parent.Ui)
-local Remote = ReplicatedStorage.Remotes.Lobby
 
 local MapPicker = {}
 
-function MapPicker.new(parent: Instance, y: number, width: number, height: number, x: number, syncServer: boolean?)
+function MapPicker.new(parent: Instance, y: number, width: number, height: number, x: number)
 	local chosen = "Random"
 	local cards = {}
 	local function paint()
@@ -29,9 +28,6 @@ function MapPicker.new(parent: Instance, y: number, width: number, height: numbe
 			BackgroundColor3 = color, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.5,
 		}, function()
 			chosen = id
-			if syncServer then
-				Remote:FireServer("Map", id)
-			end
 			paint()
 		end)
 		local stroke = Ui.make("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, button)

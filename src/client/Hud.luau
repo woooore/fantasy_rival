@@ -1,4 +1,5 @@
 -- 전투 화면: 체력, 기술 대기시간, 점수판, 조준점
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -40,6 +41,30 @@ for side = 1, 2 do
 		round(pip, 3)
 		pips[side][i] = pip
 	end
+end
+
+-- 개인전 순위표 (왼쪽 위)
+local board = make("Frame", { Position = UDim2.fromOffset(20, 70), Size = UDim2.fromOffset(230, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = INK, BackgroundTransparency = 0.3, BorderSizePixel = 0, Visible = false }, gui)
+round(board, 10)
+scaled(board)
+make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, board)
+make("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8), PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, board)
+local boardRows = {}
+for i = 1, Config.FreeForAll.Players do
+	local row = make("Frame", { LayoutOrder = i, Size = UDim2.new(1, 0, 0, 26), BackgroundTransparency = 1 }, board)
+	boardRows[i] = {
+		frame = row,
+		name = text(row, { Size = UDim2.new(1, -40, 1, 0), TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd }),
+		kills = text(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, 36, 1, 0), TextSize = 17, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Right }),
+	}
+end
+local boardText, boardList = "", {}
+local function readBoard(state: Instance)
+	local raw = state:GetAttribute("Board") or "[]"
+	if raw ~= boardText then
+		boardText, boardList = raw, HttpService:JSONDecode(raw)
+	end
+	return boardList
 end
 
 local banner = text(gui, {
@@ -177,16 +202,34 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 	local left = if state then math.max(0, (state:GetAttribute("EndsAt") or 0) - t) else 0
 	top.Visible = state ~= nil and phase ~= "Loading" and phase ~= "Vote"
 	local message = ""
+	board.Visible = top.Visible and state ~= nil and state:GetAttribute("Mode") == "FFA" and phase ~= "Pick"
 	if state and top.Visible then
 		local mine = player:GetAttribute("MatchTeam")
 		local mode = state:GetAttribute("Mode")
 		local practice = mode == "Practice"
 		local adventure = mode == "Adventure"
+		local ffa = mode == "FFA"
+		local list = if ffa then readBoard(state) else {}
+		local myKills = 0
+		for i, row in boardRows do
+			local info = list[i]
+			row.frame.Visible = info ~= nil
+			if info then
+				local me = info.team == mine
+				myKills = if me then info.kills else myKills
+				row.name.Text = i .. ". " .. info.name
+				row.kills.Text = tostring(info.kills)
+				row.name.TextColor3 = if me then GOLD else PAPER
+				row.kills.TextColor3 = row.name.TextColor3
+			end
+		end
 		local targets = state:GetAttribute("Foe") == "Target"
 		local ch = adventure and AdventureConfig.Chapters[state:GetAttribute("Chapter") or 1]
 		for side, label in { leftName, rightName } do
 			local name = state:GetAttribute("N" .. side) or ""
-			if adventure then
+			if ffa then
+				name = if side == 1 then "내 처치  " .. myKills .. " / " .. Config.FreeForAll.KillsToWin elseif list[1] then "1등  " .. list[1].name else ""
+			elseif adventure then
 				name = if side == 1 then (if ch then ch.Name else "솔로 모험") else "남은 적  " .. (state:GetAttribute("EnemiesLeft") or 0) .. "마리"
 			elseif practice then
 				name = if targets then (if side == 1 then "과녁 연습" else "") elseif side == 1 then "쓰러뜨린 봇  " .. (state:GetAttribute("Kills") or 0) else "내가 쓰러짐  " .. (state:GetAttribute("Deaths") or 0)
@@ -199,16 +242,16 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 				end
 			end
 			label.Text = name
-			label.TextColor3 = if side == mine then GOLD else PAPER
+			label.TextColor3 = if side == (if ffa then 1 else mine) then GOLD else PAPER
 		end
 		clock.Text = if adventure then (state:GetAttribute("Wave") or 1) .. "/" .. (state:GetAttribute("TotalWaves") or 3)
 			elseif practice then "연습"
 			elseif left > 0 then tostring(math.ceil(left))
 			else "–"
-		roundText.Text = if adventure then "웨이브" elseif practice then (if touch then "" else "M: 바꾸기") else (state:GetAttribute("Round") or 1) .. "라운드"
+		roundText.Text = if ffa then "개인전" elseif adventure then "웨이브" elseif practice then (if touch then "" else "M: 바꾸기") else (state:GetAttribute("Round") or 1) .. "라운드"
 		for side = 1, 2 do
 			for i, pip in pips[side] do
-				pip.Visible = not practice and not adventure
+				pip.Visible = not practice and not adventure and not ffa
 				pip.BackgroundColor3 = if i <= (state:GetAttribute("S" .. side) or 0) then GOLD else Ui.LINE
 			end
 		end
@@ -217,6 +260,10 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 			message = tostring(math.max(1, math.ceil(left)))
 		elseif phase == "MatchEnd" then
 			local gold = state:GetAttribute("Gold" .. player.UserId) or 0
+			local rank = state:GetAttribute("Rank" .. player.UserId)
+			if rank and rank > 1 then
+				message ..= "  나는 " .. rank .. "등"
+			end
 			if gold > 0 then
 				message ..= "  +" .. gold .. "골드"
 			end

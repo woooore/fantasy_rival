@@ -9,7 +9,6 @@ local Remotes = ReplicatedStorage.Remotes
 
 local Lobby = {}
 Lobby.picks = {} :: { [Player]: string }
-Lobby.maps = {} :: { [Player]: string } -- 고른 맵. 없으면 무작위
 Lobby.spawning = {} :: { [Player]: boolean } -- 캐릭터를 불러오는 중에는 대전을 시작하지 않습니다
 
 local function inMatch(player: Player): boolean
@@ -63,21 +62,30 @@ local function write(part: BasePart, title: string, note: string?)
 	board.PixelsPerStud = math.min(60, 800 / part.Size.X) -- 자동 크기 글씨는 100픽셀까지만 커져서 큰 판은 성기게 그립니다
 	board.LightInfluence = 0
 	board.Brightness = 1.4
-	local function line(text: string, y: number, height: number, color: Color3, wrapped: boolean)
+	local function line(text: string, y: number, height: number, color: Color3)
 		local label = Instance.new("TextLabel")
 		label.BackgroundTransparency = 1
 		label.Position = UDim2.fromScale(0.05, y)
 		label.Size = UDim2.fromScale(0.9, height)
 		label.Font = Enum.Font.GothamBlack
+		label.TextWrapped = true
 		label.TextScaled = true
-		label.TextWrapped = wrapped
 		label.TextColor3 = color
 		label.Text = text
 		label.Parent = board
+		return label
 	end
-	line(title, 0.05, if note then 0.5 else 0.9, Color3.new(1, 1, 1), false)
+	-- 제목은 한 줄로 가장 크게. 줄바꿈 없이 자동 크기를 쓰면 글씨가 아주 작아져서 크기를 직접 계산합니다
+	local wide = 0
+	for _, code in utf8.codes(title) do
+		wide += if code == 32 then 0.35 elseif code < 128 then 0.75 else 1
+	end
+	local height = if note then 0.5 else 0.9
+	local top = line(title, 0.05, height, Color3.new(1, 1, 1))
+	top.TextScaled, top.TextWrapped = false, false
+	top.TextSize = math.min(100, part.Size.Y * board.PixelsPerStud * height * 0.85, part.Size.X * board.PixelsPerStud * 0.88 / wide)
 	if note then
-		line(note, 0.6, 0.3, Color3.fromRGB(150, 225, 255), true)
+		line(note, 0.6, 0.3, Color3.fromRGB(150, 225, 255))
 	end
 	board.Parent = part
 end
@@ -138,7 +146,7 @@ function Lobby.setup()
 	local lobby = Workspace:WaitForChild("Lobby")
 	local gates = {
 		{ "Practice", "혼자 연습", "봇 또는 과녁", "연습하기" },
-		{ "PVP", "플레이어와 대전", "투표로 맵 결정", "대전하기" },
+		{ "PVP", "플레이어와의 대결", "1대1 · 팀전 · 개인전", "대결하기" },
 		{ "RPG", "솔로 모험", "직업 퀘스트와 각성", "모험하기" },
 	}
 	for _, gate in gates do

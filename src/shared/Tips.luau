@@ -14,10 +14,16 @@ Tips.General = {
 }
 
 Tips.PVP = {
-	"PVP 시작 전 맵 투표에서는 플레이어들이 투표한 맵들 중에서 무작위 추첨으로 전장이 결정됩니다!",
+	"대결에 들어가면 7초 동안 맵 투표를 해요. 표가 많은 맵일수록 잘 뽑혀요!",
 	"라운드 사이마다 상대 팀 조합을 보고 내 직업을 자유롭게 바꿀 수 있습니다.",
 	"팀전(3대3~5대5)에서 인원이 모자라면 대기열 상단의 '봇으로 채워 시작'으로 바로 출발할 수 있습니다.",
 	"도적의 그림자 질주(Q)가 켜진 동안 벽을 향해 달리면 높은 성벽과 지붕도 타고 올라갑니다!",
+}
+
+Tips.FFA = {
+	"개인전에서는 나를 뺀 모두가 적이에요. 다른 사람끼리 싸울 때 끼어들어 보세요!",
+	"개인전에서 쓰러지면 다시 나오기 전에 직업을 바꿀 수 있어요.",
+	"다시 나온 직후에는 잠깐 피해를 받지 않아요.",
 }
 
 Tips.Practice = {
@@ -36,7 +42,7 @@ local rng = Random.new()
 
 function Tips.pick(mode: string?): string
 	local pool = table.clone(Tips.General)
-	local extra = if mode == "Adventure" then Tips.Adventure elseif mode == "Practice" then Tips.Practice else Tips.PVP
+	local extra = if mode == "Adventure" then Tips.Adventure elseif mode == "Practice" then Tips.Practice elseif mode == "FFA" then Tips.FFA else Tips.PVP
 	for _, tip in extra do
 		table.insert(pool, tip)
 	end

@@ -26,7 +26,7 @@ make("UIStroke", { Color = GOLD, Thickness = 2 }, frame)
 local header = text(frame, { Position = UDim2.fromOffset(28, 22), Size = UDim2.new(1, -56, 0, 36), TextSize = 30, Font = Enum.Font.GothamBlack, TextColor3 = GOLD })
 text(frame, {
 	Position = UDim2.fromOffset(28, 62), Size = UDim2.new(1, -56, 0, 26), TextSize = 16, Font = Enum.Font.GothamMedium, TextColor3 = MUTED,
-	Text = "원하는 전장을 고르세요! 참가자들이 투표한 맵들 중에서 무작위 추첨으로 결정됩니다.",
+	Text = "맵을 눌러 투표하세요. 시간이 끝나면 투표된 맵 중에서 하나를 뽑아요. 표가 많을수록 잘 뽑혀요.",
 })
 
 local cards = {}
@@ -60,7 +60,7 @@ function VotePanel.update(state: Instance?)
 		return
 	end
 	local remain = math.max(0, math.ceil((state:GetAttribute("EndsAt") or 0) - Workspace:GetServerTimeNow()))
-	header.Text = string.format("전장 맵 투표  ·  %d초", remain)
+	header.Text = string.format("어느 맵에서 싸울까요?  %d초", remain)
 	local ok, counts = pcall(function()
 		return HttpService:JSONDecode(state:GetAttribute("Votes") or "{}")
 	end)

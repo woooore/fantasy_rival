@@ -5,9 +5,19 @@ Config.Match = {
 	WinsNeeded = 3, -- 먼저 3라운드 이기면 승리
 	MaxRounds = 7,
 	RoundTime = 100,
-	VoteTime = 8, -- 시작 전 맵 투표 시간
+	VoteTime = 7, -- 입장한 뒤 맵 투표 시간
 	PickTime = 8, -- 라운드 사이 직업 변경 시간
 	Countdown = 3,
+}
+
+-- 개인전: 모두가 서로 적. 쓰러져도 잠시 뒤 다시 나옵니다
+Config.FreeForAll = {
+	Players = 6, -- 사람이 모자라면 이 수까지 봇으로 채움
+	KillsToWin = 10, -- 먼저 이만큼 쓰러뜨리면 승리
+	Time = 180,
+	Respawn = 4,
+	Protect = 1.5, -- 다시 나온 직후 피해를 안 받는 시간
+	GatherTime = 20, -- 두 명 이상 모이고 이만큼 지나면 봇을 채워 시작
 }
 
 Config.PracticeDownTimeout = 60 -- 연습 중 쓰러진 채 방치 시 대기실 복귀 시간(초)
@@ -18,6 +28,7 @@ Config.Economy = {
 	DailyGift = 100,
 	-- Round: 라운드 승리마다, Win: 최종 승리, Finish: 지거나 비겨도 끝까지 했을 때
 	PVP = { Round = 10, Win = 60, Finish = 20 },
+	FFA = { Kill = 3, Rank = { 50, 30, 20 }, Finish = 10 }, -- 개인전: 처치마다, 1~3등, 나머지
 	Practice = { Kill = 2 }, -- 연습에서 봇을 쓰러뜨릴 때마다
 }
 

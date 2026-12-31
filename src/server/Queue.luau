@@ -1,30 +1,20 @@
--- PVP 대기열. 인원수(1, 3, 4, 5)별로 파티 단위로 모아 두 팀을 만듭니다
+-- PVP 대기열. 인원수(1, 3, 4, 5)별로 파티 단위로 모아 두 팀을 만들고, 개인전("FFA")은 모두를 한 판에 넣습니다
 local Workspace = game:GetService("Workspace")
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
+local FreeForAll = require(script.Parent.FreeForAll)
 local Lobby = require(script.Parent.Lobby)
 local Match = require(script.Parent.Match)
 local Party = require(script.Parent.Party)
 
 local Queue = {}
-local rng = Random.new()
-type Entry = { players: { Player } }
-local waiting: { [number]: { Entry } } = { [1] = {}, [3] = {}, [4] = {}, [5] = {} }
+local FFA = "FFA"
+local NO_ARENA = "빈 투기장이 없어요. 잠시 후 다시 해 주세요"
+type Entry = { players: { Player }, at: number }
+local waiting: { [any]: { Entry } } = { [1] = {}, [3] = {}, [4] = {}, [5] = {}, [FFA] = {} }
 
--- 고른 맵들 중에서 하나를 뽑습니다. 모두 무작위면 전체 맵에서 뽑습니다
-function Queue.pickMap(leaders: { Player }): string
-	local votes = {}
-	for _, player in leaders do
-		if Lobby.maps[player] then
-			table.insert(votes, Lobby.maps[player])
-		end
-	end
-	local from = if #votes > 0 then votes else Config.MapOrder
-	return from[rng:NextInteger(1, #from)]
-end
-
-local function find(player: Player): (number?, number?)
+local function find(player: Player): (any, number?)
 	for size, entries in waiting do
 		for i, entry in entries do
 			if table.find(entry.players, player) then
@@ -37,7 +27,7 @@ end
 
 local function publishNotice()
 	local bestSize, bestCount, leaderName = nil, 0, ""
-	for _, size in { 1, 3, 4, 5 } do
+	for _, size in { 1, 3, 4, 5, FFA } :: { any } do
 		local entries = waiting[size]
 		local total = 0
 		for _, entry in entries do
@@ -52,7 +42,7 @@ local function publishNotice()
 	if bestSize then
 		ReplicatedStorage:SetAttribute("OpenQueueSize", bestSize)
 		ReplicatedStorage:SetAttribute("OpenQueueCount", bestCount)
-		ReplicatedStorage:SetAttribute("QueueNotice", string.format("%s님 등 %d명이 %d대%d 대전을 기다리고 있어요!", leaderName, bestCount, bestSize, bestSize))
+		ReplicatedStorage:SetAttribute("QueueNotice", string.format("%s님 등 %d명이 %s을 기다리고 있어요!", leaderName, bestCount, if bestSize == FFA then "개인전" else bestSize .. "대" .. bestSize .. " 대결"))
 	else
 		ReplicatedStorage:SetAttribute("OpenQueueSize", nil)
 		ReplicatedStorage:SetAttribute("OpenQueueCount", nil)
@@ -82,7 +72,7 @@ local function free(players: { Player }): boolean
 end
 
 function Queue.join(player: Player, size: any): string?
-	if type(size) ~= "number" or not waiting[size] then
+	if (type(size) ~= "number" and size ~= FFA) or not waiting[size] then
 		return nil
 	elseif not Party.isLeader(player) then
 		return "파티장만 시작할 수 있어요"
@@ -96,11 +86,11 @@ function Queue.join(player: Player, size: any): string?
 	end
 	if size == 1 and #members == 2 then
 		-- 둘이 파티면 서로 1대1
-		return if Match.start("PVP", { { members[1] }, { members[2] } }, 1, Queue.pickMap({ player })) then nil else "빈 투기장이 없어요. 잠시 후 다시 해 주세요"
-	elseif #members > size then
+		return if Match.start("PVP", { { members[1] }, { members[2] } }, 1) then nil else NO_ARENA
+	elseif size ~= FFA and #members > size then
 		return "파티가 " .. #members .. "명이라 " .. size .. "대" .. size .. "에는 들어갈 수 없어요"
 	end
-	table.insert(waiting[size], { players = members })
+	table.insert(waiting[size], { players = members, at = os.clock() })
 	for _, member in members do
 		member:SetAttribute("Queued", Workspace:GetServerTimeNow())
 		member:SetAttribute("QueueSize", size)
@@ -109,14 +99,8 @@ function Queue.join(player: Player, size: any): string?
 	return nil
 end
 
-local function launch(size: number, entries: { Entry }, a: { Player }, b: { Player }): boolean
-	local leaders = {}
-	for _, entry in entries do
-		table.insert(leaders, entry.players[1]) -- 맨 앞이 파티장
-	end
-	if not Match.start("PVP", { a, b }, size, Queue.pickMap(leaders)) then
-		return false
-	end
+-- 대전에 들어간 사람들을 대기열에서 뺍니다
+local function finish(size: any, entries: { Entry })
 	for _, entry in entries do
 		for _, player in entry.players do
 			player:SetAttribute("Queued", nil)
@@ -128,6 +112,29 @@ local function launch(size: number, entries: { Entry }, a: { Player }, b: { Play
 		end
 	end
 	publishNotice()
+end
+
+local function launch(size: number, entries: { Entry }, a: { Player }, b: { Player }): boolean
+	if not Match.start("PVP", { a, b }, size) then
+		return false
+	end
+	finish(size, entries)
+	return true
+end
+
+-- 개인전: 앞에서부터 자리가 되는 만큼 넣고 시작합니다. 빈자리는 봇이 채웁니다
+local function launchFree(entries: { Entry }): boolean
+	local used: { Entry }, players: { Player } = {}, {}
+	for _, entry in entries do
+		if free(entry.players) and #players + #entry.players <= Config.FreeForAll.Players then
+			table.insert(used, entry)
+			table.move(entry.players, 1, #entry.players, #players + 1, players)
+		end
+	end
+	if #players == 0 or not FreeForAll.start(players) then
+		return false
+	end
+	finish(FFA, used)
 	return true
 end
 
@@ -178,7 +185,11 @@ function Queue.step()
 		for _, entry in entries do
 			total += #entry.players
 		end
-		if total >= size * 2 then
+		if size == FFA then
+			if total >= Config.FreeForAll.Players or (total >= 2 and os.clock() - entries[1].at >= Config.FreeForAll.GatherTime) then
+				launchFree(entries)
+			end
+		elseif total >= size * 2 then
 			local a, b = split(entries, size)
 			if a and b then
 				local used = table.clone(a)
@@ -206,6 +217,9 @@ function Queue.fill(player: Player): string?
 			table.insert(order, entry)
 		end
 	end
+	if size == FFA then
+		return if launchFree(order) then nil else NO_ARENA
+	end
 	local used: { Entry } = {}
 	local teams: { { Player } } = { {}, {} }
 	for _, entry in order do
@@ -220,7 +234,7 @@ function Queue.fill(player: Player): string?
 		end
 	end
 	if #used == 0 or not launch(size, used, teams[1], teams[2]) then
-		return "빈 투기장이 없어요. 잠시 후 다시 해 주세요"
+		return NO_ARENA
 	end
 	return nil
 end

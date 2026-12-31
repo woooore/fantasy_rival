@@ -107,12 +107,12 @@ function Arenas.setMap(arena, map: string?)
 	return arena
 end
 
+-- map이 없으면 빈자리를 지금 맵 그대로 줍니다 (투표로 정한 뒤 setMap)
 function Arenas.acquire(map: string?)
-	local name = if map and templates:FindFirstChild(map) then map else "Castle"
 	-- 같은 맵이 비어 있으면 그대로 쓰고, 없으면 빈자리의 맵을 바꿉니다
 	local arena = nil
 	for _, other in pool do
-		if not other.busy and (not arena or other.map == name) then
+		if not other.busy and (not arena or other.map == map) then
 			arena = other
 		end
 	end
@@ -123,7 +123,7 @@ function Arenas.acquire(map: string?)
 		arena = { center = Vector3.new(SPACING * #pool, 0, 0) }
 		table.insert(pool, arena)
 	end
-	Arenas.setMap(arena, name)
+	Arenas.setMap(arena, map or arena.map)
 	arena.busy = true
 	return arena
 end

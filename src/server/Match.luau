@@ -45,6 +45,19 @@ function Match.vote(player: Player, mapId: any)
 	publishVotes(session)
 end
 
+function Match.isLeft(player: Player): boolean
+	return left[player] == true
+end
+
+-- 대기실에서 대전으로 옮깁니다
+function Match.enter(player: Player, id: string, team: number)
+	left[player] = nil
+	player:SetAttribute("RespawnAt", nil)
+	player:SetAttribute("MatchTeam", team)
+	player:SetAttribute("MatchId", id)
+	Match.removeCharacter(player)
+end
+
 function Match.leave(player: Player)
 	if player:GetAttribute("MatchId") then
 		left[player] = true
@@ -63,6 +76,7 @@ function Match.sendBack(player: Player, usedTrial: boolean?)
 		player:SetAttribute("MatchId", nil)
 		player:SetAttribute("MatchTeam", nil)
 		player:SetAttribute("VotedMap", nil)
+		player:SetAttribute("RespawnAt", nil)
 		Profile.endTrial(player, usedTrial == true)
 		task.spawn(Lobby.spawn, player)
 	end
@@ -73,6 +87,39 @@ function Match.removeCharacter(player: Player)
 		player.Character:Destroy()
 		player.Character = nil
 	end
+end
+
+-- 입장한 사람들이 맵을 고르고, 투표된 맵 중에서 하나를 뽑아 불러옵니다. 도중에 끝내야 하면 false
+function Match.voteMap(state: Folder, everyone: { Player }, arena, phase, check: () -> boolean): boolean
+	for _, p in everyone do
+		p:SetAttribute("VotedMap", nil)
+	end
+	local session = { state = state, choices = {} :: { [Player]: string } }
+	activeVotes[state.Name] = session
+	publishVotes(session)
+	phase("Vote", "", Config.Match.VoteTime)
+	local deadline = os.clock() + Config.Match.VoteTime
+	local going = check()
+	while going and os.clock() < deadline do
+		task.wait(0.1)
+		going = check()
+	end
+	activeVotes[state.Name] = nil
+	if not going then
+		return false
+	end
+	local ballots = {}
+	for _, p in everyone do
+		if session.choices[p] then
+			table.insert(ballots, session.choices[p])
+		end
+	end
+	local from = if #ballots > 0 then ballots else Config.MapOrder
+	Arenas.setMap(arena, from[rng:NextInteger(1, #from)])
+	state:SetAttribute("Center", arena.center)
+	state:SetAttribute("Map", arena.map)
+	phase("Loading", "결정된 맵: " .. Config.Maps[arena.map].Name, 1.6)
+	return true
 end
 
 local sendBack, removeCharacter = Match.sendBack, Match.removeCharacter
@@ -230,61 +277,7 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 	local reward = Config.Economy[mode]
 	local complete = true
 	local ok, err = pcall(function()
-		-- 1라운드 시작 전 사용자 맵 투표 (투표된 맵들 중에서 무작위 추첨)
-		local voteSession = { state = state, choices = {} :: { [Player]: string } }
-		for _, p in everyone do
-			if Lobby.maps[p] and table.find(Config.MapOrder, Lobby.maps[p]) then
-				voteSession.choices[p] = Lobby.maps[p]
-				p:SetAttribute("VotedMap", Lobby.maps[p])
-			else
-				p:SetAttribute("VotedMap", nil)
-			end
-		end
-		activeVotes[state.Name] = voteSession
-		publishVotes(voteSession)
-		phase("Vote", "전장 맵 투표! 투표된 맵 중에서 무작위로 정해집니다", rules.VoteTime)
-		local voteStart = os.clock()
-		local voteDeadline = voteStart + rules.VoteTime
-		local shortened = false
-		while os.clock() < voteDeadline do
-			if not check() then
-				complete = false
-				break
-			end
-			local votedCount = 0
-			for _, p in everyone do
-				if voteSession.choices[p] then
-					votedCount += 1
-				end
-			end
-			if not shortened and votedCount >= #everyone and os.clock() - voteStart > 1.2 then
-				shortened = true
-				voteDeadline = math.min(voteDeadline, os.clock() + 1.0)
-				state:SetAttribute("EndsAt", Workspace:GetServerTimeNow() + 1.0)
-			end
-			task.wait(0.1)
-		end
-		activeVotes[state.Name] = nil
-		if complete then
-			local ballots = {}
-			for _, p in everyone do
-				local pick = voteSession.choices[p]
-				if pick and table.find(Config.MapOrder, pick) then
-					table.insert(ballots, pick)
-				end
-			end
-			local chosenMap = if #ballots > 0
-				then ballots[rng:NextInteger(1, #ballots)]
-				else Config.MapOrder[rng:NextInteger(1, #Config.MapOrder)]
-			Arenas.setMap(arena, chosenMap)
-			state:SetAttribute("Center", arena.center)
-			state:SetAttribute("Map", arena.map)
-			phase("Loading", "결정된 전장: " .. Config.Maps[arena.map].Name, 1.6)
-			if not pause(1.6) then
-				complete = false
-			end
-		end
-
+		complete = Match.voteMap(state, everyone, arena, phase, check) and pause(1.6)
 		for round = 1, rules.MaxRounds do
 			if not complete then
 				break
@@ -357,8 +350,8 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 	Combat.endMatch(match)
 end
 
-function Match.start(mode: string, lineup: { { Player } }, size: number, map: string): boolean
-	local arena = Arenas.acquire(map)
+function Match.start(mode: string, lineup: { { Player } }, size: number): boolean
+	local arena = Arenas.acquire()
 	if not arena then
 		return false
 	end
@@ -382,10 +375,7 @@ function Match.start(mode: string, lineup: { { Player } }, size: number, map: st
 		}
 		for _, player in players do
 			table.insert(all, player)
-			left[player] = nil
-			player:SetAttribute("MatchTeam", t)
-			player:SetAttribute("MatchId", state.Name)
-			removeCharacter(player)
+			Match.enter(player, state.Name, t)
 		end
 	end
 	task.spawn(function()
