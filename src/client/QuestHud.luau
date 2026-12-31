@@ -1,6 +1,7 @@
 -- 모험 중 왼쪽 위의 퀘스트 안내와, 다음에 갈 곳을 가리키는 표시
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
+local QuestPath = require(script.Parent.QuestPath)
 local Ui = require(script.Parent.Ui)
 local LEFT, TOP = Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
 
@@ -32,6 +33,7 @@ function QuestHud.update(state: Instance?, root: BasePart?)
 	frame.Visible = on
 	local target = if on and state then state:GetAttribute("Guide") else nil
 	board.Enabled = false
+	QuestPath.update(target, root)
 	if not on or not state then
 		return
 	end

@@ -201,5 +201,6 @@ def build():
     for n, x in (("Spawn1",-4),("Spawn2",4)): part(n, [x,G+.05,14], [5,.1,5], [.45,.75,1], "Neon", CanCollide=False, CanQuery=False, Transparency=.5)
     edges(HALF, HALF)
     data = {"npcs":npcs, "herds":herds, "picks":picks, "water":WATER, "places":{k:{"name":n, "at":[x, round(land.y(x,z),1), z]} for k, (n,(x,z)) in PLACES.items()}}
+    data["places"]["Lake"]["at"] = [-80, 2.3, -6]     # 호수 한가운데 바닥 대신 선착장으로 안내합니다
     json.dump(data, open(os.path.join(GROUND_DIR, "..", "village.json"), "w", encoding="utf8"), ensure_ascii=False, separators=(",",":"))
     m.save("Village")

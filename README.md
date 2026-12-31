@@ -39,6 +39,6 @@
 - 무기·방패·처치 연출 3D 외형: `src/shared/Cosmetics.luau`, 투사체·처치 VFX: `src/client/Effects.luau`, `src/client/ShotSkins.luau`
 - 전투 판정·모험 전용 기술: `src/server/Combat.luau`
 - PVP 진행·실시간 맵 투표: `src/server/Match.luau`, `src/client/VotePanel.luau`
-- 솔로 모험 진행: `src/server/Adventure.luau`, 몬스터: `src/server/Creatures.luau`, 화면: `src/client/AdventurePanel.luau`, `Talk.luau`(대화), `QuestHud.luau`(길 안내)
+- 솔로 모험 진행: `src/server/Adventure.luau`, 몬스터: `src/server/Creatures.luau`, 화면: `src/client/AdventurePanel.luau`, `Talk.luau`(대화), `QuestHud.luau`(퀘스트 안내), `QuestPath.luau`(바닥 화살표)
 - 맵 생성·검증 스크립트: `python tools/make_map.py`, `python tools/check_map.py`, 개인전 시작 자리 `python tools/make_spawns.py`
 - 모험 마을과 NPC·몬스터 자리: `tools/village.py` (make_map.py가 함께 실행)

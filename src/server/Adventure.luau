@@ -38,6 +38,13 @@ local function world(s, at): Vector3
 	return s.arena.center + Vector3.new(at[1], at[2], at[3])
 end
 
+-- 그 자리의 실제 바닥. 지형 높이가 계산과 조금 달라도 묻히거나 뜨지 않게 합니다
+local function onGround(s, at): Vector3
+	local position = world(s, at)
+	local hit = Workspace:Raycast(position + Vector3.new(0, 5, 0), Vector3.new(0, -20, 0), Combat.mapParams)
+	return if hit then hit.Position else position
+end
+
 local function flatDistance(a: Vector3, b: Vector3): number
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
 end
@@ -148,7 +155,10 @@ local function placeVillagers(s)
 		end
 		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
 		root.Anchored = true
-		local position = world(s, at) + Vector3.new(0, 3, 0)
+		model.PrimaryPart = root -- 자리를 정할 때 머리가 아니라 몸통을 기준으로
+		local foot = model:FindFirstChild("LeftFoot") :: BasePart?
+		local height = if foot then root.Position.Y - foot.Position.Y + foot.Size.Y / 2 else 3
+		local position = onGround(s, at) + Vector3.new(0, math.clamp(height, 2, 4), 0)
 		model:PivotTo(CFrame.lookAt(position, position + Vector3.new(at[4], 0, at[5])))
 		model.Parent = s.folder
 		billboard(root, 4.2, UDim2.fromOffset(200, 40), info.Name .. "\n" .. info.Role, 15, Color3.new(1, 1, 1))
@@ -207,7 +217,7 @@ local function placePicks(s, goal, count: number)
 		part.Material = Enum.Material.Neon
 		part.Anchored = true
 		part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
-		part.CFrame = CFrame.new(world(s, at) + Vector3.new(0, info.Size.Y / 2 + 0.8, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6), 0.15)
+		part.CFrame = CFrame.new((if goal.At == "Lake" then world(s, at) else onGround(s, at)) + Vector3.new(0, info.Size.Y / 2 + 0.8, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6), 0.15)
 		local sparkle = Instance.new("ParticleEmitter")
 		sparkle.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 		sparkle.Color = ColorSequence.new(info.Color)
