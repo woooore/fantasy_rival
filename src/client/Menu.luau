@@ -18,6 +18,7 @@ local Ui = require(script.Parent.Ui)
 local VotePanel = require(script.Parent.VotePanel)
 local Welcome = require(script.Parent.Welcome)
 local Wheel = require(script.Parent.Wheel)
+local GemShop = require(script.Parent.GemShop)
 local Remote = ReplicatedStorage.Remotes.Lobby
 local player = Players.LocalPlayer
 
@@ -81,9 +82,14 @@ menuButton(side, 132, 200, "Bot", "봇전")
 menuButton(side, 198, 200, "Target", "과녁 연습")
 local style = column(Vector2.new(1, 0), UDim2.new(1, -20, 0, 64), 220, 302)
 local purse = text(style, {
-	Size = UDim2.fromOffset(220, 44), BackgroundTransparency = 0.15, BackgroundColor3 = INK, TextColor3 = GOLD, TextSize = 20, Font = Enum.Font.GothamBlack,
+	Size = UDim2.fromOffset(168, 44), BackgroundTransparency = 0.15, BackgroundColor3 = INK, TextColor3 = GOLD, TextScaled = true, Font = Enum.Font.GothamBlack,
 })
 round(purse, 10)
+make("UITextSizeConstraint", { MaxTextSize = 18 }, purse)
+make("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, purse)
+button(style, { Position = UDim2.fromOffset(174, 0), Size = UDim2.fromOffset(46, 44), Text = "+", TextSize = 30, BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1) }, function()
+	GemShop.open() -- 보석 사기
+end)
 for i, item in { { "Class", "직업" }, { "Shop", "상점" }, { "Draw", "뽑기" } } do
 	menuButton(style, 54 + (i - 1) * 62, 220, item[1], item[2])
 end
@@ -172,9 +178,7 @@ Welcome.onFight = function()
 	pick("Warrior")
 	show("Bot")
 end
-Shop.gems = function()
-	show("Draw")
-end
+Shop.gems = GemShop.open
 Pvp.onClose = Shop.close
 Pvp.toast = Menu.toast
 Practice.onPick = pick
@@ -297,6 +301,7 @@ function Menu.update(state: Instance?)
 	Shop.update()
 	Draw.update(open == "Draw")
 	Wheel.update(open == "Wheel", inMatch)
+	GemShop.update(inMatch)
 	Pvp.update(open == "PVP", inMatch)
 
 	local mode = state and state:GetAttribute("Mode")

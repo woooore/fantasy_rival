@@ -22,7 +22,7 @@ local Shop = {}
 function Shop.robux(price: number): string
 	return utf8.char(0xE002) .. " " .. price .. " 로벅스"
 end
-Shop.gems = function() end -- 보석 사기 화면 열기 (Menu에서 연결)
+Shop.gems = function(_price: number?) end -- 보석 사기 창 열기 (Menu에서 연결). price: 사려던 물건의 보석 가격
 Shop.onPickClass = function(_class: string) end
 
 local function decode(name: string): any
@@ -238,7 +238,7 @@ local action = button(frame, { Position = UDim2.fromOffset(28, 472), Size = UDim
 		return
 	end
 	if not owns(selected, mineNow) and selected.Gems and (player:GetAttribute("Gems") or 0) < selected.Gems then
-		Shop.gems()
+		Shop.gems(selected.Gems)
 		return
 	end
 	Remote:FireServer(if owns(selected, mineNow) then "Equip" else "Buy", selected.Id)
@@ -341,7 +341,7 @@ for i, info in { { "All", "전체" }, { "Pass", "로벅스" }, { "Gems", "보석
 		filter = info[1]
 	end)
 end
-local charge = button(frame, { Position = UDim2.fromOffset(880, 164), Size = UDim2.fromOffset(132, 32), Text = "보석 충전", TextSize = 15, BackgroundColor3 = Color3.fromRGB(110, 205, 255) }, function()
+local charge = button(frame, { Position = UDim2.fromOffset(880, 164), Size = UDim2.fromOffset(132, 32), Text = "보석 사기", TextSize = 15, BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1) }, function()
 	Shop.gems()
 end)
 
@@ -405,7 +405,7 @@ local offerBuy = button(offerFrame, { Position = UDim2.fromOffset(34, 286), Size
 	end
 	offerFrame.Visible = false
 	if offerItem.Gems and (player:GetAttribute("Gems") or 0) < offerItem.Gems then
-		Shop.gems()
+		Shop.gems(offerItem.Gems)
 	else
 		Remote:FireServer("Buy", offerItem.Id)
 	end
@@ -552,7 +552,7 @@ function Shop.update()
 	local afford = if selected.QuestReward then false elseif selected.Gold then gold >= selected.Gold elseif selected.Gems then gems >= selected.Gems else true
 	action.Text = Ui.t(if on then (if selected.Slot == "Weapon" then "장착 중" else "벗기")
 		elseif has then "장착하기"
-		elseif selected.Gems and gems < selected.Gems then priceText(selected) .. " (보석 충전)"
+		elseif selected.Gems and gems < selected.Gems then priceText(selected) .. " (보석 사기)"
 		else priceText(selected))
 	action.BackgroundColor3 = if on then GREEN elseif has then PAPER elseif afford or selected.Gems then GOLD else LINE
 	action.TextColor3 = if has or afford or selected.Gems then INK else MUTED

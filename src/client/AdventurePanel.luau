@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AdventureConfig = require(ReplicatedStorage.Shared.AdventureConfig)
 local Config = require(ReplicatedStorage.Shared.Config)
+local GemShop = require(script.Parent.GemShop)
 local Ui = require(script.Parent.Ui)
 local Remote = ReplicatedStorage.Remotes.Lobby
 local player = Players.LocalPlayer
@@ -20,6 +21,15 @@ local LEFT, RIGHT, TOP = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right, En
 local Panel = {}
 Panel.onPick = function(_class: string) end
 Panel.onClose = function() end
+
+-- 보석이 모자라면 보석 사기 창을 열고 false
+local function afford(price: number): boolean
+	local enough = (player:GetAttribute("Gems") or 0) >= price
+	if not enough then
+		GemShop.open(price)
+	end
+	return enough
+end
 
 local pickedClass = "Warrior"
 
@@ -112,7 +122,9 @@ local instantButton = button(pages.Skills, {
 	Position = UDim2.fromOffset(452, BOTTOM), Size = UDim2.fromOffset(280, 64), TextSize = 17, TextWrapped = true, BackgroundColor3 = GEM, TextColor3 = INK,
 	Text = "보석 " .. AdventureConfig.InstantAwakeGems .. "개로\n두 기술 바로 배우기",
 }, function()
-	Remote:FireServer("BuyAwake", pickedClass)
+	if afford(AdventureConfig.InstantAwakeGems) then
+		Remote:FireServer("BuyAwake", pickedClass)
+	end
 end)
 
 ---------------------------------------------------------------- 쓰러졌을 때
@@ -127,7 +139,9 @@ text(downFrame, { Position = UDim2.fromOffset(24, 18), Size = UDim2.new(1, -48, 
 text(downFrame, { Position = UDim2.fromOffset(24, 56), Size = UDim2.new(1, -48, 0, 40), Text = "퀘스트 진행은 그대로 남아 있어요. 마을에서 깨어나면 싸우던 보스는 체력을 회복해요.", TextSize = 14, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextWrapped = true })
 local function reviveButton(x: number, y: number, width: number, words: string, how: string, color: Color3)
 	button(downFrame, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(width, 54), TextSize = 17, BackgroundColor3 = color, TextColor3 = INK, Text = words }, function()
-		Remote:FireServer("AdventureRevive", how)
+		if how ~= "Gems" or afford(AdventureConfig.ReviveGems) then
+			Remote:FireServer("AdventureRevive", how)
+		end
 	end)
 end
 reviveButton(28, 106, 404, "마을에서 깨어나기 (무료)", "Village", PAPER)

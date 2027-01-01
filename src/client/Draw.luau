@@ -1,8 +1,7 @@
--- 뽑기 화면: 왼쪽은 결과와 버튼, 오른쪽은 모든 물건의 확률
--- 로블록스 규칙: 유료 뽑기는 사기 전에 나올 수 있는 물건과 확률을 모두 보여 줘야 합니다
+-- 뽑기 화면: 왼쪽은 나오는 스킨과 결과, 오른쪽은 뽑기와 보석 사기 단추
+-- 로블록스 규칙: 유료 뽑기는 뽑기 전에 확률이 보여야 합니다. 등급 확률은 늘 보이고, 물건마다의 확률은 '확률 자세히 보기'로 엽니다
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -15,27 +14,33 @@ local player = Players.LocalPlayer
 local make, round, text, button = Ui.make, Ui.round, Ui.text, Ui.button
 local INK, PAPER, GOLD, MUTED, LINE = Ui.INK, Ui.PAPER, Ui.GOLD, Ui.MUTED, Ui.LINE
 local GEM = Color3.fromRGB(110, 205, 255)
+local PINK = Color3.fromRGB(240, 88, 165)
 local CARD = Color3.fromRGB(38, 35, 47)
 local LEFT = Enum.TextXAlignment.Left
 
 local Draw = {}
 Draw.close = function() end
 
-local small = Ui.touch -- 휴대폰에서는 창을 작게 짜서 그만큼 크게 키우고, 확률표는 단추로 엽니다
-local showOdds = not small
+local showOdds = false -- 확률표를 펼쳤는지
 local gui = Ui.screen("Draw", 6)
-local frame = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = if small then UDim2.fromOffset(840, 474) else UDim2.fromOffset(1040, 620), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, gui)
+local frame = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(840, 474), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, gui)
 round(frame, 14)
 Ui.panel(frame)
-text(frame, { Position = UDim2.fromOffset(28, 18), Size = UDim2.fromOffset(300, 38), Text = "행운 뽑기", TextSize = 28, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = LEFT })
-local purse = text(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -130, 0, 20), Size = UDim2.fromOffset(400, 38), TextColor3 = PAPER, TextSize = 20, TextXAlignment = Enum.TextXAlignment.Right })
-button(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0, 20), Size = UDim2.fromOffset(84, 38), Text = "닫기", TextSize = 16, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
+text(frame, { Position = UDim2.fromOffset(24, 14), Size = UDim2.fromOffset(300, 38), Text = "행운 뽑기", TextSize = 28, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = LEFT })
+local purse = text(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -126, 0, 14), Size = UDim2.fromOffset(360, 38), TextColor3 = PAPER, TextSize = 20, TextXAlignment = Enum.TextXAlignment.Right })
+button(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0, 14), Size = UDim2.fromOffset(84, 38), Text = "닫기", TextSize = 16, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
 	Draw.close()
 end)
 
+-- 뽑는 화면과 확률표를 번갈아 보여 줍니다
+local function page(): Frame
+	return make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, frame)
+end
+local main, oddsPage = page(), page()
+
 ---------------------------------------------------------------- 결과 카드
-local header = text(frame, { Position = UDim2.fromOffset(28, 70), Size = UDim2.fromOffset(500, 26), TextSize = 17, TextXAlignment = LEFT, TextColor3 = MUTED })
-local grid = make("Frame", { Position = UDim2.fromOffset(28, 96), Size = UDim2.fromOffset(500, 290), BackgroundTransparency = 1 }, frame)
+local header = text(main, { Position = UDim2.fromOffset(24, 60), Size = UDim2.fromOffset(500, 24), TextSize = 17, TextXAlignment = LEFT, TextColor3 = MUTED })
+local grid = make("Frame", { Position = UDim2.fromOffset(24, 88), Size = UDim2.fromOffset(500, 302), BackgroundTransparency = 1 }, main)
 local showId = 0
 
 local function card(index: number, item, note: string, delay: number, id: number)
@@ -81,7 +86,7 @@ end
 
 -- 서버가 뽑은 결과를 보여 줍니다
 function Draw.drawn(results: any)
-	showOdds = not small
+	showOdds = false
 	local id = reset("뽑기 결과")
 	for i, result in results do
 		local item = Items.ById[result.id]
@@ -93,41 +98,48 @@ function Draw.drawn(results: any)
 end
 
 ---------------------------------------------------------------- 전설 확정 천장 게이지
-local pityBack = make("Frame", { Position = UDim2.fromOffset(28, 392), Size = UDim2.fromOffset(500, 20), BackgroundColor3 = CARD, BorderSizePixel = 0 }, frame)
+local pityBack = make("Frame", { Position = UDim2.fromOffset(24, 396), Size = UDim2.fromOffset(500, 22), BackgroundColor3 = CARD, BorderSizePixel = 0 }, main)
 round(pityBack, 6)
 local pityFill = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = GOLD, BorderSizePixel = 0 }, pityBack)
 round(pityFill, 6)
 local pityText = text(pityBack, { Size = UDim2.fromScale(1, 1), TextSize = 12, ZIndex = 2, TextStrokeTransparency = 0.5 })
 
----------------------------------------------------------------- 뽑기 버튼과 보석
-local function drawButton(x: number, y: number, kind: string)
-	return button(frame, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(245, 44), TextSize = 17 }, function()
-		Remote:FireServer("Draw", kind)
+---------------------------------------------------------------- 뽑기 단추와 보석 사기
+local function drawButton(y: number, height: number, kind: string, price: number?)
+	return button(main, { Position = UDim2.fromOffset(548, y), Size = UDim2.fromOffset(268, height), TextSize = 20 }, function()
+		if price and (player:GetAttribute("Gems") or 0) < price then
+			Shop.gems(price) -- 모자라면 바로 보석 사기 창으로
+		else
+			Remote:FireServer("Draw", kind)
+		end
 	end)
 end
-local free = drawButton(28, 420, "Free")
-local gold = drawButton(283, 420, "Gold")
-local one = drawButton(28, 472, "Gems")
-local ten = drawButton(283, 472, "Gems10")
+local free = drawButton(62, 60, "Free")
+local gold = drawButton(135, 60, "Gold")
+local one = drawButton(208, 76, "Gems", Config.Draw.Gems)
+local ten = drawButton(297, 76, "Gems10", Config.Draw.Gems10)
 gold.Text = Ui.t("골드 " .. Config.Draw.Gold .. "으로 1번")
 one.Text = Ui.t("보석 " .. Config.Draw.Gems .. "으로 1번")
 ten.Text = Ui.t("보석 " .. Config.Draw.Gems10 .. "으로 10번")
 one.BackgroundColor3, ten.BackgroundColor3 = GEM, GEM
-local limited = text(frame, { Position = UDim2.fromOffset(28, 472), Size = UDim2.fromOffset(500, 46), TextSize = 14, TextWrapped = true, TextColor3 = MUTED,
+local limited = text(main, { Position = UDim2.fromOffset(548, 208), Size = UDim2.fromOffset(268, 165), TextSize = 16, TextWrapped = true, TextColor3 = MUTED,
 	Text = "이 계정에서는 보석 뽑기를 할 수 없어요. 상점에서 원하는 스킨을 보석으로 바로 살 수 있어요" })
-for i, pack in Items.Packs do
-	button(frame, {
-		Position = if small then UDim2.fromOffset(548, 288 + (i - 1) * 60) else UDim2.fromOffset(28 + (i - 1) * 170, 534),
-		Size = if small then UDim2.fromOffset(268, 52) else UDim2.fromOffset(160, 58), TextSize = 16, BackgroundColor3 = LINE, TextColor3 = PAPER,
-		Text = "보석 " .. pack.Gems .. "개 충전\n" .. Shop.robux(pack.Robux) .. (if pack.Product == 0 and not RunService:IsStudio() then " (준비 중)" else ""),
-	}, function()
-		Remote:FireServer("Gems", pack.Id)
-	end)
+button(main, { Position = UDim2.fromOffset(548, 386), Size = UDim2.fromOffset(268, 72), Text = "보석 사기", TextSize = 24, BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1) }, function()
+	Shop.gems()
+end)
+
+---------------------------------------------------------------- 등급 확률 (뽑기 전에 늘 보입니다)
+local tiers = {}
+for i, rarity in Items.RarityOrder do
+	tiers[rarity] = text(main, { Position = UDim2.fromOffset(24 + (i - 1) * 100, 424), Size = UDim2.fromOffset(96, 34), TextSize = 17, TextColor3 = Items.Rarities[rarity].Color, TextXAlignment = LEFT })
 end
+button(main, { Position = UDim2.fromOffset(334, 424), Size = UDim2.fromOffset(190, 34), Text = "확률 자세히 보기", TextSize = 16, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
+	showOdds = true
+end)
 
 ---------------------------------------------------------------- 확률표
-local listTitle = text(frame, { Position = UDim2.fromOffset(556, 70), Size = UDim2.fromOffset(456, 26), Text = "나올 수 있는 스킨과 확률 (모두 더하면 100%)", TextSize = 17, TextXAlignment = LEFT, TextColor3 = MUTED })
-local list = make("ScrollingFrame", { Position = UDim2.fromOffset(556, 102), Size = UDim2.fromOffset(460, 432), BackgroundColor3 = CARD, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new() }, frame)
+text(oddsPage, { Position = UDim2.fromOffset(24, 60), Size = UDim2.fromOffset(792, 24), Text = "나올 수 있는 스킨과 확률 (모두 더하면 100%)", TextSize = 17, TextXAlignment = LEFT, TextColor3 = MUTED })
+local list = make("ScrollingFrame", { Position = UDim2.fromOffset(24, 88), Size = UDim2.fromOffset(792, 308), BackgroundColor3 = CARD, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new() }, oddsPage)
 round(list, 10)
 make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, list)
 local order = 0
@@ -149,51 +161,34 @@ local back = {}
 for _, rarity in Items.RarityOrder do
 	table.insert(back, Items.Rarities[rarity].Name .. " " .. Items.Rarities[rarity].Back)
 end
-local listNote = text(frame, { Position = UDim2.fromOffset(556, 542), Size = UDim2.fromOffset(456, 54), TextSize = 13, TextWrapped = true, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextXAlignment = LEFT,
-	Text = "★은 공격 모션과 이펙트도 바뀌어요 (피해는 같음). 이미 가진 스킨도 나올 수 있고, 그때는 골드로 바꿔 드려요 (" .. table.concat(back, ", ") .. ")" })
-
--- 휴대폰 배치: 왼쪽은 결과 카드나 확률표, 오른쪽은 뽑기 단추
-local odds: TextButton? = nil
-if small then
-	local function put(item: GuiObject, x: number, y: number, width: number, height: number)
-		item.Position, item.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(width, height)
-	end
-	put(header, 24, 60, 500, 24)
-	put(grid, 24, 88, 500, 302)
-	put(pityBack, 24, 398, 500, 22)
-	put(listTitle, 24, 60, 500, 24)
-	put(list, 24, 88, 500, 302)
-	for i, item in { free, gold, one, ten } do
-		put(item, 548, 60 + (i - 1) * 56, 268, 48)
-	end
-	put(limited, 548, 172, 268, 104)
-	odds = button(frame, { Position = UDim2.fromOffset(24, 426), Size = UDim2.fromOffset(500, 36), TextSize = 17, BackgroundColor3 = PAPER }, function()
-		showOdds = not showOdds
-	end)
-	put(listNote, 24, 394, 500, 30)
-	listNote.Text = Ui.t("중복은 골드로 바꿔 드려요 (" .. table.concat(back, ", ") .. ")")
-	Ui.size(listNote, 15)
-end
+text(oddsPage, { Position = UDim2.fromOffset(24, 402), Size = UDim2.fromOffset(610, 60), TextSize = 14, TextWrapped = true, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextXAlignment = LEFT,
+	Text = "★은 공격 모션과 이펙트도 바뀌어요 (피해는 같음). 이미 가진 스킨도 나올 수 있고, 그때는 골드로 바꿔 드려요 (" .. table.concat(back, ", ") .. "). 확률은 소수점 셋째 자리에서 반올림했어요" })
+button(oddsPage, { Position = UDim2.fromOffset(648, 406), Size = UDim2.fromOffset(168, 52), Text = "뽑기로 돌아가기", TextSize = 18 }, function()
+	showOdds = false
+end)
 
 ---------------------------------------------------------------- 갱신
 function Draw.update(open: boolean)
 	if open and not frame.Visible then
+		showOdds = false
 		showcase()
 	end
 	frame.Visible = open
 	if not open then
 		return
 	end
-	if odds then
-		odds.Text = Ui.t(if showOdds then "결과 보기" else "나오는 스킨과 확률 보기")
-		header.Visible, grid.Visible, pityBack.Visible = not showOdds, not showOdds, not showOdds
-		listTitle.Visible, list.Visible, listNote.Visible = showOdds, showOdds, showOdds
-	end
+	main.Visible, oddsPage.Visible = not showOdds, showOdds
 	local g, gems = player:GetAttribute("Gold") or 0, player:GetAttribute("Gems") or 0
 	local pity = player:GetAttribute("Pity") or 0
 	local target = Config.Draw.Pity
 	pityFill.Size = UDim2.fromScale(math.clamp(pity / target, 0, 1), 1)
 	pityText.Text = Ui.t(string.format("★ 전설 확정 천장까지 %d번 남음  (%d / %d)", math.max(1, target - pity), pity, target))
+	-- 천장이 다 차면 다음 한 번은 확률이 달라지므로 그대로 보여 줍니다
+	local sure = pity + 1 >= target
+	for rarity, label in tiers do
+		local info = Items.Rarities[rarity]
+		label.Text = Ui.t(info.Name .. " " .. (if not sure then info.Chance elseif rarity == "Legendary" then 100 else 0) .. "%")
+	end
 	purse.Text = Ui.t("골드 " .. g .. "    보석 " .. gems)
 	local used = (player:GetAttribute("DrawDay") or 0) >= os.time() // 86400
 	free.Text = Ui.t(if used then "오늘 무료 뽑기를 했어요" else "오늘의 무료 뽑기!")
