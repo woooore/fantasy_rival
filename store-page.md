@@ -10,7 +10,7 @@
 · 마법사: 화염구를 쏘고 투명해져요
 
 🔥 플레이어와의 대결
-1대1, 3대3, 4대4, 5대5, 그리고 모두가 적인 개인전! 맵은 투표로 정해요.
+1대1, 2대2, 3대3, 4대4, 5대5, 그리고 모두가 적인 개인전! 친구끼리 편을 나눠 겨룰 수도 있어요. 맵은 투표로 정해요.
 
 📜 솔로 모험
 달빛 마을에서 퀘스트를 깨고, 전직해서 새 기술을 배우고, 보스를 물리쳐요. 직업마다 이야기가 달라요. 1장 공개 중, 다음 이야기는 준비 중!
@@ -33,7 +33,7 @@
 · Mage: cast fireballs and turn invisible
 
 🔥 Player Battle
-1v1, 3v3, 4v4, 5v5, and Free-for-All! Vote for the map.
+1v1, 2v2, 3v3, 4v4, 5v5, and Free-for-All! Split up with friends and battle each other. Vote for the map.
 
 📜 Solo Adventure
 Take on quests in Moonlight Village, get promoted, learn new skills and beat bosses. Every class has its own story. Chapter 1 is out now, more coming soon!

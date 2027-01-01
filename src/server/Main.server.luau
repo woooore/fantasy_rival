@@ -120,6 +120,19 @@ function actions.Invite(player: Player, userId: any)
 	toast(player, Party.invite(player, userId))
 end
 
+-- 파티원끼리 겨루기: 편 바꾸기, 편 섞기, 시작
+function actions.SwitchSide(player: Player, userId: any)
+	Party.switch(player, userId)
+end
+
+function actions.ShuffleSides(player: Player)
+	Party.shuffle(player)
+end
+
+function actions.Versus(player: Player, atLeast: any)
+	toast(player, Queue.versus(player, atLeast))
+end
+
 function actions.JoinParty(player: Player, leaderId: any)
 	Queue.leave(player)
 	local leader = type(leaderId) == "number" and Players:GetPlayerByUserId(leaderId)
@@ -217,9 +230,45 @@ Remotes.Action.OnServerEvent:Connect(function(player, slot, down, aim)
 	end
 end)
 
+-- 친구의 로블록스 초대장으로 들어왔으면 그 친구 파티에 넣습니다.
+-- 초대장 내용은 꾸며낼 수 있어서 진짜 친구인지 확인합니다. 내용은 몇 초 늦게 올 수 있습니다
+local function joinInviter(player: Player)
+	for _ = 1, 10 do
+		if player.Parent ~= Players then
+			return
+		end
+		local data = player:GetJoinData().LaunchData
+		if type(data) == "string" and data ~= "" then
+			local id = tonumber(string.match(data, "^party:(%d+)$"))
+			if not id or id == player.UserId then
+				return
+			end
+			local ok, friend = pcall(player.IsFriendsWithAsync, player, id)
+			local inviter = Players:GetPlayerByUserId(id)
+			if not ok or not friend or player.Parent ~= Players then
+				return
+			elseif not inviter then
+				toast(player, "초대한 친구가 이 서버에 없어요")
+				return
+			end
+			for _, member in Party.members(inviter) do
+				Queue.leave(member)
+			end
+			Queue.leave(player)
+			toast(player, Party.arrive(player, inviter))
+			if player:GetAttribute("PartyLeader") and player:GetAttribute("PartyLeader") == inviter:GetAttribute("PartyLeader") then
+				toast(inviter, player.DisplayName .. "님이 파티에 들어왔어요")
+			end
+			return
+		end
+		task.wait(1)
+	end
+end
+
 local function join(player: Player)
 	Profile.load(player)
 	Lobby.spawn(player)
+	task.spawn(joinInviter, player)
 end
 Players.PlayerAdded:Connect(join)
 for _, player in Players:GetPlayers() do

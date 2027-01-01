@@ -1,4 +1,4 @@
--- PVP 대기열. 인원수(1, 3, 4, 5)별로 파티 단위로 모아 두 팀을 만들고, 개인전("FFA")은 모두를 한 판에 넣습니다
+-- PVP 대기열. 인원수(1~5)별로 파티 단위로 모아 두 팀을 만들고, 개인전("FFA")은 모두를 한 판에 넣습니다
 local Workspace = game:GetService("Workspace")
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,7 +12,7 @@ local Queue = {}
 local FFA = "FFA"
 local NO_ARENA = "빈 투기장이 없어요. 잠시 후 다시 해 주세요"
 type Entry = { players: { Player }, at: number }
-local waiting: { [any]: { Entry } } = { [1] = {}, [3] = {}, [4] = {}, [5] = {}, [FFA] = {} }
+local waiting: { [any]: { Entry } } = { [1] = {}, [2] = {}, [3] = {}, [4] = {}, [5] = {}, [FFA] = {} }
 
 local function find(player: Player): (any, number?)
 	for size, entries in waiting do
@@ -27,7 +27,7 @@ end
 
 local function publishNotice()
 	local bestSize, bestCount, leaderName = nil, 0, ""
-	for _, size in { 1, 3, 4, 5, FFA } :: { any } do
+	for _, size in { 1, 2, 3, 4, 5, FFA } :: { any } do
 		local entries = waiting[size]
 		local total = 0
 		for _, entry in entries do
@@ -97,6 +97,24 @@ function Queue.join(player: Player, size: any): string?
 	end
 	publishNotice()
 	return nil
+end
+
+-- 파티원끼리 편을 나눠 겨룹니다. 기다리지 않고 바로 시작하고, 모자란 자리는 봇이 채웁니다
+function Queue.versus(player: Player, atLeast: any): string?
+	if not Party.isLeader(player) then
+		return "파티장만 시작할 수 있어요"
+	end
+	local members, sides = Party.members(player), Party.sides(player)
+	if not free(members) then
+		return "파티원이 아직 대전 중이에요"
+	elseif #sides[1] == 0 or #sides[2] == 0 then
+		return "두 편에 한 명씩은 있어야 해요"
+	end
+	local size = math.max(#sides[1], #sides[2], if table.find({ 2, 3, 4, 5 }, atLeast) then atLeast else 1)
+	for _, member in members do
+		Queue.leave(member)
+	end
+	return if Match.start("PVP", sides, size) then nil else NO_ARENA
 end
 
 -- 대전에 들어간 사람들을 대기열에서 뺍니다

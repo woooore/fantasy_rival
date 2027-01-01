@@ -1,4 +1,4 @@
--- 플레이어 대전 하나의 진행 (1대1, 3대3, 4대4, 5대5): 맵 투표 -> 로딩 -> 직업 선택 -> 카운트다운 -> 전투 -> 결과
+-- 플레이어 대전 하나의 진행 (1대1부터 5대5): 맵 투표 -> 로딩 -> 직업 선택 -> 카운트다운 -> 전투 -> 결과
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

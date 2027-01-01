@@ -10,6 +10,8 @@ Config.Match = {
 	Countdown = 3,
 }
 
+Config.PartyMax = 6 -- 파티 최대 인원. 친구끼리 3대3까지 꽉 채울 수 있습니다
+
 -- 개인전: 모두가 서로 적. 쓰러져도 잠시 뒤 다시 나옵니다
 Config.FreeForAll = {
 	Players = 6, -- 사람이 모자라면 이 수까지 봇으로 채움
