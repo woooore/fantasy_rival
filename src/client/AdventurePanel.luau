@@ -152,27 +152,27 @@ function Panel.update(visible: boolean, inMatch: boolean, isDown: boolean, curre
 	for id, item in pages do
 		item.Visible = id == page
 	end
-	title.Text = if page == "Quests" then "퀘스트" elseif page == "Skills" then "전직 기술" else "솔로 모험"
+	title.Text = Ui.t(if page == "Quests" then "퀘스트" elseif page == "Skills" then "전직 기술" else "솔로 모험")
 	pickedClass = currentPick
 	local stats = readStats()
 	local cfg = AdventureConfig.Classes[pickedClass]
 	local level = AdventureConfig.levelOf(stats.exp)
 	local job = AdventureConfig.jobOf(pickedClass, stats.step)
 
-	topClose.Text = if inMatch then "계속하기" else "닫기"
+	topClose.Text = Ui.t(if inMatch then "계속하기" else "닫기")
 	leaveButton.Visible = inMatch
 	local x = if inMatch then 160 else 28
 	questsButton.Position, skillsButton.Position = UDim2.fromOffset(x, BOTTOM), UDim2.fromOffset(x + 132, BOTTOM)
 	startButton.Position = UDim2.fromOffset(x + 264, BOTTOM)
 	startButton.Size = UDim2.fromOffset(732 - x - 264, 64)
-	startButton.Text = if not inMatch then "마을로 가기" elseif playing ~= pickedClass then "이 직업으로 바꾸기" else "마을 광장으로 돌아가기"
-	purse.Text = "골드 " .. (player:GetAttribute("Gold") or 0) .. "   보석 " .. (player:GetAttribute("Gems") or 0)
-	levelText.Text = string.format("%s Lv.%d  (체력 +%d%%  공격력 +%d%%)", cfg.Jobs[job] or Config.Classes[pickedClass].Name, level, (level - 1) * 8, (level - 1) * 6)
+	startButton.Text = Ui.t(if not inMatch then "마을로 가기" elseif playing ~= pickedClass then "이 직업으로 바꾸기" else "마을 광장으로 돌아가기")
+	purse.Text = Ui.t("골드 " .. (player:GetAttribute("Gold") or 0) .. "   보석 " .. (player:GetAttribute("Gems") or 0))
+	levelText.Text = Ui.t(string.format("%s Lv.%d  (체력 +%d%%  공격력 +%d%%)", cfg.Jobs[job] or Config.Classes[pickedClass].Name, level, (level - 1) * 8, (level - 1) * 6))
 	for id, item in classButtons do
 		item.BackgroundColor3 = if id == pickedClass then GOLD else CARD
 		item.TextColor3 = if id == pickedClass then INK else PAPER
 	end
-	story.Text = cfg.Story
+	story.Text = Ui.t(cfg.Story)
 
 	local trialOn = player:GetAttribute("AwakeTrialOn") == true
 	local hasMove = stats.boughtAwake or stats.move or job >= 1
@@ -180,32 +180,32 @@ function Panel.update(visible: boolean, inMatch: boolean, isDown: boolean, curre
 	for i, card in { moveCard, awakeCard } do
 		local skill = if i == 1 then cfg.Move else cfg.Awake
 		local has = if i == 1 then hasMove else hasAwake
-		card.job.Text = i .. "차 전직: " .. cfg.Jobs[i]
-		card.name.Text = skill.Name .. (if i == 1 then "  (F)" else "")
-		card.desc.Text = skill.Desc
-		card.state.Text = if has then "배웠어요 ✓" elseif trialOn then "체험 중" else "아직 못 배움"
+		card.job.Text = Ui.t(i .. "차 전직: " .. cfg.Jobs[i])
+		card.name.Text = Ui.t(skill.Name .. (if i == 1 then "  (F)" else ""))
+		card.desc.Text = Ui.t(skill.Desc)
+		card.state.Text = Ui.t(if has then "배웠어요 ✓" elseif trialOn then "체험 중" else "아직 못 배움")
 		card.state.TextColor3 = if has then GREEN elseif trialOn then PINK else MUTED
 	end
 
 	local current = cfg.Quests[stats.step]
-	nowText.Text = if not current then "이야기를 모두 끝냈어요!" else "다음 퀘스트: " .. current.Title
+	nowText.Text = Ui.t(if not current then "이야기를 모두 끝냈어요!" else "다음 퀘스트: " .. current.Title)
 	for i, quest in cfg.Quests do
 		local row = rows[i]
 		local done, now = i < stats.step, i == stats.step
 		row.stroke.Enabled = now
-		row.name.Text = i .. ". " .. (if done or now then quest.Title else "???")
+		row.name.Text = Ui.t(i .. ". " .. (if done or now then quest.Title else "???"))
 		row.name.TextColor3 = if done then GREEN elseif now then GOLD else MUTED
-		row.note.Text = if done then "✓"
+		row.note.Text = Ui.t(if done then "✓"
 			elseif quest.Job then cfg.Jobs[quest.Job] .. " 전직"
 			elseif quest.Final then "마지막 이야기"
 			elseif now then (if stats.active then "진행 중" else "시작 전")
-			else ""
+			else "")
 	end
 
 	local both = hasMove and hasAwake
 	trialButton.Visible, instantButton.Visible = not both, not both
 	local used = (player:GetAttribute("AwakeTrialDay") or 0) >= os.time() // 86400
-	trialButton.Text = if trialOn then "체험 켜짐\n(누르면 해제)" elseif used then "오늘 체험은\n이미 썼어요" else "오늘 한 번 무료로\n두 기술 써 보기"
+	trialButton.Text = Ui.t(if trialOn then "체험 켜짐\n(누르면 해제)" elseif used then "오늘 체험은\n이미 썼어요" else "오늘 한 번 무료로\n두 기술 써 보기")
 	trialButton.BackgroundColor3 = if trialOn then GREEN elseif used then LINE else PINK
 end
 

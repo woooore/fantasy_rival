@@ -216,8 +216,8 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 			if info then
 				local me = info.team == mine
 				myKills = if me then info.kills else myKills
-				row.name.Text = i .. ". " .. info.name
-				row.kills.Text = tostring(info.kills)
+				row.name.Text = Ui.t(i .. ". " .. info.name)
+				row.kills.Text = Ui.t(tostring(info.kills))
 				row.name.TextColor3 = if me then GOLD else PAPER
 				row.kills.TextColor3 = row.name.TextColor3
 			end
@@ -237,13 +237,13 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 					name ..= "  " .. (state:GetAttribute("A" .. side) or 0) .. "명"
 				end
 			end
-			label.Text = name
+			label.Text = Ui.t(name)
 			label.TextColor3 = if side == (if ffa then 1 else mine) then GOLD else PAPER
 		end
-		clock.Text = if practice then "연습"
+		clock.Text = Ui.t(if practice then "연습"
 			elseif left > 0 then tostring(math.ceil(left))
-			else "–"
-		roundText.Text = if ffa then "개인전" elseif practice then (if touch then "" else "M: 바꾸기") else (state:GetAttribute("Round") or 1) .. "라운드"
+			else "–")
+		roundText.Text = Ui.t(if ffa then "개인전" elseif practice then (if touch then "" else "M: 바꾸기") else (state:GetAttribute("Round") or 1) .. "라운드")
 		for side = 1, 2 do
 			for i, pip in pips[side] do
 				pip.Visible = not practice and not ffa
@@ -264,8 +264,8 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 			end
 		end
 	end
-	banner.Text = message
-	banner.TextSize = if phase == "Countdown" then 70 elseif phase == "Pick" then 28 else 38
+	banner.Text = Ui.t(message)
+	Ui.size(banner, if phase == "Countdown" then 70 elseif phase == "Pick" then 28 else 38)
 	banner.Position = UDim2.fromScale(0.5, if phase == "Pick" then 0.17 else 0.24)
 
 	hurt.BackgroundTransparency = math.min(1, hurt.BackgroundTransparency + dt * 1.4)
@@ -293,7 +293,7 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 			item.board.Enabled = other.Health > 0 and (ally or (model:GetAttribute("InvisibleUntil") or 0) <= t or (model:GetAttribute("SeenUntil") or 0) > t)
 			item.board.AlwaysOnTop = ally or boss
 			-- 모험의 적은 직업 대신 이름만 보여 줍니다
-			item.label.Text = if boss or not class or adventure then model:GetAttribute("Label") or "" else (if ally then "우리 팀  " else "") .. class.Name .. "  " .. (model:GetAttribute("Label") or "")
+			item.label.Text = Ui.t(if boss or not class or adventure then model:GetAttribute("Label") or "" else (if ally then "우리 팀  " else "") .. class.Name .. "  " .. (model:GetAttribute("Label") or ""))
 			item.label.TextColor3 = if boss then GOLD elseif ally then ALLY else PAPER
 			item.fill.BackgroundColor3 = if ally then ALLY else ENEMY
 			item.fill.Size = UDim2.fromScale(math.clamp(other.Health / math.max(1, other.MaxHealth), 0, 1), 1)
@@ -307,29 +307,29 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 	end
 	guide.Visible = not touch and state ~= nil and state:GetAttribute("Mode") == "Practice"
 	if guide.Visible then
-		guideTitle.Text = class.Name .. "  체력 " .. class.Health
+		guideTitle.Text = Ui.t(class.Name .. "  체력 " .. class.Health)
 		describe(character:GetAttribute("Class"))
 	end
 	healthFill.Size = UDim2.fromScale(math.clamp(hum.Health / math.max(1, hum.MaxHealth), 0, 1), 1)
-	healthText.Text = math.ceil(hum.Health) .. " / " .. math.ceil(hum.MaxHealth)
+	healthText.Text = Ui.t(math.ceil(hum.Health) .. " / " .. math.ceil(hum.MaxHealth))
 	local maxGuard = character:GetAttribute("MaxGuard")
 	local broken = (character:GetAttribute("GuardBrokenUntil") or 0) > t
 	guardBack.Visible = maxGuard ~= nil
 	if maxGuard then
 		guardFill.Size = UDim2.fromScale((character:GetAttribute("Guard") or 0) / maxGuard, 1)
 	end
-	status.Text = if (character:GetAttribute("StunUntil") or 0) > t then "기절!"
+	status.Text = Ui.t(if (character:GetAttribute("StunUntil") or 0) > t then "기절!"
 		elseif broken then "방패가 깨졌어요"
 		elseif (character:GetAttribute("InvisibleUntil") or 0) > t then "투명 상태 (맞으면 피해를 입어요)"
 		elseif (character:GetAttribute("ClimbUntil") or 0) > t then string.format("질주 %.1f초 (벽 쪽으로 달리면 올라가요)", character:GetAttribute("ClimbUntil") - t)
 		elseif (character:GetAttribute("SlowUntil") or 0) > t then "느려짐"
-		else ""
+		else "")
 
 	for name, slot in slots do
 		local info = class.Slots[name]
 		local remain = (character:GetAttribute("CD_" .. name) or 0) - t
 		local long = info.Cooldown and info.Cooldown > 2
-		slot.label.Text = if long and remain > info.Cooldown + 0.05 then "사용 중" elseif long and remain > 0 then string.format("%.1f", remain) else info.Name
+		slot.label.Text = Ui.t(if long and remain > info.Cooldown + 0.05 then "사용 중" elseif long and remain > 0 then string.format("%.1f", remain) else info.Name)
 		slot.cover.Size = UDim2.fromScale(1, if (long or info.Kind == "Throw") and remain > 0 then math.clamp(remain / info.Cooldown, 0, 1) else 0)
 	end
 
@@ -338,7 +338,7 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 	if advMove then
 		local advCd = character:GetAttribute("AdvMoveCD") or 5
 		local remain = (character:GetAttribute("CD_Skill3") or 0) - t
-		advLabel.Text = if remain > 0 then string.format("%.1f", remain) else advMove
+		advLabel.Text = Ui.t(if remain > 0 then string.format("%.1f", remain) else advMove)
 		advCover.Size = UDim2.fromScale(1, if remain > 0 then math.clamp(remain / advCd, 0, 1) else 0)
 	end
 

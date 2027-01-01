@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Lang = require(ReplicatedStorage.Shared.Lang)
 local Target = require(ReplicatedStorage.Shared.Target)
 local BowPose = require(script.Parent.BowPose)
 local CameraRig = require(script.Parent.CameraRig)
@@ -735,7 +736,7 @@ function handlers.Hit(model: Model?, amount: number, kind: string)
 	anchor.Position = root.Position + Vector3.new(math.random() * 2 - 1, 2.5, math.random() * 2 - 1)
 	anchor.Parent = Workspace.Terrain
 	local gui = Instance.new("BillboardGui")
-	gui.Size = UDim2.fromOffset(120, 40)
+	gui.Size = UDim2.fromOffset(if Lang.on then 240 else 120, 40)
 	gui.AlwaysOnTop = true
 	gui.Parent = anchor
 	local label = Instance.new("TextLabel")
@@ -745,7 +746,7 @@ function handlers.Hit(model: Model?, amount: number, kind: string)
 	label.TextSize = if kind == "Head" or kind == "Back" or kind == "Heavy" then 30 else 23
 	label.TextColor3 = color
 	label.TextStrokeTransparency = 0.3
-	label.Text = (if kind == "Block" then "막음 " elseif kind == "Head" then (if (model :: Model):GetAttribute("Target") then "명중! " else "머리! ") elseif kind == "Back" then "뒤치기! " else "") .. amount
+	label.Text = Lang.t((if kind == "Block" then "막음 " elseif kind == "Head" then (if (model :: Model):GetAttribute("Target") then "명중! " else "머리! ") elseif kind == "Back" then "뒤치기! " else "") .. amount)
 	label.Parent = gui
 	TweenService:Create(gui, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffset = Vector3.new(0, 2.5, 0) }):Play()
 	TweenService:Create(label, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()

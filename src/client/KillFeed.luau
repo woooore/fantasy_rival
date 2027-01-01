@@ -25,7 +25,7 @@ function KillFeed.add(killer, victim, weapon: string)
 	local row = Ui.text(frame, {
 		LayoutOrder = order, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 32), TextSize = 16, RichText = true,
 		BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.25, BorderSizePixel = 0,
-		Text = name(killer) .. '  <font size="13">' .. weapon .. "  ▶</font>  " .. name(victim),
+		Text = name(killer) .. '  <font size="13">' .. Ui.t(weapon) .. "  ▶</font>  " .. name(victim),
 	})
 	Ui.round(row, 7)
 	Ui.make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, row)

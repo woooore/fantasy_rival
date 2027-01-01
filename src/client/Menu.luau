@@ -44,7 +44,7 @@ local toastId = 0
 function Menu.toast(message: string)
 	toastId += 1
 	local id = toastId
-	toast.Text = message
+	toast.Text = Ui.t(message)
 	toast.TextTransparency, toast.BackgroundTransparency = 0, 0.1
 	task.delay(2.4, function()
 		if id == toastId then
@@ -133,7 +133,7 @@ local function paint()
 		item.BackgroundColor3 = if id == picked then GOLD else CARD
 		item.TextColor3 = if id == picked then INK else PAPER
 	end
-	classNote.Text = "체력 " .. Config.Classes[picked].Health .. "  ·  " .. Config.Classes[picked].Desc
+	classNote.Text = Ui.t("체력 " .. Config.Classes[picked].Health .. "  ·  " .. Config.Classes[picked].Desc)
 	describe(picked)
 end
 
@@ -230,27 +230,27 @@ function Menu.update(state: Instance?)
 		Menu.paused = false
 	end
 	home.Visible = not inMatch
-	purse.Text = (player:GetAttribute("Gold") or 0) .. " 골드  ·  " .. (player:GetAttribute("Gems") or 0) .. " 보석"
+	purse.Text = Ui.t((player:GetAttribute("Gold") or 0) .. " 골드  ·  " .. (player:GetAttribute("Gems") or 0) .. " 보석")
 	local queued = player:GetAttribute("Queued")
 	queueBar.Visible = queued ~= nil
 	if queued then
 		local size = player:GetAttribute("QueueSize") or 1
-		queueText.Text = (if size == "FFA" then "개인전 참가자를 모으는 중  " else "대전 상대를 찾는 중 (" .. size .. " 대 " .. size .. ")  ") .. math.max(0, math.floor(Workspace:GetServerTimeNow() - queued)) .. "초"
+		queueText.Text = Ui.t((if size == "FFA" then "개인전 참가자를 모으는 중  " else "대전 상대를 찾는 중 (" .. size .. " 대 " .. size .. ")  ") .. math.max(0, math.floor(Workspace:GetServerTimeNow() - queued)) .. "초")
 		fillButton.Visible = size ~= 1 and Pvp.isLeader()
 	end
 	local openNotice = ReplicatedStorage:GetAttribute("QueueNotice")
 	publicBar.Visible = not inMatch and queued == nil and open == nil and type(openNotice) == "string" and openNotice ~= ""
 	if publicBar.Visible then
-		publicText.Text = "🔥 " .. (openNotice :: string)
+		publicText.Text = Ui.t("🔥 " .. (openNotice :: string))
 	end
 
 	side.Visible, style.Visible = open == nil, open == nil
 	-- 개인전에서 쓰러지면 다시 나올 때까지 직업을 바꿀 수 있습니다
 	local respawnAt = if phase == "Fight" then player:GetAttribute("RespawnAt") else nil
 	classPanel.Visible = picking or respawnAt ~= nil or open == "Class"
-	classTitle.Text = if picking and state then (state:GetAttribute("Message") or "") .. "  " .. math.max(0, math.ceil((state:GetAttribute("EndsAt") or 0) - Workspace:GetServerTimeNow())) .. "초"
+	classTitle.Text = Ui.t(if picking and state then (state:GetAttribute("Message") or "") .. "  " .. math.max(0, math.ceil((state:GetAttribute("EndsAt") or 0) - Workspace:GetServerTimeNow())) .. "초"
 		elseif respawnAt then math.max(0, math.ceil(respawnAt - Workspace:GetServerTimeNow())) .. "초 뒤에 다시 나와요. 직업을 바꿀 수 있어요"
-		else "직업 고르기"
+		else "직업 고르기")
 	startButton.Visible = open == "Class"
 	if classPanel.Visible then
 		paint()
@@ -261,9 +261,9 @@ function Menu.update(state: Instance?)
 		trialBanner.Visible = recItem ~= nil and not trialUsed
 		if recItem then
 			local on = activeTrial == recItem.Id
-			trialBanner.Text = if on
+			trialBanner.Text = Ui.t(if on
 				then "🎁 [" .. recItem.Name .. "] 1판 무료 체험 장착 중! (누르면 해제)"
-				else "🎁 오늘 1판 무료 체험 가능: [" .. recItem.Name .. "] 착용하고 싸우기!"
+				else "🎁 오늘 1판 무료 체험 가능: [" .. recItem.Name .. "] 착용하고 싸우기!")
 			trialBanner.BackgroundColor3 = if on then GREEN else PINK
 		end
 	end
@@ -289,7 +289,7 @@ function Menu.update(state: Instance?)
 	pause.Visible = Menu.paused and not practice and not adventure
 	pauseButton.Visible = inMatch and not Menu.paused and not down and phase ~= "Vote" and phase ~= "Loading"
 	if pause.Visible then
-		pauseText.Text = if mode == "FFA" then "지금 나가면 순위 보상을 받지 못해요" elseif state and (state:GetAttribute("Size") or 1) > 1 then "지금 나가면 우리 팀이 불리해져요" else "지금 나가면 상대가 승리해요"
+		pauseText.Text = Ui.t(if mode == "FFA" then "지금 나가면 순위 보상을 받지 못해요" elseif state and (state:GetAttribute("Size") or 1) > 1 then "지금 나가면 우리 팀이 불리해져요" else "지금 나가면 상대가 승리해요")
 	end
 end
 

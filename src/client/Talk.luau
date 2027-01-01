@@ -35,7 +35,7 @@ local function finish()
 end
 
 local function show()
-	words.Text = info.lines[index]
+	words.Text = Ui.t(info.lines[index])
 end
 
 local function advance()
@@ -59,8 +59,8 @@ function Talk.show(value)
 	info, index = value, 1
 	Talk.open = true
 	ProximityPromptService.Enabled = false -- 대화 중에 다른 말 걸기 표시가 겹치지 않게
-	name.Text = value.name .. '  <font size="15" color="#A59EAA">' .. value.role .. "</font>"
-	quest.Text = value.title or ""
+	name.Text = Ui.t(value.name .. '  <font size="15" color="#A59EAA">' .. value.role .. "</font>")
+	quest.Text = Ui.t(value.title or "")
 	show()
 end
 
@@ -77,7 +77,7 @@ function Talk.update(playing: boolean, menuOpen: boolean)
 	frame.Visible = Talk.open and not menuOpen
 	if info then
 		local last = index == #info.lines
-		main.Text = (if last then info.button or "닫기" else "다음") .. (if Ui.touch then "" else "  (R)")
+		main.Text = Ui.t((if last then info.button or "닫기" else "다음") .. (if Ui.touch then "" else "  (R)"))
 		later.Visible = last and info.act ~= nil
 	end
 end

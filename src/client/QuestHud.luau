@@ -37,22 +37,22 @@ function QuestHud.update(state: Instance?, root: BasePart?)
 	if not on or not state then
 		return
 	end
-	job.Text = (state:GetAttribute("Job") or "") .. "  Lv." .. (state:GetAttribute("Level") or 1)
-	title.Text = state:GetAttribute("QuestTitle") or ""
-	goals.Text = state:GetAttribute("QuestText") or ""
+	job.Text = Ui.t((state:GetAttribute("Job") or "") .. "  Lv." .. (state:GetAttribute("Level") or 1))
+	title.Text = Ui.t(state:GetAttribute("QuestTitle") or "")
+	goals.Text = Ui.t(state:GetAttribute("QuestText") or "")
 	way.Visible = target ~= nil and root ~= nil
 	if not target or not root then
 		return
 	end
 	local offset = target - root.Position
 	local distance = math.floor(offset.Magnitude)
-	place.Text = (state:GetAttribute("GuideName") or "") .. "  " .. distance .. "m"
+	place.Text = Ui.t((state:GetAttribute("GuideName") or "") .. "  " .. distance .. "m")
 	-- 보는 방향을 기준으로 화살표를 돌립니다
 	local look = Workspace.CurrentCamera.CFrame.LookVector
 	arrow.Rotation = math.deg(math.atan2(-look.Z, look.X) - math.atan2(-offset.Z, offset.X))
 	anchor.Position = target + Vector3.new(0, 9, 0)
 	board.Enabled = distance > 16
-	mark.Text = (state:GetAttribute("GuideName") or "") .. "  " .. distance .. "m\n▼"
+	mark.Text = Ui.t((state:GetAttribute("GuideName") or "") .. "  " .. distance .. "m\n▼")
 end
 
 return QuestHud

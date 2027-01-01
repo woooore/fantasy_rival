@@ -111,7 +111,7 @@ button(popup, { Position = UDim2.fromOffset(226, 62), Size = UDim2.fromOffset(19
 end)
 function Pvp.invited(info)
 	inviter, inviteUntil = info.id, os.clock() + 28
-	popupText.Text = info.name .. "님이 파티에 초대했어요"
+	popupText.Text = Ui.t(info.name .. "님이 파티에 초대했어요")
 end
 
 ---------------------------------------------------------------- 갱신
@@ -141,8 +141,8 @@ function Pvp.update(visible: boolean, inMatch: boolean)
 			table.insert(others, other)
 		end
 	end
-	title.Text = if partyOpen then "내 파티  " .. #members .. "명" else "플레이어와의 대결"
-	openParty.Text = if leader then "파티 " .. #members .. "명" else "친구와 하기"
+	title.Text = Ui.t(if partyOpen then "내 파티  " .. #members .. "명" else "플레이어와의 대결")
+	openParty.Text = Ui.t(if leader then "파티 " .. #members .. "명" else "친구와 하기")
 	leaveParty.Visible = leader ~= nil
 	local lead = Pvp.isLeader()
 	local index = 0
@@ -152,12 +152,12 @@ function Pvp.update(visible: boolean, inMatch: boolean)
 			local item = row(index)
 			item.frame.Visible = true
 			item.userId = other.UserId
-			item.name.Text = other.DisplayName .. (if other == player then " (나)" else "")
+			item.name.Text = Ui.t(other.DisplayName .. (if other == player then " (나)" else ""))
 			local mine = group == members
 			local taken = other:GetAttribute("PartyLeader") ~= nil
 			item.name.TextColor3 = if mine then PAPER else MUTED
-			item.tag.Text = if mine then (if leader == other.UserId then "파티장" elseif leader then "파티원" else "")
-				elseif taken then "다른 파티" elseif other:GetAttribute("MatchId") then "대전 중" else ""
+			item.tag.Text = Ui.t(if mine then (if leader == other.UserId then "파티장" elseif leader then "파티원" else "")
+				elseif taken then "다른 파티" elseif other:GetAttribute("MatchId") then "대전 중" else "")
 			item.invite.Visible = not mine and lead and item.tag.Text == "" and #members < 5
 		end
 	end
@@ -170,12 +170,12 @@ function Pvp.update(visible: boolean, inMatch: boolean)
 	end
 	local free = size == "FFA"
 	local fits = free or #members <= size or (size == 1 and #members == 2)
-	hint.Text = if not lead then "파티장이 시작하면 함께 들어가요."
+	hint.Text = Ui.t(if not lead then "파티장이 시작하면 함께 들어가요."
 		elseif not fits then "파티가 " .. #members .. "명이라 이 인원으로는 할 수 없어요."
 		elseif free then "먼저 " .. Config.FreeForAll.KillsToWin .. "명을 쓰러뜨리면 1등! 파티원끼리도 서로 적이에요. 빈자리는 봇이 채워요."
 		elseif size == 1 and #members == 2 then "파티원과 둘이서 겨룹니다."
 		elseif size == 1 then "다른 사람 한 명과 겨룹니다."
-		else "파티는 같은 팀이 됩니다. 사람이 모자라면 봇으로 채워 바로 시작할 수 있어요."
+		else "파티는 같은 팀이 됩니다. 사람이 모자라면 봇으로 채워 바로 시작할 수 있어요.")
 	start.BackgroundColor3 = if lead and fits then GOLD else LINE
 	start.TextColor3 = if lead and fits then INK else MUTED
 	start.Active = lead and fits

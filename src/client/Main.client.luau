@@ -16,6 +16,7 @@ local Menu = require(script.Parent.Menu)
 local QuestHud = require(script.Parent.QuestHud)
 local Talk = require(script.Parent.Talk)
 local Theme = require(script.Parent.Theme)
+require(script.Parent.Signs)
 local Remotes = ReplicatedStorage.Remotes
 
 local player = Players.LocalPlayer

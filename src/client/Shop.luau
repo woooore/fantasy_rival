@@ -148,7 +148,7 @@ local starterBtn = button(frame, {
 end)
 if small then
 	put(starterBtn, 0, 0, 0, 0, 124, 12, 300, 40)
-	starterBtn.Text = "🔥 첫 결제 스타터 팩  " .. Shop.robux(Items.StarterPack.Robux)
+	starterBtn.Text = Ui.t("🔥 첫 결제 스타터 팩  " .. Shop.robux(Items.StarterPack.Robux))
 end
 local purse = text(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -124, 0, 18), Size = UDim2.fromOffset(280, 38), TextColor3 = GOLD, TextSize = 19, TextXAlignment = Enum.TextXAlignment.Right })
 button(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0, 18), Size = UDim2.fromOffset(84, 38), Text = "닫기", TextSize = 16, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
@@ -397,11 +397,11 @@ function Shop.showTrialOffer(itemId: string)
 		return
 	end
 	offerItem = item
-	offerTitle.Text = "방금 써 본 [" .. item.Name .. "] 어떠셨나요?"
-	offerSub.Text = "오늘의 1판 무료 스킨 체험을 마쳤어요!\n지금 영구 소장하면 횟수 제한 없이 언제든 착용하고 싸울 수 있어요."
+	offerTitle.Text = Ui.t("방금 써 본 [" .. item.Name .. "] 어떠셨나요?")
+	offerSub.Text = Ui.t("오늘의 1판 무료 스킨 체험을 마쳤어요!\n지금 영구 소장하면 횟수 제한 없이 언제든 착용하고 싸울 수 있어요.")
 	offerView.BackgroundColor3 = backdrop(item.Style)
 	thumbnail(offerView, item)
-	offerBuy.Text = "지금 영구 소장하기 · " .. priceText(item)
+	offerBuy.Text = Ui.t("지금 영구 소장하기 · " .. priceText(item))
 	offerStarter.Visible = player:GetAttribute("StarterOwned") ~= true
 	offerFrame.Visible = true
 end
@@ -414,8 +414,8 @@ function Shop.open(pickedClass: string, asCloset: boolean)
 	end
 	closet = asCloset
 	refresh()
-	title.Text = if closet then "내 옷장" else "상점"
-	empty.Text = if closet then "아직 없어요. 상점이나 뽑기에서 얻을 수 있어요" else "여기에는 아직 없어요"
+	title.Text = Ui.t(if closet then "내 옷장" else "상점")
+	empty.Text = Ui.t(if closet then "아직 없어요. 상점이나 뽑기에서 얻을 수 있어요" else "여기에는 아직 없어요")
 	charge.Visible = not closet
 	for _, tab in filterTabs do
 		tab.Visible = not closet and not small
@@ -457,7 +457,7 @@ function Shop.update()
 	local trialId = player:GetAttribute("TrialItem")
 	local trialUsed = (player:GetAttribute("TrialDay") or 0) >= os.time() // 86400
 	starterBtn.Visible = not closet and player:GetAttribute("StarterOwned") ~= true
-	purse.Text = "골드 " .. gold .. "   보석 " .. gems
+	purse.Text = Ui.t("골드 " .. gold .. "   보석 " .. gems)
 	for id, tab in slotTabs do
 		tab.BackgroundColor3 = if id == slot then GOLD else LINE
 		tab.TextColor3 = if id == slot then INK else PAPER
@@ -467,7 +467,7 @@ function Shop.update()
 		tab.BackgroundColor3 = if id == class then PAPER else CARD
 		tab.TextColor3 = if id == class then INK else PAPER
 	end
-	classNote.Text = if slot == "Shield" then "방패는 전사만 들어요" elseif slot == "Finisher" then "적을 쓰러뜨릴 때 나오는 연출이에요" elseif closet then "누르면 바로 입어요" else "외형만 바뀌고 피해량은 같아요"
+	classNote.Text = Ui.t(if slot == "Shield" then "방패는 전사만 들어요" elseif slot == "Finisher" then "적을 쓰러뜨릴 때 나오는 연출이에요" elseif closet then "누르면 바로 입어요" else "외형만 바뀌고 피해량은 같아요")
 	for id, tab in filterTabs do
 		tab.BackgroundColor3 = if id == filter then PAPER else CARD
 		tab.TextColor3 = if id == filter then INK else PAPER
@@ -482,7 +482,7 @@ function Shop.update()
 		end
 		local on = wearing(item)
 		local trialing = trialId == item.Id
-		tile.price.Text = if trialing then "🎁 1판 체험 중" elseif on then "장착 중" elseif owns(item, mineNow) then "보유" else (if item.Draw then Items.Rarities[item.Draw].Name .. "  " else "") .. priceText(item)
+		tile.price.Text = Ui.t(if trialing then "🎁 1판 체험 중" elseif on then "장착 중" elseif owns(item, mineNow) then "보유" else (if item.Draw then Items.Rarities[item.Draw].Name .. "  " else "") .. priceText(item))
 		tile.price.TextColor3 = if trialing then PINK elseif on then GREEN elseif owns(item, mineNow) then MUTED elseif item.Draw then Items.Rarities[item.Draw].Color else GOLD
 		tile.stroke.Color = if item == selected then GOLD else LINE
 		tile.stroke.Thickness = if item == selected then 3 else 1
@@ -491,29 +491,29 @@ function Shop.update()
 	action.Visible = selected ~= nil
 	if closet then
 		trialBtn.Visible = false
-		gift.Text = "무기만 남기고 모두 벗기"
+		gift.Text = Ui.t("무기만 남기고 모두 벗기")
 		gift.BackgroundColor3, gift.TextColor3 = LINE, PAPER
 	end
 	if not selected then
-		nameText.Text = "아무것도 안 입었어요"
-		note.Text = "오른쪽에서 골라 보세요"
+		nameText.Text = Ui.t("아무것도 안 입었어요")
+		note.Text = Ui.t("오른쪽에서 골라 보세요")
 		paintBig()
 		return
 	end
 	local has = owns(selected, mineNow)
 	local on = wearing(selected)
-	nameText.Text = selected.Name
-	note.Text = if selected.QuestReward then "솔로 모험 직업 퀘스트를 끝까지 깨면 무료 획득!"
+	nameText.Text = Ui.t(selected.Name)
+	note.Text = Ui.t(if selected.QuestReward then "솔로 모험 직업 퀘스트를 끝까지 깨면 무료 획득!"
 		elseif selected.Pass == 0 and not has and RunService:IsStudio() then "상품 ID가 아직 없어 스튜디오 시험용으로 지급돼요"
 		elseif selected.ShotForm then "날아가는 투사체 모양까지 바뀌어요! (피해량은 같음)"
 		elseif selected.Effect then "공격 모션과 이펙트도 바뀌어요! (피해량은 같음)"
 		elseif selected.Slot == "Finisher" then "적을 쓰러뜨리는 순간 상대 화면에도 멋지게 터져요"
-		else "겉모습만 바뀌고 성능은 공정하게 같아요"
+		else "겉모습만 바뀌고 성능은 공정하게 같아요")
 	local afford = if selected.QuestReward then false elseif selected.Gold then gold >= selected.Gold elseif selected.Gems then gems >= selected.Gems else true
-	action.Text = if on then (if selected.Slot == "Weapon" then "장착 중" else "벗기")
+	action.Text = Ui.t(if on then (if selected.Slot == "Weapon" then "장착 중" else "벗기")
 		elseif has then "장착하기"
 		elseif selected.Gems and gems < selected.Gems then priceText(selected) .. " (보석 충전)"
-		else priceText(selected)
+		else priceText(selected))
 	action.BackgroundColor3 = if on then GREEN elseif has then PAPER elseif afford or selected.Gems then GOLD else LINE
 	action.TextColor3 = if has or afford or selected.Gems then INK else MUTED
 	if closet then
@@ -524,13 +524,13 @@ function Shop.update()
 	trialBtn.Visible = canTrial
 	if canTrial then
 		local active = trialId == selected.Id
-		trialBtn.Text = if active then "🎁 1판 무료 체험 적용 중 (누르면 해제)"
+		trialBtn.Text = Ui.t(if active then "🎁 1판 무료 체험 적용 중 (누르면 해제)"
 			elseif trialUsed then "오늘 무료 체험 완료 · 영구 소장해 보세요!"
-			else "🎁 오늘 1판 무료로 써 보기 (하루 1회)"
+			else "🎁 오늘 1판 무료로 써 보기 (하루 1회)")
 		trialBtn.BackgroundColor3 = if active then GREEN elseif trialUsed then LINE else PINK
 	end
 	local given = (player:GetAttribute("GiftDay") or 0) >= os.time() // 86400
-	gift.Text = if given then "오늘 선물을 받았어요" else "매일 무료 선물 (" .. Config.Economy.DailyGift .. "골드)"
+	gift.Text = Ui.t(if given then "오늘 선물을 받았어요" else "매일 무료 선물 (" .. Config.Economy.DailyGift .. "골드)")
 	gift.BackgroundColor3 = if given then CARD else LINE
 	gift.TextColor3 = if given then MUTED else PAPER
 	paintBig()

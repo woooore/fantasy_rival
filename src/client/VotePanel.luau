@@ -60,7 +60,7 @@ function VotePanel.update(state: Instance?)
 		return
 	end
 	local remain = math.max(0, math.ceil((state:GetAttribute("EndsAt") or 0) - Workspace:GetServerTimeNow()))
-	header.Text = string.format("어느 맵에서 싸울까요?  %d초", remain)
+	header.Text = Ui.t(string.format("어느 맵에서 싸울까요?  %d초", remain))
 	local ok, counts = pcall(function()
 		return HttpService:JSONDecode(state:GetAttribute("Votes") or "{}")
 	end)
@@ -75,15 +75,15 @@ function VotePanel.update(state: Instance?)
 		local mine = myPick == id
 		card.stroke.Color = if mine then GOLD else LINE
 		card.stroke.Thickness = if mine then 4 else 1.5
-		card.votes.Text = v .. "표"
+		card.votes.Text = Ui.t(v .. "표")
 		card.votes.TextColor3 = if v > 0 then GOLD else MUTED
 		local pct = if total > 0 and v > 0 then string.format("추첨 확률 %d%%", math.round(v / total * 100)) else ""
-		card.status.Text = if mine then "✓ 내 투표\n" .. pct elseif pct ~= "" then pct else "눌러서 투표"
+		card.status.Text = Ui.t(if mine then "✓ 내 투표\n" .. pct elseif pct ~= "" then pct else "눌러서 투표")
 		card.status.TextColor3 = if mine then GOLD else PAPER
 	end
-	footer.Text = if total > 0
+	footer.Text = Ui.t(if total > 0
 		then string.format("지금까지 %d표! 투표한 맵 중에서 뽑아요", total)
-		else "투표가 없으면 아무 맵이나 나와요"
+		else "투표가 없으면 아무 맵이나 나와요")
 end
 
 return VotePanel

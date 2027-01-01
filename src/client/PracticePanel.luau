@@ -111,7 +111,8 @@ local main = bottom("", function()
 		go()
 	end
 end)
-main.BackgroundColor3, main.TextColor3, main.TextSize = GOLD, INK, 25
+main.BackgroundColor3, main.TextColor3 = GOLD, INK
+Ui.size(main, 25)
 Panel.playing = false
 
 -- 보이는 단추를 왼쪽부터 놓고, 마지막 단추가 남은 자리를 모두 씁니다
@@ -154,26 +155,26 @@ function Panel.update(visible: boolean, inMatch: boolean, isDown: boolean, picke
 	local versusBot = foe == "Bot"
 	first.Visible, second.Visible = step == 1, step == 2
 	bots.Visible, hint.Visible = versusBot, not versusBot
-	title.Text = if step == 2 then "맵 고르기" elseif isDown then "쓰러졌어요! 다시 할까요?" elseif versusBot then "봇전" else "과녁 연습"
-	levelLabel.Text = "봇 난이도 (" .. Config.Bots[level].Desc .. ")"
+	title.Text = Ui.t(if step == 2 then "맵 고르기" elseif isDown then "쓰러졌어요! 다시 할까요?" elseif versusBot then "봇전" else "과녁 연습")
+	levelLabel.Text = Ui.t("봇 난이도 (" .. Config.Bots[level].Desc .. ")")
 	paint(classButtons, mine)
 	paint(levelButtons, level)
 	paint(mapButtons, map)
 	close.Visible = not isDown
-	close.Text = if inMatch then "계속하기" else "닫기"
+	close.Text = Ui.t(if inMatch then "계속하기" else "닫기")
 
 	if step == 2 then
-		main.Text = if inMatch then "이 맵에서 하기" else "시작"
+		main.Text = Ui.t(if inMatch then "이 맵에서 하기" else "시작")
 		arrange(back, main)
 	elseif inMatch then
-		main.Text = if not isDown then "이대로 바꾸기" elseif Ui.touch then "다시 하기" else "다시 하기 (스페이스)"
+		main.Text = Ui.t(if not isDown then "이대로 바꾸기" elseif Ui.touch then "다시 하기" else "다시 하기 (스페이스)")
 		if versusBot then
 			arrange(leave, toMap, main)
 		else
 			arrange(leave, main)
 		end
 	else
-		main.Text = if versusBot then "다음" else "시작"
+		main.Text = Ui.t(if versusBot then "다음" else "시작")
 		arrange(main)
 	end
 end

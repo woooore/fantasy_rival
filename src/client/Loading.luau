@@ -80,7 +80,7 @@ local function trigger(mode: string?, duration: number)
 	shown = true
 	startedAt = os.clock()
 	showUntil = startedAt + duration
-	tipLabel.Text = Tips.pick(mode)
+	tipLabel.Text = Ui.t(Tips.pick(mode))
 end
 
 function Loading.update(state: Instance?)
@@ -116,14 +116,14 @@ function Loading.update(state: Instance?)
 		return
 	end
 
-	badge.Text = if mode == "Practice" and map == "Range" then "과녁 연습" else MODE_NAMES[mode or "PVP"] or "전장 이동 중"
+	badge.Text = Ui.t(if mode == "Practice" and map == "Range" then "과녁 연습" else MODE_NAMES[mode or "PVP"] or "전장 이동 중")
 	local mapInfo = map and Config.Maps[map]
-	title.Text = if mapInfo then mapInfo.Name else "전장을 준비하는 중..."
+	title.Text = Ui.t(if mapInfo then mapInfo.Name else "전장을 준비하는 중...")
 	local msg = state and state:GetAttribute("Message")
-	sub.Text = if type(msg) == "string" and msg ~= "" then msg
+	sub.Text = Ui.t(if type(msg) == "string" and msg ~= "" then msg
 		elseif mode == "Adventure" then "머리 위에 ! 표시가 있는 사람에게 말을 걸어 보세요"
 		elseif mode == "Practice" then (if Ui.touch then "메뉴 단추를" else "M 키를") .. " 누르면 직업을 바꿀 수 있어요"
-		else "곧 전투가 시작됩니다. 장비와 기술을 확인하세요!"
+		else "곧 전투가 시작됩니다. 장비와 기술을 확인하세요!")
 
 	local progress = math.clamp((os.clock() - startedAt) / math.max(0.4, showUntil - startedAt), 0.12, 1)
 	barFill.Size = UDim2.fromScale(progress, 1)

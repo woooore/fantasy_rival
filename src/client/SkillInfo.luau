@@ -26,8 +26,8 @@ function SkillInfo.new(parent: Instance, x: number, y: number, width: number, co
 			shown = class
 			for slot, row in rows do
 				local info = Config.Classes[class].Slots[slot]
-				row.name.Text = info.Name
-				row.note.Text = SkillText.of(info)
+				row.name.Text = Ui.t(info.Name)
+				row.note.Text = Ui.t(SkillText.of(info))
 			end
 		end
 	end

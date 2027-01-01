@@ -61,7 +61,7 @@ end
 
 local function reset(title: string): number
 	showId += 1
-	header.Text = title
+	header.Text = Ui.t(title)
 	grid:ClearAllChildren()
 	return showId
 end
@@ -109,9 +109,9 @@ local free = drawButton(28, 420, "Free")
 local gold = drawButton(283, 420, "Gold")
 local one = drawButton(28, 472, "Gems")
 local ten = drawButton(283, 472, "Gems10")
-gold.Text = "골드 " .. Config.Draw.Gold .. "으로 1번"
-one.Text = "보석 " .. Config.Draw.Gems .. "으로 1번"
-ten.Text = "보석 " .. Config.Draw.Gems10 .. "으로 10번"
+gold.Text = Ui.t("골드 " .. Config.Draw.Gold .. "으로 1번")
+one.Text = Ui.t("보석 " .. Config.Draw.Gems .. "으로 1번")
+ten.Text = Ui.t("보석 " .. Config.Draw.Gems10 .. "으로 10번")
 one.BackgroundColor3, ten.BackgroundColor3 = GEM, GEM
 local limited = text(frame, { Position = UDim2.fromOffset(28, 472), Size = UDim2.fromOffset(500, 46), TextSize = 14, TextWrapped = true, TextColor3 = MUTED,
 	Text = "이 계정에서는 보석 뽑기를 할 수 없어요. 상점에서 원하는 스킨을 보석으로 바로 살 수 있어요" })
@@ -171,7 +171,8 @@ if small then
 		showOdds = not showOdds
 	end)
 	put(listNote, 24, 394, 500, 30)
-	listNote.Text, listNote.TextSize = "중복은 골드로 바꿔 드려요 (" .. table.concat(back, ", ") .. ")", 15
+	listNote.Text = Ui.t("중복은 골드로 바꿔 드려요 (" .. table.concat(back, ", ") .. ")")
+	Ui.size(listNote, 15)
 end
 
 ---------------------------------------------------------------- 갱신
@@ -184,7 +185,7 @@ function Draw.update(open: boolean)
 		return
 	end
 	if odds then
-		odds.Text = if showOdds then "결과 보기" else "나오는 스킨과 확률 보기"
+		odds.Text = Ui.t(if showOdds then "결과 보기" else "나오는 스킨과 확률 보기")
 		header.Visible, grid.Visible, pityBack.Visible = not showOdds, not showOdds, not showOdds
 		listTitle.Visible, list.Visible, listNote.Visible = showOdds, showOdds, showOdds
 	end
@@ -192,10 +193,10 @@ function Draw.update(open: boolean)
 	local pity = player:GetAttribute("Pity") or 0
 	local target = Config.Draw.Pity
 	pityFill.Size = UDim2.fromScale(math.clamp(pity / target, 0, 1), 1)
-	pityText.Text = string.format("★ 전설 확정 천장까지 %d번 남음  (%d / %d)", math.max(1, target - pity), pity, target)
-	purse.Text = "골드 " .. g .. "    보석 " .. gems
+	pityText.Text = Ui.t(string.format("★ 전설 확정 천장까지 %d번 남음  (%d / %d)", math.max(1, target - pity), pity, target))
+	purse.Text = Ui.t("골드 " .. g .. "    보석 " .. gems)
 	local used = (player:GetAttribute("DrawDay") or 0) >= os.time() // 86400
-	free.Text = if used then "오늘 무료 뽑기를 했어요" else "오늘의 무료 뽑기!"
+	free.Text = Ui.t(if used then "오늘 무료 뽑기를 했어요" else "오늘의 무료 뽑기!")
 	free.BackgroundColor3 = if used then LINE else GOLD
 	free.TextColor3 = if used then MUTED else INK
 	gold.BackgroundColor3 = if g >= Config.Draw.Gold then GOLD else LINE
