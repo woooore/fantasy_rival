@@ -42,7 +42,7 @@ local function ensureAdventure(raw: any)
 			have[i] = tonumber(count) or 0
 		end
 		result[class] = {
-			exp = tonumber(if old then c.kills else c.exp) or 0,
+			exp = math.min(tonumber(if old then c.kills else c.exp) or 0, AdventureConfig.MaxExp),
 			step = math.clamp(tonumber(c.step) or 1, 1, #AdventureConfig.Classes[class].Quests + 1),
 			active = c.active == true,
 			have = have,
@@ -308,7 +308,7 @@ function Profile.buy(player: Player, id: any): (boolean, string?)
 	elseif owns(profile, item) then
 		return false, "이미 가지고 있어요"
 	elseif item.QuestReward then
-		return false, "솔로 모험 직업 퀘스트를 모두 깨면 무료로 얻어요!"
+		return false, "솔로 모험 1장을 끝내면 무료로 얻어요!"
 	end
 	if item.Pass then
 		if item.Pass > 0 then

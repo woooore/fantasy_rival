@@ -50,7 +50,7 @@ local function flatDistance(a: Vector3, b: Vector3): number
 end
 
 ---------------------------------------------------------------- 지금 퀘스트
--- 퀘스트와 진행 기록. 이야기가 끝난 뒤에는 촌장의 부탁이 계속 나옵니다
+-- 퀘스트와 진행 기록. 다음 이야기가 아직 없으면 촌장의 부탁이 계속 나옵니다
 local function current(s)
 	local story = Profile.story(s.player, s.class) or s.blank
 	local quest = AdventureConfig.Classes[s.class].Quests[story.step]
@@ -310,7 +310,7 @@ local function addExp(s, amount: number)
 	if not story then
 		return
 	end
-	story.exp += amount
+	story.exp = math.min(story.exp + amount, AdventureConfig.MaxExp)
 	local level = AdventureConfig.levelOf(story.exp)
 	s.state:SetAttribute("Level", level)
 	if s.me and level > s.level and Combat.isAlive(s.me) then
@@ -428,7 +428,7 @@ function Adventure.answer(player: Player)
 			s.announce("전직! " .. cfg.Jobs[quest.Job], 5)
 			toast(s, "새 기술을 배웠어요: " .. (if quest.Job == 1 then cfg.Move.Name .. " (F)" else cfg.Awake.Name))
 		elseif quest.Final then
-			s.announce("이야기의 끝! 마을에 평화가 찾아왔어요", 6)
+			s.announce("1장 끝! 다음 이야기는 준비 중이에요", 6)
 			toast(s, "명예 오라 '모험 정복자의 빛'을 받았어요. 옷장에서 입을 수 있어요")
 		else
 			toast(s, "퀘스트 완료! +" .. quest.Gold .. "골드")

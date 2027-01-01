@@ -503,7 +503,7 @@ function Shop.update()
 	local has = owns(selected, mineNow)
 	local on = wearing(selected)
 	nameText.Text = Ui.t(selected.Name)
-	note.Text = Ui.t(if selected.QuestReward then "솔로 모험 직업 퀘스트를 끝까지 깨면 무료 획득!"
+	note.Text = Ui.t(if selected.QuestReward then "솔로 모험 1장을 끝내면 무료 획득!"
 		elseif selected.Pass == 0 and not has and RunService:IsStudio() then "상품 ID가 아직 없어 스튜디오 시험용으로 지급돼요"
 		elseif selected.ShotForm then "날아가는 투사체 모양까지 바뀌어요! (피해량은 같음)"
 		elseif selected.Effect then "공격 모션과 이펙트도 바뀌어요! (피해량은 같음)"

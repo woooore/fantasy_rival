@@ -1,8 +1,12 @@
 -- 솔로 모험 설정: 성장, 몬스터와 산적과 보스, 마을 사람, 직업별 이야기 퀘스트와 전직
 local AdventureConfig = {}
 
+-- 지금은 1장까지만 있습니다. 다음 이야기를 더하려면:
+--   1) Classes의 직업마다 Quests 맨 뒤(그림자 왕 다음)에 퀘스트를 더합니다. 1장을 끝낸 사람도 거기서부터 저절로 이어집니다
+--   2) MaxLevel을 올립니다. 경험치는 최고 레벨에서 멈춰 있어서 모두 그 레벨부터 이어서 오릅니다
 AdventureConfig.MaxLevel = 10
 AdventureConfig.ExpPerLevel = 8
+AdventureConfig.MaxExp = (AdventureConfig.MaxLevel - 1) * AdventureConfig.ExpPerLevel
 AdventureConfig.QuestExp = 5 -- 퀘스트를 하나 끝낼 때마다
 AdventureConfig.ReviveGems = 15
 AdventureConfig.ReviveGold = 150
@@ -70,10 +74,11 @@ AdventureConfig.Items = {
 -- Goals (위에서부터 차례로 할 필요는 없지만, Talk는 앞의 것을 다 해야 됩니다)
 --   Kill: Of를 쓰러뜨리기 (With: 마지막 공격으로 써야 하는 기술)   Pick: At에서 Of 줍기
 --   Event: Block(방패로 막기) / Head(머리 맞히기) / Back(등 뒤 맞히기)   Talk: Of에게 말 걸기
--- Guard: 함께 나오는 적, Job: 끝내면 되는 전직 단계, Final: 이야기의 끝
+-- Guard: 함께 나오는 적, Job: 끝내면 되는 전직 단계, Final: 한 장의 끝
 local FIREBALL = { "화염구", "화염구 폭발" }
 
 local function final(say: { string }, done: { string })
+	table.insert(done, "그런데 그림자가 아주 사라진 것 같지는 않네. 때가 되면 자네를 다시 부르겠네.")
 	return {
 		Title = "그림자 왕", Npc = "Elder", Gold = 300, Final = true, Say = say, Done = done,
 		Goals = { { Kind = "Kill", Of = "King", Need = 1, Text = "그림자 왕 물리치기" } },
@@ -241,7 +246,7 @@ AdventureConfig.Classes = {
 	},
 }
 
--- 이야기를 끝낸 뒤 촌장이 계속 주는 부탁
+-- 다음 이야기가 나올 때까지 촌장이 계속 주는 부탁
 AdventureConfig.Errands = {
 	{ Title = "오늘 저녁은 생선", Of = "Fish", Need = 6, Text = "은빛 물고기 잡기", Say = "오늘은 마을 잔치라네. 물고기를 조금 잡아다 주겠나?" },
 	{ Title = "밭을 지켜라", Of = "Boar", Need = 6, Text = "멧돼지 쓰러뜨리기", Say = "멧돼지들이 또 밭을 파헤쳤네. 좀 쫓아 주게." },

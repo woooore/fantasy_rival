@@ -74,8 +74,10 @@ end)
 
 ---------------------------------------------------------------- 퀘스트 목록. 아직 안 한 이야기는 가려 둡니다
 local rows = {}
-for i = 1, #AdventureConfig.Classes.Warrior.Quests do
-	local row = make("Frame", { Position = UDim2.fromOffset(28 + ((i - 1) // 4) * 358, 72 + ((i - 1) % 4) * 66), Size = UDim2.fromOffset(346, 56), BackgroundColor3 = CARD, BorderSizePixel = 0 }, pages.Quests)
+local LAST = #AdventureConfig.Classes.Warrior.Quests + 1 -- 맨 끝 칸은 "다음 이야기 준비 중"
+local TALL = math.ceil(LAST / 2)
+for i = 1, LAST do
+	local row = make("Frame", { Position = UDim2.fromOffset(28 + ((i - 1) // TALL) * 358, 72 + ((i - 1) % TALL) * (264 // TALL)), Size = UDim2.fromOffset(346, 264 // TALL - 7), BackgroundColor3 = CARD, BorderSizePixel = 0 }, pages.Quests)
 	round(row, 10)
 	rows[i] = {
 		stroke = make("UIStroke", { Color = GOLD, Thickness = 2, Enabled = false }, row),
@@ -83,6 +85,8 @@ for i = 1, #AdventureConfig.Classes.Warrior.Quests do
 		note = text(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 0), Size = UDim2.new(0, 106, 1, 0), TextSize = 15, TextColor3 = MUTED, TextXAlignment = RIGHT, TextWrapped = true }),
 	}
 end
+rows[LAST].name.Text, rows[LAST].note.Text = Ui.t("다음 이야기"), Ui.t("준비 중")
+rows[LAST].name.TextColor3 = MUTED
 toPage("Quests", 28, 704, "이전", "Start")
 
 ---------------------------------------------------------------- 전직 기술
@@ -188,7 +192,8 @@ function Panel.update(visible: boolean, inMatch: boolean, isDown: boolean, curre
 	end
 
 	local current = cfg.Quests[stats.step]
-	nowText.Text = Ui.t(if not current then "이야기를 모두 끝냈어요!" else "다음 퀘스트: " .. current.Title)
+	rows[LAST].stroke.Enabled = current == nil
+	nowText.Text = Ui.t(if not current then "1장을 끝냈어요! 다음 이야기는 준비 중이에요" else "다음 퀘스트: " .. current.Title)
 	for i, quest in cfg.Quests do
 		local row = rows[i]
 		local done, now = i < stats.step, i == stats.step
@@ -197,7 +202,7 @@ function Panel.update(visible: boolean, inMatch: boolean, isDown: boolean, curre
 		row.name.TextColor3 = if done then GREEN elseif now then GOLD else MUTED
 		row.note.Text = Ui.t(if done then "✓"
 			elseif quest.Job then cfg.Jobs[quest.Job] .. " 전직"
-			elseif quest.Final then "마지막 이야기"
+			elseif quest.Final then "1장의 끝"
 			elseif now then (if stats.active then "진행 중" else "시작 전")
 			else "")
 	end

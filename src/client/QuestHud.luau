@@ -1,6 +1,8 @@
 -- 모험 중 왼쪽 위의 퀘스트 안내와, 다음에 갈 곳을 가리키는 표시
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
+local AdventureConfig = require(ReplicatedStorage.Shared.AdventureConfig)
 local QuestPath = require(script.Parent.QuestPath)
 local Ui = require(script.Parent.Ui)
 local LEFT, TOP = Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
@@ -37,7 +39,7 @@ function QuestHud.update(state: Instance?, root: BasePart?)
 	if not on or not state then
 		return
 	end
-	job.Text = Ui.t((state:GetAttribute("Job") or "") .. "  Lv." .. (state:GetAttribute("Level") or 1))
+	job.Text = Ui.t((state:GetAttribute("Job") or "") .. "  Lv." .. (state:GetAttribute("Level") or 1) .. (if (state:GetAttribute("Level") or 1) >= AdventureConfig.MaxLevel then "  (다음 레벨 준비 중)" else ""))
 	title.Text = Ui.t(state:GetAttribute("QuestTitle") or "")
 	goals.Text = Ui.t(state:GetAttribute("QuestText") or "")
 	way.Visible = target ~= nil and root ~= nil
