@@ -255,6 +255,14 @@ def lobby():
         x, z, yaw = 47+k*(6.1+1.45), 38.6-2.5, k*60
         p("WardrobeDoor", [x,7.5,z], [5.8,8.9,.3], CREAM, "Wood", yaw=yaw); p("DoorMirror", [x-k*.2,7.5,z-.12], [4.4,7.4,.2], [.80,.90,.96], "Glass", yaw=yaw, Reflectance=.35)
         p("ClosetPodium", [47+k*8.6,.5,32.2], [3.6,.5,3.6], WHITE); glow("ClosetGlow", [47+k*8.6,.34,32.2], [4.1,.14,4.1], ROSE)
+    # 돌림판 자리: 받침대와 기둥, 빨간 화살표. 판은 src/client/Wheel.luau가 WheelSpot에 세웁니다
+    p("WheelFloor", [-47,.15,37], [22,.3,13], WHITE); glow("WheelFloorGlow", [-47,.1,37], [22.8,.2,13.8], PINK)
+    p("WheelBase", [-47,.9,42], [11,1.2,3.4], INK, "Metal"); glow("WheelBaseGlow", [-47,1.55,42], [11.2,.15,3.6], GOLDEN)
+    p("WheelPole", [-47,5.6,42.6], [1.6,8.6,1], INK, "Metal"); p("WheelSpot", [-47,8.9,41.4], [11.6,11.6,.2], WHITE, Transparency=1, **GHOST)
+    glow("WheelPointer", [-47,15.5,41], [1.5,1.5,.5], [1,.2,.3], rot=[.7071,-.7071,0, .7071,.7071,0, 0,0,1])
+    for sx in (1,-1):
+        p("WheelPost", [-47+sx*8.6,4,42], [.9,8,.9], WHITE); glow("WheelBulb", [-47+sx*8.6,8.6,42], [1.4,1.4,1.4], PINK if sx > 0 else CYAN, children=lamp([1,.85,.9],16,1))
+        for k in range(3): p("WheelGift", [-47+sx*(6.4+k*1.1),.85+(k==1)*.25,38.5+k*.9], [1.5,1.1+(k==1)*.5,1.5], soft((PINK,CYAN,GOLDEN)[k]), yaw=k*17); glow("WheelRibbon", [-47+sx*(6.4+k*1.1),.87+(k==1)*.25,38.5+k*.9], [.3,1.16+(k==1)*.5,1.56], WHITE, yaw=k*17)
     # 직업 고르는 곳: 빛나는 홀로그램 단상과 직업 화면 네 개
     p("ClassFloor", [-47,.15,10], [24,.3,30], WHITE); glow("ClassFloorGlow", [-47,.12,10], [24.8,.2,30.8], CYAN)
     for yaw in (0,45): p("ClassTable", [-47,1.1,10], [5.5,2.2,5.5], INK, "Metal", yaw=yaw); glow("ClassTableGlow", [-47,2.3,10], [4.8,.2,4.8], CYAN, yaw=yaw)

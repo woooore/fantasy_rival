@@ -36,6 +36,10 @@ def read_items():
         if not m or not kind:
             continue
         price = int(re.search(r"\bRobux = (\d+)", line)[1])
+        spins = re.search(r"\bSpins = (\d+)", line)
+        if spins:
+            out.append({"id": m[1], "kind": "Product", "name": f"돌림판 이용권 {spins[1]}장 ({spins[1]} Wheel Spins)", "description": "대기실 행운 돌림판을 돌리는 이용권이에요. 나오는 것과 확률은 게임 안에서 볼 수 있어요.\nSpins for the Lucky Wheel. Prizes and odds are shown in the game.", "price": price})
+            continue
         if kind[1] == "Product":
             gems = int(re.search(r"\bGems = (\d+)", line)[1])
             out.append({"id": m[1], "kind": "Product", "name": f"보석 {gems}개 ({gems} Gems)", "description": "상점과 뽑기에서 쓰는 보석이에요.\nGems for the shop and Lucky Draw.", "price": price})

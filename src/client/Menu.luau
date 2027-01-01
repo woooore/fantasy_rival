@@ -16,6 +16,8 @@ local SkillInfo = require(script.Parent.SkillInfo)
 local Talk = require(script.Parent.Talk)
 local Ui = require(script.Parent.Ui)
 local VotePanel = require(script.Parent.VotePanel)
+local Welcome = require(script.Parent.Welcome)
+local Wheel = require(script.Parent.Wheel)
 local Remote = ReplicatedStorage.Remotes.Lobby
 local player = Players.LocalPlayer
 
@@ -28,7 +30,7 @@ local CARD = Color3.fromRGB(38, 35, 47)
 
 local Menu = {}
 Menu.paused = false
-local open: string? = nil -- "Target" | "Bot" | "PVP" | "Adventure" | "Class" | "Closet" | "Shop" | "Draw"
+local open: string? = nil -- "Target" | "Bot" | "PVP" | "Adventure" | "Class" | "Closet" | "Shop" | "Draw" | "Wheel"
 local picked = "Warrior"
 
 local gui = Ui.screen("Menu", 5)
@@ -64,8 +66,8 @@ local function column(anchor: Vector2, position: UDim2, width: number, height: n
 	Ui.scaled(item)
 	return item
 end
-local function menuButton(parent: Frame, y: number, width: number, screen: string, words: string, color: Color3?)
-	button(parent, {
+local function menuButton(parent: Frame, y: number, width: number, screen: string, words: string, color: Color3?): TextButton
+	return button(parent, {
 		Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(width, 56), Text = words, TextSize = 20,
 		BackgroundColor3 = color or INK, TextColor3 = if color == GOLD then INK else PAPER, BackgroundTransparency = if color then 0 else 0.15,
 	}, function()
@@ -77,7 +79,7 @@ menuButton(side, 0, 200, "PVP", "플레이어와의 대결", GOLD)
 menuButton(side, 66, 200, "Adventure", "솔로 모험", Color3.fromRGB(130, 88, 215))
 menuButton(side, 132, 200, "Bot", "봇전")
 menuButton(side, 198, 200, "Target", "과녁 연습")
-local style = column(Vector2.new(1, 0), UDim2.new(1, -20, 0, 64), 220, 240)
+local style = column(Vector2.new(1, 0), UDim2.new(1, -20, 0, 64), 220, 302)
 local purse = text(style, {
 	Size = UDim2.fromOffset(220, 44), BackgroundTransparency = 0.15, BackgroundColor3 = INK, TextColor3 = GOLD, TextSize = 20, Font = Enum.Font.GothamBlack,
 })
@@ -85,6 +87,7 @@ round(purse, 10)
 for i, item in { { "Class", "직업" }, { "Shop", "상점" }, { "Draw", "뽑기" } } do
 	menuButton(style, 54 + (i - 1) * 62, 220, item[1], item[2])
 end
+local wheelButton = menuButton(style, 240, 220, "Wheel", "돌림판")
 
 -- 내가 PVP 상대를 찾는 중일 때 상단 바
 local queueBar = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 20), Size = UDim2.fromOffset(640, 58), BackgroundColor3 = INK, BackgroundTransparency = 0.1, BorderSizePixel = 0 }, home)
@@ -137,12 +140,18 @@ local function paint()
 	describe(picked)
 end
 
+-- 전사는 오늘의 참치 체험이 남아 있으면 참치를 먼저 권합니다
+local function recommended(): string
+	local daily = Items.ById[Items.DailyTrial]
+	return if picked == daily.Class and player:GetAttribute("TrialItem") == daily.Id then daily.Id else Items.TrialDefaults[picked]
+end
+
 -- 직업 선택 중 바로 누를 수 있는 하루 1판 유료 스킨 무료 체험 버튼
 local trialBanner = button(classPanel, {
 	Position = UDim2.fromOffset(28, 360), Size = UDim2.fromOffset(500, 60),
 	TextSize = 16, TextWrapped = true, BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1),
 }, function()
-	local rec = Items.TrialDefaults[picked]
+	local rec = recommended()
 	if rec then
 		Remote:FireServer("Trial", rec)
 	end
@@ -158,6 +167,11 @@ Shop.close = function()
 end
 Shop.onPickClass = pick
 Draw.close = Shop.close
+Wheel.close = Shop.close
+Welcome.onFight = function()
+	pick("Warrior")
+	show("Bot")
+end
 Shop.gems = function()
 	show("Draw")
 end
@@ -205,6 +219,8 @@ Remote.OnClientEvent:Connect(function(action, value)
 		Talk.show(value)
 	elseif action == "Drawn" then
 		Draw.drawn(value)
+	elseif action == "Spun" then
+		Wheel.spun(value)
 	elseif action == "Invite" then
 		Pvp.invited(value)
 	elseif action == "TrialOffer" then
@@ -245,6 +261,11 @@ function Menu.update(state: Instance?)
 	end
 
 	side.Visible, style.Visible = open == nil, open == nil
+	local today = os.time() // 86400
+	local freeSpin = (player:GetAttribute("SpinDay") or today) < today
+	wheelButton.Text = Ui.t(if freeSpin then "돌림판 · 무료 1번!" else "돌림판")
+	wheelButton.BackgroundColor3, wheelButton.BackgroundTransparency = if freeSpin then PINK else INK, if freeSpin then 0 else 0.15
+	Welcome.update(not inMatch and open == nil and queued == nil)
 	-- 개인전에서 쓰러지면 다시 나올 때까지 직업을 바꿀 수 있습니다
 	local respawnAt = if phase == "Fight" then player:GetAttribute("RespawnAt") else nil
 	classPanel.Visible = picking or respawnAt ~= nil or open == "Class"
@@ -254,9 +275,9 @@ function Menu.update(state: Instance?)
 	startButton.Visible = open == "Class"
 	if classPanel.Visible then
 		paint()
-		local recId = Items.TrialDefaults[picked]
+		local recId = recommended()
 		local recItem = recId and Items.ById[recId]
-		local trialUsed = (player:GetAttribute("TrialDay") or 0) >= os.time() // 86400
+		local trialUsed = recId ~= Items.DailyTrial and (player:GetAttribute("TrialDay") or 0) >= today
 		local activeTrial = player:GetAttribute("TrialItem")
 		trialBanner.Visible = recItem ~= nil and not trialUsed
 		if recItem then
@@ -275,6 +296,7 @@ function Menu.update(state: Instance?)
 	end
 	Shop.update()
 	Draw.update(open == "Draw")
+	Wheel.update(open == "Wheel", inMatch)
 	Pvp.update(open == "PVP", inMatch)
 
 	local mode = state and state:GetAttribute("Mode")

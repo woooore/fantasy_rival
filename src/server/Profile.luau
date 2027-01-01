@@ -88,7 +88,10 @@ local function publish(player: Player, profile)
 	player:SetAttribute("GiftDay", profile.data.giftDay)
 	player:SetAttribute("DrawDay", profile.data.drawDay)
 	player:SetAttribute("TrialDay", profile.data.trialDay)
+	player:SetAttribute("TunaDay", profile.data.tunaDay)
 	player:SetAttribute("TrialItem", profile.trialItem)
+	player:SetAttribute("SpinDay", profile.data.spinDay)
+	player:SetAttribute("Spins", profile.data.spins)
 	player:SetAttribute("AwakeTrialDay", profile.data.awakeTrialDay)
 	player:SetAttribute("AwakeTrialOn", profile.awakeTrial == true)
 	player:SetAttribute("Pity", profile.data.pity)
@@ -155,6 +158,35 @@ local function checkPasses(player: Player, profile)
 	end
 end
 
+-- 오늘의 참치 체험이 남아 있는지
+local function dailyLeft(profile, id: string?): boolean
+	return id == Items.DailyTrial and profile.data.tunaDay < todayNumber()
+end
+
+-- 체험 한 번을 쓴 것으로 적습니다
+local function spendTrial(profile, id: string)
+	if dailyLeft(profile, id) then
+		profile.data.tunaDay = todayNumber()
+	else
+		profile.data.trialDay = todayNumber()
+	end
+end
+
+-- 오늘 처음 들어왔으면 참치를 들려 줍니다. 한 판 싸우기 전까지는 다시 들어와도 남아 있습니다
+local function giveDailyTrial(player: Player, profile)
+	local item = Items.ById[Items.DailyTrial]
+	if not dailyLeft(profile, item.Id) or owns(profile, item) or (item.Pass > 0 and ownsPass(player, item.Pass)) then
+		return
+	end
+	if profiles[player] == profile and not profile.trialItem then
+		profile.trialItem = item.Id
+		publish(player, profile)
+		if Profile.changed then
+			Profile.changed(player)
+		end
+	end
+end
+
 local function checkPolicy(player: Player, profile)
 	local ok, info = pcall(function()
 		return PolicyService:GetPolicyInfoForPlayerAsync(player)
@@ -173,6 +205,9 @@ function Profile.load(player: Player)
 		giftDay = 0,
 		drawDay = 0,
 		trialDay = 0,
+		tunaDay = 0, -- 날마다 주는 참치 체험을 쓴 날
+		spinDay = 0, -- 무료 돌림판을 돌린 날
+		spins = 0, -- 남은 돌림판 이용권
 		awakeTrialDay = 0,
 		pity = 0,
 		starter = false,
@@ -196,6 +231,9 @@ function Profile.load(player: Player)
 					data.giftDay = tonumber(saved.giftDay) or 0
 					data.drawDay = tonumber(saved.drawDay) or 0
 					data.trialDay = tonumber(saved.trialDay) or 0
+					data.tunaDay = tonumber(saved.tunaDay) or 0
+					data.spinDay = tonumber(saved.spinDay) or 0
+					data.spins = tonumber(saved.spins) or 0
 					data.awakeTrialDay = tonumber(saved.awakeTrialDay) or 0
 					data.pity = tonumber(saved.pity) or 0
 					data.starter = saved.starter == true
@@ -230,6 +268,7 @@ function Profile.load(player: Player)
 	player:SetAttribute("SaveOn", canSave)
 	publish(player, profile)
 	task.spawn(checkPasses, player, profile)
+	task.spawn(giveDailyTrial, player, profile)
 	task.spawn(checkPolicy, player, profile)
 end
 
@@ -263,8 +302,9 @@ end
 function Profile.release(player: Player)
 	-- 체험 도중에 게임을 꺼도 오늘 체험은 쓴 것으로 칩니다
 	local profile = profiles[player]
-	if profile and profile.trialWorn then
-		profile.data.trialDay, profile.dirty = todayNumber(), true
+	if profile and profile.trialWorn and profile.trialItem then
+		spendTrial(profile, profile.trialItem)
+		profile.dirty = true
 	end
 	if profile and profile.awakeWorn then
 		profile.data.awakeTrialDay, profile.dirty = todayNumber(), true
@@ -423,7 +463,7 @@ function Profile.startTrial(player: Player, id: any, fallbackClass: string?): (b
 		change(player, profile)
 		return true, "이미 보유한 스킨이라 바로 장착했어요!", item.Class
 	end
-	if profile.data.trialDay >= todayNumber() then
+	if profile.data.trialDay >= todayNumber() and not dailyLeft(profile, item.Id) then
 		ReplicatedStorage.Remotes.Lobby:FireClient(player, "TrialOffer", item.Id)
 		return false, "오늘의 1판 무료 체험은 이미 썼어요! 상점에서 영구 소장해 보세요", nil
 	end
@@ -450,7 +490,7 @@ function Profile.endTrial(player: Player, fought: boolean)
 	profile.trialItem = nil
 	local item = Items.ById[usedId]
 	if item and not owns(profile, item) then
-		profile.data.trialDay = todayNumber()
+		spendTrial(profile, item.Id)
 		change(player, profile)
 		if Profile.changed then
 			Profile.changed(player)
@@ -522,17 +562,68 @@ function Profile.draw(player: Player, kind: any): (string?, { any }?)
 	return nil, results
 end
 
+---------------------------------------------------------------- 돌림판 (하루 한 번 무료, 그다음은 이용권)
+function Profile.spin(player: Player): (string?, any)
+	local profile = profiles[player]
+	if not profile then
+		return "잠시 후 다시 시도해 주세요", nil
+	end
+	local data = profile.data
+	if data.spinDay < todayNumber() then
+		data.spinDay = todayNumber()
+	elseif data.spins > 0 then
+		data.spins -= 1
+	else
+		return "오늘 무료 돌리기는 이미 했어요", nil
+	end
+	local index = Items.spin(rng)
+	local prize: any = Items.Wheel[index]
+	local result: any = { index = index }
+	data.gold += prize.Gold or 0
+	data.gems += prize.Gems or 0
+	local item = if prize.Item then Items.ById[prize.Item] elseif prize.Draw then Items.rollRarity(rng, prize.Draw) else nil
+	if item then
+		result.id = item.Id
+		if not owns(profile, item) then
+			grantOwned(profile, item.Id)
+			if profile.trialItem == item.Id and not profile.trialWorn then
+				profile.trialItem = nil
+			end
+		elseif prize.Back then
+			result.gems = prize.Back
+			data.gems += prize.Back
+		else
+			result.gold = Items.Rarities[prize.Draw].Back
+			data.gold += result.gold
+		end
+	end
+	change(player, profile)
+	return nil, result
+end
+
+-- 개발자 상품(보석 묶음, 돌림판 이용권)을 주고 알릴 말을 돌려줍니다
+local function givePack(profile, pack): string
+	if pack.Spins then
+		profile.data.spins += pack.Spins
+		return "돌림판 이용권 " .. pack.Spins .. "장을 받았어요! 고마워요"
+	end
+	profile.data.gems += pack.Gems
+	return "보석 " .. pack.Gems .. "개를 받았어요! 고마워요"
+end
+
 function Profile.buyGems(player: Player, id: any): string?
 	local profile = profiles[player]
-	for _, pack in Items.Packs do
+	for _, pack in Items.Products do
 		if profile and pack.Id == id then
-			if pack.Product > 0 then
+			if pack.Spins and profile.limited then
+				return "이 계정에서는 돌림판 이용권을 살 수 없어요"
+			elseif pack.Product > 0 then
 				MarketplaceService:PromptProductPurchase(player, pack.Product)
 				return nil
 			elseif RunService:IsStudio() then
-				profile.data.gems += pack.Gems
+				givePack(profile, pack)
 				change(player, profile)
-				return "상품 ID가 아직 없어요. 시험용 보석 " .. pack.Gems .. "개를 드렸어요"
+				return "상품 ID가 아직 없어요. 스튜디오라 시험용으로 드렸어요"
 			end
 			return "아직 판매 준비 중이에요"
 		end
@@ -544,7 +635,7 @@ MarketplaceService.ProcessReceipt = function(receipt)
 	local player = Players:GetPlayerByUserId(receipt.PlayerId)
 	local profile = player and profiles[player]
 	local pack = nil
-	for _, other in Items.Packs do
+	for _, other in Items.Products do
 		if other.Product > 0 and other.Product == receipt.ProductId then
 			pack = other
 		end
@@ -558,9 +649,9 @@ MarketplaceService.ProcessReceipt = function(receipt)
 		if #receipts > 100 then
 			table.remove(receipts, 1)
 		end
-		profile.data.gems += pack.Gems
+		local words = givePack(profile, pack)
 		change(player, profile)
-		ReplicatedStorage.Remotes.Lobby:FireClient(player, "Toast", "보석 " .. pack.Gems .. "개를 받았어요! 고마워요")
+		ReplicatedStorage.Remotes.Lobby:FireClient(player, "Toast", words)
 	end
 	profile.dirty = true
 	return if Profile.save(player) then Enum.ProductPurchaseDecision.PurchaseGranted else Enum.ProductPurchaseDecision.NotProcessedYet
@@ -737,7 +828,7 @@ if RunService:IsStudio() then
 	for _, item in Items.List do
 		missing += if item.Pass == 0 then 1 else 0
 	end
-	for _, pack in Items.Packs do
+	for _, pack in Items.Products do
 		missing += if pack.Product == 0 then 1 else 0
 	end
 	if missing > 0 then

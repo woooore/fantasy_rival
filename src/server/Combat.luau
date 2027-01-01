@@ -127,6 +127,7 @@ function Combat.newFighter(match, team: number, model: Model, class: string, pla
 		class = class,
 		effect = effect,
 		shotForm = shotForm,
+		weaponId = weaponItem.Id, -- 킬로그에 그릴 무기
 		finisher = finisher,
 		adventure = advOptions,
 		dmgMul = if advOptions and advOptions.dmgMul then advOptions.dmgMul else 1,
@@ -268,7 +269,7 @@ local function slow(f, mul: number, seconds: number)
 end
 
 local function who(f)
-	return { name = f.model:GetAttribute("Label") or "봇", team = f.team, id = if f.player then f.player.UserId else 0 }
+	return { name = f.model:GetAttribute("Label") or "봇", team = f.team, id = if f.player then f.player.UserId else 0, weapon = f.weaponId }
 end
 
 -- 피해를 줍니다. 방패로 막았으면 true를 돌려줍니다. attacker가 weapon(기술 이름)으로 쓰러뜨리면 킬로그에 남습니다

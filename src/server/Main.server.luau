@@ -168,6 +168,14 @@ function actions.Draw(player: Player, kind: any)
 	end
 end
 
+function actions.Spin(player: Player)
+	local problem, result = Profile.spin(player)
+	toast(player, problem)
+	if result then
+		Remotes.Lobby:FireClient(player, "Spun", result)
+	end
+end
+
 function actions.Gems(player: Player, id: any)
 	toast(player, Profile.buyGems(player, id))
 end

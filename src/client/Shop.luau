@@ -119,7 +119,45 @@ local function thumbnail(view: ViewportFrame, item)
 	end
 end
 
-Shop.viewport, Shop.thumbnail = viewport, thumbnail
+-- 킬로그에 넣는 작은 무기 그림: 무기를 옆으로 눕혀 끝이 오른쪽(쓰러진 사람)을 보게 합니다. 한 번 만든 것은 다시 씁니다
+local icons: { [string]: { model: Model, axes: CFrame, width: number, height: number } } = {}
+local function icon(view: ViewportFrame, item, aspect: number)
+	local saved = icons[item.Id]
+	if not saved then
+		local body = mannequin(item.Class)
+		Cosmetics.apply(body, item.Class, { Weapon = item.Id })
+		-- 양손 무기는 한쪽만 그립니다. 활은 왼손에 들고, 피자는 왼손에 든 것을 위에서 내려다봅니다
+		local pizza = item.Form == "Chef"
+		local left = item.Class == "Archer" or pizza
+		local hand = (body:FindFirstChild(if left then "LeftHand" else "RightHand") :: BasePart).CFrame
+		local right = -hand.ZVector
+		local up = if pizza then -hand.XVector else hand.YVector
+		local axes = CFrame.fromMatrix(Vector3.zero, right, up)
+		local model = body:FindFirstChild("Weapon") :: Model
+		local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
+		for _, part in model:GetChildren() do
+			if not part:IsA("BasePart") or (part.Position.X < 0) ~= left then
+				part:Destroy()
+				continue
+			end
+			local at, half = axes:ToObjectSpace(part.CFrame), part.Size / 2
+			local x, y, z = at.XVector * half.X, at.YVector * half.Y, at.ZVector * half.Z
+			local reach = Vector3.new(math.abs(x.X) + math.abs(y.X) + math.abs(z.X), math.abs(x.Y) + math.abs(y.Y) + math.abs(z.Y), math.abs(x.Z) + math.abs(y.Z) + math.abs(z.Z))
+			low, high = low:Min(at.Position - reach), high:Max(at.Position + reach)
+		end
+		model.Parent = nil
+		body:Destroy()
+		saved = { model = model, axes = axes * CFrame.new((low + high) / 2), width = high.X - low.X, height = high.Y - low.Y }
+		icons[item.Id] = saved
+	end
+	saved.model:Clone().Parent = view
+	local camera = view.CurrentCamera :: Camera
+	camera.FieldOfView = 10
+	local tall = math.max(saved.height, saved.width / aspect) * 1.08
+	camera.CFrame = saved.axes * CFrame.new(0, 0, tall / 2 / math.tan(math.rad(5)))
+end
+
+Shop.viewport, Shop.thumbnail, Shop.icon = viewport, thumbnail, icon
 
 ---------------------------------------------------------------- 틀
 -- 휴대폰에서는 창을 작게 짜서 그만큼 크게 키웁니다 (뒤의 네 값은 휴대폰용 자리와 크기)
@@ -455,7 +493,9 @@ function Shop.update()
 	local gold = player:GetAttribute("Gold") or 0
 	local gems = player:GetAttribute("Gems") or 0
 	local trialId = player:GetAttribute("TrialItem")
-	local trialUsed = (player:GetAttribute("TrialDay") or 0) >= os.time() // 86400
+	local today = os.time() // 86400
+	local tunaFree = (player:GetAttribute("TunaDay") or 0) < today
+	local trialUsed = (player:GetAttribute("TrialDay") or 0) >= today and not (selected and selected.Id == Items.DailyTrial and tunaFree)
 	starterBtn.Visible = not closet and player:GetAttribute("StarterOwned") ~= true
 	purse.Text = Ui.t("골드 " .. gold .. "   보석 " .. gems)
 	for id, tab in slotTabs do

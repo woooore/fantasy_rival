@@ -25,6 +25,9 @@ Items.StarterPack = {
 	Gold = 1000,
 }
 
+-- 날마다 처음 들어오면 저절로 들려 주는 체험 무기 (직접 고르는 하루 1판 체험과는 따로 셉니다)
+Items.DailyTrial = "Warrior_Tuna"
+
 -- 직업별 오늘의 추천 1판 무료 체험 스킨
 Items.TrialDefaults = {
 	Warrior = "Warrior_Glowstick",
@@ -173,6 +176,27 @@ Items.Packs = {
 	{ Id = "Gems_Large", Product = 3757916698, Gems = 1250, Robux = 999 },
 }
 
+-- 돌림판 이용권. 번호를 만드는 방법은 보석 묶음과 같습니다
+Items.Spins = {
+	{ Id = "Spin_1", Product = 0, Spins = 1, Robux = 49 },
+	{ Id = "Spin_5", Product = 0, Spins = 5, Robux = 199 },
+}
+Items.Products = { table.unpack(Items.Packs) }
+table.move(Items.Spins, 1, #Items.Spins, #Items.Products + 1, Items.Products)
+
+-- 대기실 돌림판 칸 (맨 위부터 시계 방향). Chance는 나올 확률(%, 모두 더해 100)이고 화면에도 그대로 보여 줍니다
+-- Item: 정해진 물건, Back: 이미 가진 물건이면 대신 주는 보석, Draw: 그 등급 뽑기 스킨 가운데 하나 (중복이면 골드)
+Items.Wheel = {
+	{ Name = "거대 냉동 참치", Short = "참치!", Item = "Warrior_Tuna", Back = 300, Chance = 1, Color = rgb(240, 88, 165) },
+	{ Name = "골드 100", Gold = 100, Chance = 24, Color = rgb(74, 70, 96) },
+	{ Name = "보석 20", Gems = 20, Chance = 20, Color = rgb(60, 130, 190) },
+	{ Name = "골드 300", Gold = 300, Chance = 22, Color = rgb(96, 90, 122) },
+	{ Name = "영웅 스킨", Draw = "Epic", Chance = 3, Color = rgb(140, 80, 205) },
+	{ Name = "보석 50", Gems = 50, Chance = 13, Color = rgb(60, 130, 190) },
+	{ Name = "희귀 스킨", Draw = "Rare", Chance = 8, Color = rgb(60, 150, 110) },
+	{ Name = "골드 800", Gold = 800, Chance = 9, Color = rgb(190, 140, 50) },
+}
+
 Items.ById = {}
 for _, item in Items.List do
 	Items.ById[item.Id] = item
@@ -210,6 +234,29 @@ function Items.roll(rng: Random, forceLegendary: boolean?)
 		end
 	end
 	return Items.Pool[#Items.Pool]
+end
+
+-- 돌림판을 돌려 칸 번호를 고릅니다
+function Items.spin(rng: Random): number
+	local at = rng:NextNumber() * 100
+	for i, prize in Items.Wheel do
+		at -= prize.Chance
+		if at < 0 then
+			return i
+		end
+	end
+	return 2
+end
+
+-- 그 등급의 뽑기 스킨 하나
+function Items.rollRarity(rng: Random, rarity: string)
+	local list = {}
+	for _, item in Items.Pool do
+		if item.Draw == rarity then
+			table.insert(list, item)
+		end
+	end
+	return list[rng:NextInteger(1, #list)]
 end
 
 -- 장착 칸 이름. 무기는 직업마다 따로 기억합니다

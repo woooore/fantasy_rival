@@ -8036,6 +8036,875 @@
    "children": []
   },
   {
+   "name": "WheelFloor",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     22,
+     0.3,
+     13
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -47,
+     0.15,
+     -663,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WheelFloorGlow",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     22.8,
+     0.2,
+     13.8
+    ],
+    "Color": [
+     1,
+     0.35,
+     0.65
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -47,
+     0.1,
+     -663,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "WheelBase",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     11,
+     1.2,
+     3.4
+    ],
+    "Color": [
+     0.11,
+     0.12,
+     0.16
+    ],
+    "Material": "Metal",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -47,
+     0.9,
+     -658,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WheelBaseGlow",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     11.2,
+     0.15,
+     3.6
+    ],
+    "Color": [
+     0.95,
+     0.78,
+     0.42
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -47,
+     1.55,
+     -658,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "WheelPole",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.6,
+     8.6,
+     1
+    ],
+    "Color": [
+     0.11,
+     0.12,
+     0.16
+    ],
+    "Material": "Metal",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -47,
+     5.6,
+     -657.4,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WheelSpot",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     11.6,
+     11.6,
+     0.2
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -47,
+     8.9,
+     -658.6,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "Transparency": 1,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "WheelPointer",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.5,
+     1.5,
+     0.5
+    ],
+    "Color": [
+     1,
+     0.2,
+     0.3
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -47,
+     15.5,
+     -659,
+     0.7071,
+     -0.7071,
+     0,
+     0.7071,
+     0.7071,
+     0,
+     0,
+     0,
+     1
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "WheelPost",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.9,
+     8,
+     0.9
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -38.4,
+     4,
+     -658,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WheelBulb",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.4,
+     1.4,
+     1.4
+    ],
+    "Color": [
+     1,
+     0.35,
+     0.65
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -38.4,
+     8.6,
+     -658,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": [
+    {
+     "name": "Light",
+     "className": "PointLight",
+     "properties": {
+      "Color": [
+       1,
+       0.85,
+       0.9
+      ],
+      "Range": 16,
+      "Brightness": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "WheelGift",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.5,
+     1.1,
+     1.5
+    ],
+    "Color": [
+     0.97,
+     0.6125,
+     0.7775000000000001
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -40.6,
+     0.85,
+     -661.5,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WheelRibbon",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.3,
+     1.16,
+     1.56
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -40.6,
+     0.87,
+     -661.5,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "WheelGift",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.5,
+     1.6,
+     1.5
+    ],
+    "Color": [
+     0.5575,
+     0.8875,
+     0.97
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -39.5,
+     1.1,
+     -660.6,
+     0.956305,
+     0,
+     0.292372,
+     0,
+     1,
+     0,
+     -0.292372,
+     0,
+     0.956305
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WheelRibbon",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.3,
+     1.66,
+     1.56
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -39.5,
+     1.12,
+     -660.6,
+     0.956305,
+     0,
+     0.292372,
+     0,
+     1,
+     0,
+     -0.292372,
+     0,
+     0.956305
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "WheelGift",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.5,
+     1.1,
+     1.5
+    ],
+    "Color": [
+     0.9424999999999999,
+     0.849,
+     0.651
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -38.4,
+     0.85,
+     -659.7,
+     0.829038,
+     0,
+     0.559193,
+     0,
+     1,
+     0,
+     -0.559193,
+     0,
+     0.829038
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WheelRibbon",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.3,
+     1.16,
+     1.56
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -38.4,
+     0.87,
+     -659.7,
+     0.829038,
+     0,
+     0.559193,
+     0,
+     1,
+     0,
+     -0.559193,
+     0,
+     0.829038
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "WheelPost",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.9,
+     8,
+     0.9
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -55.6,
+     4,
+     -658,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WheelBulb",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.4,
+     1.4,
+     1.4
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -55.6,
+     8.6,
+     -658,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": [
+    {
+     "name": "Light",
+     "className": "PointLight",
+     "properties": {
+      "Color": [
+       1,
+       0.85,
+       0.9
+      ],
+      "Range": 16,
+      "Brightness": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "WheelGift",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.5,
+     1.1,
+     1.5
+    ],
+    "Color": [
+     0.97,
+     0.6125,
+     0.7775000000000001
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -53.4,
+     0.85,
+     -661.5,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WheelRibbon",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.3,
+     1.16,
+     1.56
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -53.4,
+     0.87,
+     -661.5,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "WheelGift",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.5,
+     1.6,
+     1.5
+    ],
+    "Color": [
+     0.5575,
+     0.8875,
+     0.97
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -54.5,
+     1.1,
+     -660.6,
+     0.956305,
+     0,
+     0.292372,
+     0,
+     1,
+     0,
+     -0.292372,
+     0,
+     0.956305
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WheelRibbon",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.3,
+     1.66,
+     1.56
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -54.5,
+     1.12,
+     -660.6,
+     0.956305,
+     0,
+     0.292372,
+     0,
+     1,
+     0,
+     -0.292372,
+     0,
+     0.956305
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "WheelGift",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.5,
+     1.1,
+     1.5
+    ],
+    "Color": [
+     0.9424999999999999,
+     0.849,
+     0.651
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -55.6,
+     0.85,
+     -659.7,
+     0.829038,
+     0,
+     0.559193,
+     0,
+     1,
+     0,
+     -0.559193,
+     0,
+     0.829038
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WheelRibbon",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.3,
+     1.16,
+     1.56
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -55.6,
+     0.87,
+     -659.7,
+     0.829038,
+     0,
+     0.559193,
+     0,
+     1,
+     0,
+     -0.559193,
+     0,
+     0.829038
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
    "name": "ClassFloor",
    "className": "Part",
    "properties": {

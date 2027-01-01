@@ -164,6 +164,9 @@ function Lobby.setup()
 	local wardrobe = lobby:WaitForChild("Wardrobe") :: BasePart
 	floating(wardrobe, "내 옷장", 10)
 	prompt(wardrobe, "옷장 열기", "Closet")
+	local wheel = lobby:WaitForChild("WheelSpot") :: BasePart -- 돌아가는 판은 화면 쪽 Wheel.luau가 여기에 세웁니다
+	floating(wheel, "행운 돌림판", 9)
+	prompt(wheel, "돌림판 돌리기", "Wheel")
 	local bigScreen = lobby:WaitForChild("BigScreen") :: BasePart
 	write(bigScreen, "FANTASY RIVAL", "여러 사람과 함께 대기실을 쓰고 겨뤄 보세요")
 	task.spawn(function()
