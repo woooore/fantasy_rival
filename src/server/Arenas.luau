@@ -47,6 +47,7 @@ local AIR = Enum.Material.Air
 
 -- 지형 칸을 일부만 채웠을 때 표면이 실제로 어디에 생기는지 멀리 떨어진 곳에 만들어 직접 잽니다
 -- 결과: { 채운 양, 칸 바닥에서 표면까지 높이 } 목록. 땅과 물을 따로 잽니다
+-- 지형을 만든 바로 그 순간에는 Raycast가 새 지형을 못 찾아서, 잡힐 때까지 기다렸다가 잽니다 (서버가 켜질 때 한 번)
 local LEVELS, WIDE = 32, 5
 local measured = {}
 local function measure(liquid: boolean)
@@ -54,7 +55,7 @@ local function measure(liquid: boolean)
 		return measured[liquid]
 	end
 	local terrain = Workspace.Terrain
-	local corner = Vector3.new(4000, 400, 4000)
+	local corner = Vector3.new(4000, 400, if liquid then 4200 else 4000) -- 앞에 잰 땅과 섞이지 않게 떨어뜨립니다
 	local nx = LEVELS * WIDE
 	local solids, fills, liquids = table.create(nx), table.create(nx), table.create(nx)
 	for x = 1, nx do
@@ -73,14 +74,24 @@ local function measure(liquid: boolean)
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { terrain }
 	params.IgnoreWater = not liquid
-	local result = {}
-	for i = 1, LEVELS do
-		local from = corner + Vector3.new((i - 0.5) * WIDE * CELL, 30, WIDE * CELL / 2)
-		local hit = Workspace:Raycast(from, Vector3.new(0, -30, 0), params)
-		if hit then
-			table.insert(result, { i / LEVELS, hit.Position.Y - corner.Y - 2 * CELL })
+	local result, before = {}, -1
+	local deadline = os.clock() + 4
+	repeat
+		task.wait(0.05)
+		result = {}
+		local total = 0
+		for i = 1, LEVELS do
+			local from = corner + Vector3.new((i - 0.5) * WIDE * CELL, 30, WIDE * CELL / 2)
+			local hit = Workspace:Raycast(from, Vector3.new(0, -30, 0), params)
+			if hit then
+				local height = hit.Position.Y - corner.Y - 2 * CELL
+				total += height
+				table.insert(result, { i / LEVELS, height })
+			end
 		end
-	end
+		local steady = #result == LEVELS and math.abs(total - before) < 0.01 -- 두 번 이어서 같은 값이 나오면 끝
+		before = total
+	until steady or os.clock() > deadline
 	terrain:FillBlock(CFrame.new(corner + size / 2), size + Vector3.new(8, 8, 8), AIR)
 	if #result < LEVELS then
 		warn("지형 높이를 재지 못해 계산값을 씁니다:", #result)
@@ -106,7 +117,8 @@ local function fillFor(height: number, levels): number
 	return best
 end
 
-local function buildGround(name: string, center: Vector3)
+-- shift: 모든 땅을 이만큼 올리거나 내려서 만들기
+local function buildGround(name: string, center: Vector3, shift: number)
 	local terrain = Workspace.Terrain
 	terrain:FillBlock(CFrame.new(center + Vector3.new(0, 40, 0)), Vector3.new(400, 160, 400), AIR)
 	local module = script.Parent.ground:FindFirstChild(name)
@@ -128,7 +140,7 @@ local function buildGround(name: string, center: Vector3)
 	local nx, nz = ground.nx, ground.nz
 	local land, columns = measure(false), table.create(#ground.heights)
 	for i, height in ground.heights do
-		columns[i] = fillFor(height, land)
+		columns[i] = fillFor(height + shift, land)
 	end
 	local waterTop = if ground.water then fillFor(ground.water, measure(true)) else 0
 	local solids, fills, liquids = table.create(nx), table.create(nx), table.create(nx)
@@ -157,6 +169,71 @@ local function buildGround(name: string, center: Vector3)
 	})
 end
 
+-- 만든 땅이 정말 설계한 높이인지 평평한 곳들을 재 보고, 다르면 그만큼 옮겨 다시 만듭니다
+local function check(arena, name: string, build: number)
+	local module = script.Parent.ground:FindFirstChild(name)
+	local ground = module and require(module) :: any
+	if not ground or not ground.heights then
+		return
+	end
+	local nx, nz, heights = ground.nx, ground.nz, ground.heights
+	local spots = {}
+	for x = 3, nx - 2, 3 do
+		for z = 3, nz - 2, 3 do
+			local i = (x - 1) * nz + z
+			local flat = true
+			for _, near in { i - nz - 1, i - nz, i - nz + 1, i - 1, i + 1, i + nz - 1, i + nz, i + nz + 1 } do
+				flat = flat and math.abs(heights[near] - heights[i]) < 0.1
+			end
+			if flat then
+				table.insert(spots, Vector3.new((x - 0.5 - nx / 2) * CELL, heights[i], (z - 0.5 - nz / 2) * CELL))
+			end
+		end
+	end
+	if #spots == 0 then
+		return
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { Workspace.Terrain }
+	params.IgnoreWater = true
+	local shift = 0
+	for _ = 1, 3 do
+		local errors = {}
+		local deadline = os.clock() + 3
+		task.wait(0.2) -- 전에 있던 땅이 아니라 새 땅이 잡히도록
+		repeat
+			task.wait(0.05)
+			table.clear(errors)
+			for _, spot in spots do
+				local hit = Workspace:Raycast(arena.center + spot + Vector3.new(0, 12, 0), Vector3.new(0, -24, 0), params)
+				if hit then
+					table.insert(errors, hit.Position.Y - arena.center.Y - spot.Y)
+				end
+			end
+		until #errors > #spots * 0.8 or os.clock() > deadline
+		if #errors == 0 or arena.build ~= build then
+			return
+		end
+		table.sort(errors)
+		local miss = errors[math.ceil(#errors / 2)]
+		if math.abs(miss) < 0.4 then
+			return
+		end
+		warn(string.format("땅이 설계보다 %.1f칸 높아서 다시 만듭니다 (%s)", miss, name))
+		shift -= miss
+		buildGround(name, arena.center, shift)
+	end
+end
+
+-- 땅이 다 만들어지고 높이 확인까지 끝날 때까지 기다립니다
+function Arenas.settle(arena)
+	local deadline = os.clock() + 8
+	while arena.checking and os.clock() < deadline do
+		task.wait(0.05)
+	end
+end
+
 function Arenas.setMap(arena, map: string?)
 	local name = if map and templates:FindFirstChild(map) then map else "Castle"
 	if arena.map ~= name then
@@ -165,10 +242,22 @@ function Arenas.setMap(arena, map: string?)
 		end
 		local model = templates[name]:Clone()
 		model:TranslateBy(arena.center)
-		buildGround(name, arena.center)
+		buildGround(name, arena.center, 0)
 		model.Parent = folder
 		hingeSeesaws(model)
 		arena.model, arena.map = model, name
+		arena.build = (arena.build or 0) + 1
+		arena.checking = true
+		local build = arena.build
+		task.spawn(function()
+			local ok, err = pcall(check, arena, name, build)
+			if not ok then
+				warn("땅 높이 확인 실패:", err)
+			end
+			if arena.build == build then
+				arena.checking = false
+			end
+		end)
 	end
 	return arena
 end
@@ -197,5 +286,9 @@ end
 function Arenas.release(arena)
 	arena.busy = false
 end
+
+-- 게임이 시작되기 전에 미리 재 둡니다. 그래야 맵을 만들 때 기다리지 않습니다
+measure(false)
+measure(true)
 
 return Arenas

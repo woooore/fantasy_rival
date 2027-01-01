@@ -162,12 +162,34 @@ local function placeVillagers(s)
 		model:PivotTo(CFrame.lookAt(position, position + Vector3.new(at[4], 0, at[5])))
 		model.Parent = s.folder
 		billboard(root, 4.2, UDim2.fromOffset(200, 40), info.Name .. "\n" .. info.Role, 15, Color3.new(1, 1, 1))
-		s.npcs[id] = { position = position, mark = billboard(root, 6, UDim2.fromOffset(60, 60), "", 46, YELLOW) }
+		s.npcs[id] = { model = model, position = position, mark = billboard(root, 6, UDim2.fromOffset(60, 60), "", 46, YELLOW) }
 		prompt(root, "말 걸기", info.Name, function(player)
 			if player == s.player then
 				talk(s, id)
 			end
 		end)
+	end
+end
+
+-- 세워 놓은 뒤에 실제 발바닥과 바닥을 재서, 묻히거나 떠 있으면 딱 맞게 옮깁니다
+local function plantVillagers(s)
+	for _, npc in s.npcs do
+		local foot = math.huge
+		for _, name in { "LeftFoot", "RightFoot" } do
+			local part = npc.model:FindFirstChild(name)
+			if part then
+				foot = math.min(foot, part.Position.Y - part.Size.Y / 2)
+			end
+		end
+		local at = npc.position
+		local hit = Workspace:Raycast(at + Vector3.new(0, 5, 0), Vector3.new(0, -20, 0), Combat.mapParams)
+		if hit and foot < math.huge then
+			local gap = hit.Position.Y - foot
+			if math.abs(gap) > 0.05 and math.abs(gap) < 6 then
+				npc.model:PivotTo(npc.model:GetPivot() + Vector3.new(0, gap, 0))
+				npc.position += Vector3.new(0, gap, 0)
+			end
+		end
 	end
 end
 
@@ -684,6 +706,7 @@ end
 local function run(s)
 	local state = s.state
 	writeSigns(s)
+	Arenas.settle(s.arena)
 	placeVillagers(s)
 	spawnHerds(s)
 	local loadEnd = os.clock() + 1
@@ -693,6 +716,7 @@ local function run(s)
 	if gone(s) then
 		return
 	end
+	plantVillagers(s)
 	swapHero(s, homeSpot(s))
 	s.fought = true
 	s.match.live = true
