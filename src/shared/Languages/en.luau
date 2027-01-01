@@ -338,6 +338,7 @@ return {
 	["{} 구매 완료!"] = "You got {1}!",
 	["{} 구매 완료! 고마워요"] = "You got {1}! Thank you",
 	["첫 결제 스타터 팩 구매 완료! 고마워요"] = "You got the Starter Pack! Thank you",
+	["구매를 확인하고 있어요. 게임에 다시 들어오면 받을 수 있어요"] = "We're checking your purchase. Rejoin the game to receive it",
 	["무기 스킨만 체험할 수 있어요"] = "Only weapon skins can be tried",
 	["체험 중에는 바꿀 수 없어요. 이번 판이 끝나면 다시 골라 주세요"] = "You can't switch during a trial. Choose again after this match",
 	["무료 체험 선택을 해제했어요"] = "Free trial canceled",

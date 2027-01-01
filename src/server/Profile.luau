@@ -115,25 +115,33 @@ local function grantStarter(profile)
 	end
 end
 
+-- 로블록스 구매 기록에 있는지. 잠깐 오류가 나도 산 물건이 사라져 보이지 않게 몇 번 더 물어봅니다
+local function ownsPass(player: Player, passId: number): boolean
+	for attempt = 1, 3 do
+		local ok, has = pcall(function()
+			return MarketplaceService:UserOwnsGamePassAsync(player.UserId, passId)
+		end)
+		if ok then
+			return has
+		end
+		task.wait(attempt)
+	end
+	return false
+end
+
 -- 게임패스는 저장소가 아니라 로블록스 구매 기록으로 확인합니다
 local function checkPasses(player: Player, profile)
 	local found = false
 	for _, item in Items.List do
 		if item.Pass and item.Pass > 0 then
-			local ok, has = pcall(function()
-				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, item.Pass)
-			end)
-			if ok and has then
+			if ownsPass(player, item.Pass) then
 				profile.passes[item.Id] = true
 				found = true
 			end
 		end
 	end
 	if Items.StarterPack.Pass > 0 and not profile.data.starter then
-		local ok, has = pcall(function()
-			return MarketplaceService:UserOwnsGamePassAsync(player.UserId, Items.StarterPack.Pass)
-		end)
-		if ok and has then
+		if ownsPass(player, Items.StarterPack.Pass) and not profile.data.starter then
 			grantStarter(profile)
 			profile.dirty = true
 			found = true
@@ -354,12 +362,22 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passI
 		return
 	end
 	if Items.StarterPack.Pass > 0 and passId == Items.StarterPack.Pass and not profile.data.starter then
-		grantStarter(profile)
-		change(player, profile)
-		if Profile.changed then
-			Profile.changed(player)
+		-- 보석과 골드를 주는 상품이라, 거짓 신호로 받아 가지 못하게 구매 기록을 확인하고 줍니다
+		for _ = 1, 8 do
+			if ownsPass(player, passId) then
+				if profiles[player] == profile and not profile.data.starter then
+					grantStarter(profile)
+					change(player, profile)
+					if Profile.changed then
+						Profile.changed(player)
+					end
+					ReplicatedStorage.Remotes.Lobby:FireClient(player, "Toast", "첫 결제 스타터 팩 구매 완료! 고마워요")
+				end
+				return
+			end
+			task.wait(2)
 		end
-		ReplicatedStorage.Remotes.Lobby:FireClient(player, "Toast", "첫 결제 스타터 팩 구매 완료! 고마워요")
+		ReplicatedStorage.Remotes.Lobby:FireClient(player, "Toast", "구매를 확인하고 있어요. 게임에 다시 들어오면 받을 수 있어요")
 		return
 	end
 	for _, item in Items.List do
