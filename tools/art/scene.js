@@ -27,7 +27,17 @@ function limb(p,a,b,pole,m1,m2,hand,w=.92,L=1.02){
   const h=Math.sqrt(Math.max(0,L*L-d*d/4)),q=pole.clone().addScaledVector(v,-pole.dot(v)).normalize(),e=a.clone().addScaledVector(v,d/2).addScaledVector(q,h);
   seg(p,a,e,w,m1,.25);seg(p,e,b,w*.97,m2,.2);if(hand){const o=add(p,box(w*1.04,w*.8,w*1.04,.2),hand);o.position.copy(b);o.quaternion.setFromUnitVectors(UP,b.clone().sub(e).normalize())}
   return b}
-function face(kind){const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');g.lineCap='round';g.lineJoin='round';
+// 참치에 맞고 깜짝 놀란 얼굴: 한쪽 눈은 튀어나오고 한쪽은 질끈, 입은 크게
+function shocked(){const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');g.lineCap='round';g.lineJoin='round';const K='#1a0c10';
+  const bl=(x,y,r)=>{const q=g.createRadialGradient(x,y,10,x,y,r);q.addColorStop(0,'rgba(255,70,60,.75)');q.addColorStop(1,'rgba(255,70,60,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)};bl(150,640,210);bl(860,660,150);
+  g.fillStyle='#fff';g.strokeStyle=K;g.lineWidth=26;g.beginPath();g.ellipse(300,385,172,198,-.06,0,7);g.fill();g.stroke();
+  g.strokeStyle='#ff5a50';g.lineWidth=9;for(const[a,b,d,e]of[[150,330,205,350],[160,455,215,435],[300,205,305,255],[415,255,380,295],[450,440,400,425]]){g.beginPath();g.moveTo(a,b);g.lineTo((a+d)/2+8,(b+e)/2-10);g.lineTo(d,e);g.stroke()}
+  g.fillStyle='#1c8f3e';g.beginPath();g.arc(318,395,62,0,7);g.fill();g.fillStyle='#08060a';g.beginPath();g.arc(318,395,34,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(298,372,18,0,7);g.fill();
+  g.strokeStyle=K;g.lineWidth=46;g.beginPath();g.moveTo(880,300);g.lineTo(650,395);g.lineTo(870,490);g.stroke();
+  g.strokeStyle='#8a2c0c';g.lineWidth=58;g.beginPath();g.moveTo(140,150);g.quadraticCurveTo(290,60,450,120);g.stroke();g.beginPath();g.moveTo(620,215);g.quadraticCurveTo(740,160,900,190);g.stroke();
+  g.fillStyle='#4a0712';g.strokeStyle=K;g.lineWidth=26;const lips=()=>{g.beginPath();g.moveTo(330,690);g.quadraticCurveTo(540,590,760,650);g.quadraticCurveTo(800,800,720,930);g.quadraticCurveTo(560,1010,410,940);g.quadraticCurveTo(310,830,330,690);g.closePath();};lips();g.fill();g.save();g.clip();g.fillStyle='#fff';g.beginPath();g.moveTo(300,600);g.lineTo(800,580);g.lineTo(790,720);g.quadraticCurveTo(550,690,330,765);g.closePath();g.fill();g.fillStyle='#ff5b6b';g.beginPath();g.ellipse(565,965,150,110,0,0,7);g.fill();g.restore();lips();g.stroke();
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+function face(kind){if(kind==='shock')return shocked();const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');g.lineCap='round';g.lineJoin='round';
   const K={warrior:{iris:'#c8461e',brow:'#4a2412',mouth:'shout'},archer:{iris:'#1f9d4a',brow:'#7a2a10',mouth:'smirk'},rogue:{iris:'#b04bff',brow:'#1b1026',mouth:null,glow:1},mage:{iris:'#1d7bff',brow:'#e8ecff',mouth:'grin'}}[kind];
   for(const s of[-1,1]){const x=512+s*205,y=440;g.save();g.translate(x,y);
     g.beginPath();g.ellipse(0,0,112,142,0,0,7);g.save();g.clip();g.fillStyle=K.glow?'#f3dcff':'#fff';g.fillRect(-200,-200,400,400);
@@ -71,11 +81,12 @@ function warrior(o){const g=new THREE.Group(),red=mat(0xd3201c),dark=mat(0x5a121
   return g}
 function archer(o){const g=new THREE.Group(),gr=mat(0x1f9a3c),dk=mat(0x0f5a28),br=mat(0x7a4420),skin=mat(0xf6c79b),au=GOLD();
   body(g,{torso:gr,leg:br,boot:mat(0x4a2a16)});add(g,box(2.1,.34,1.16,.08),br,0,-.7,0);add(g,box(.44,.42,.18,.08),au,0,-.7,.58);add(g,box(.36,2.5,.12,.05),br,0,.05,.54,0,0,.72);
-  const h=head('archer',0xf6c79b);h.position.y=1.76;h.rotation.set(...(o.look||[0,0,0]));g.add(h);
+  const h=head(o.face||'archer',0xf6c79b);h.position.y=1.76;h.rotation.set(...(o.look||[0,0,0]));if(o.big){h.scale.setScalar(o.big);h.position.y=1.0+.76*o.big}g.add(h);
   hood(h,mat(0x178a35,{roughness:.6}),mat(0xffc93c,{metalness:.7,roughness:.3}));add(h,taper([V(0,.95,-.45),V(0,1.1,-1.0),V(0,.75,-1.5)],[.55,.34,.04]),gr);
-  const hair=mat(0xc8431a,{roughness:.5});for(const[x,y,dx,l,w]of[[-.42,.82,-.18,.55,.2],[-.12,.86,-.1,.66,.22],[.2,.86,.16,.52,.21],[.48,.8,.2,.42,.17]])add(h,taper([V(x,y,.45),V(x+dx*.5,y-.1,.82),V(x+dx,y-l,.84)],[w,w*.9,.02],.6),hair);
+  const hair=mat(0xc8431a,{roughness:.5});for(const[x,y,dx,l,w]of o.face==='shock'?[[-.5,.78,-.12,.2,.17],[-.2,.84,-.1,.24,.2],[.14,.86,.1,.3,.21],[.46,.8,.16,.3,.18]]:[[-.42,.82,-.18,.55,.2],[-.12,.86,-.1,.66,.22],[.2,.86,.16,.52,.21],[.48,.8,.2,.42,.17]])add(h,taper([V(x,y,.45),V(x+dx*.5,y-.1,.82),V(x+dx,y-l,.84)],[w,w*.9,.02],.6),hair);
   const cl=add(g,box(2.3,.5,1.35,.22),dk,0,.86,0);
   const bh=limb(g,V(o.bs*1.5,.6,0),o.bow,V(o.bs,-.6,0),gr,br,skin),sh=limb(g,V(-o.bs*1.5,.6,0),o.str,V(-o.bs,.35,-.7),gr,br,skin);
+  if(o.nobow)return g;
   const b=new THREE.Group();b.position.copy(bh);const dir=bh.clone().sub(sh).normalize();b.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(dir,V(0,0,0),(o.up||V(0,1,0))));g.add(b);
   const wood=mat(0x8a4a1c),gl=glow(0x3dff6e,3.2);for(const s of[-1,1]){add(b,taper([V(0,s*.3,.05),V(0,s*1.1,.12),V(0,s*1.85,-.4),V(0,s*2.35,-.75),V(0,s*2.6,-.55)],[.17,.17,.13,.09,.04]),wood);add(b,taper([V(0,s*.5,.2),V(0,s*1.1,.27),V(0,s*1.75,-.2)],[.05,.07,.02]),gl);add(b,new THREE.SphereGeometry(.13,16,12),au,0,s*2.35,-.75)}
   add(b,new THREE.CylinderGeometry(.2,.2,.8,20),au);b.updateMatrixWorld(true);
@@ -107,9 +118,32 @@ function mage(o){const g=new THREE.Group(),bl=mat(0x1746c9),nv=mat(0x0e2470),sk=
   mark(f,'fire');const pl=new THREE.PointLight(0xff7a20,14);pl.position.copy(f.position).add(V(0,.2,1.1));if(!o.nolight)g.add(pl);
   if(o.ice){const c=new THREE.Group();c.position.copy(E).add(V(0,.8,.3));for(const[x,y,z,s,rz]of[[0,.2,0,1,0],[-.35,-.05,.05,.6,.5],[.36,-.05,.05,.65,-.5]]){const q=add(c,new THREE.OctahedronGeometry(.42),mat(0x8fe6ff,{emissive:0x24a8ff,emissiveIntensity:.9,roughness:.08}),x,y,z,0,.4,rz);q.scale.set(s*.6,s*1.7,s*.6)}g.add(c);mark(c,'ice')}
   return g}
+// 참치: +X가 머리. 길이 방향으로 굵기가 변하는 납작한 몸통
+function tuna(){const g=new THREE.Group(),c=document.createElement('canvas');c.width=1024;c.height=512;const q=c.getContext('2d'),G=q.createLinearGradient(0,0,0,512);
+  for(const[a,b]of[[0,'#ffffff'],[.13,'#f2fbff'],[.24,'#8fdcff'],[.33,'#2a9bff'],[.42,'#0b4fe0'],[.5,'#0a34a8']]){G.addColorStop(a,b);G.addColorStop(1-a,b)}q.fillStyle=G;q.fillRect(0,0,1024,512);
+  q.strokeStyle='rgba(6,40,130,.55)';q.lineWidth=9;for(const y of[135,377]){q.beginPath();q.moveTo(735,y-62);q.quadraticCurveTo(690,y,735,y+62);q.stroke()}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const N=72,M=56,pos=[],uv=[],id=[];
+  const rad=t=>{const k=[[0,.2],[.1,.24],[.28,.72],[.5,1.16],[.68,1.32],[.84,1.18],[.94,.82],[.985,.46],[1,.3]];let i=0;while(i<k.length-2&&t>k[i+1][0])i++;let u=(t-k[i][0])/(k[i+1][0]-k[i][0]);const m=j=>{const a=k[Math.max(0,j-1)],b=k[Math.min(k.length-1,j+1)];return(b[1]-a[1])/(b[0]-a[0])},h=k[i+1][0]-k[i][0];const u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*k[i][1]+(u3-2*u2+u)*h*m(i)+(-2*u3+3*u2)*k[i+1][1]+(u3-u2)*h*m(i+1)};
+  for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){const t=i/N,a=-Math.PI/2+j/M*Math.PI*2,r=Math.max(.02,rad(t));pos.push(-3.6+t*6.4,Math.sin(a)*r,Math.cos(a)*r*.74);uv.push(t,j/M)}
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+1,d=a+M+1,e=d+1;id.push(a,d,b,b,d,e)}
+  const B=new THREE.BufferGeometry();B.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));B.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));B.setIndex(id);B.computeVertexNormals();
+  add(g,B,two(new THREE.MeshPhysicalMaterial({map:t,roughness:.16,metalness:.05,clearcoat:1,clearcoatRoughness:.06})));
+  const fm=two(mat(0x0a3cc0,{roughness:.25,clearcoat:.8})),fin=(pts,d=.1)=>{const s=new THREE.Shape();s.moveTo(...pts[0]);for(let i=1;i<pts.length;i+=2)s.quadraticCurveTo(...pts[i],...pts[i+1]);const e=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:3,curveSegments:16});e.translate(0,0,-d/2);return e};
+  add(g,fin([[1.0,1.15],[.5,2.3],[-.7,2.35],[-.1,1.7],[-.5,.9],[.2,1.1],[1.0,1.15]]),fm);
+  add(g,fin([[-3.3,0],[-3.9,1.1],[-4.9,1.7],[-4.2,.5],[-4.25,0],[-4.2,-.5],[-4.9,-1.7],[-3.9,-1.1],[-3.3,0]]),fm);
+  add(g,fin([[0,0],[-.5,-.9],[-1.75,-1.15],[-1.3,-.4],[-1.1,.3],[-.5,.3],[0,0]]),fm,.95,-.35,.98,.35,-.25,.1);
+  const E=new THREE.Group();E.position.set(1.72,.34,.72);E.rotation.set(-.12,.3,0);g.add(E);add(E,new THREE.SphereGeometry(.47,48,32),mat(0xffffff,{roughness:.12,clearcoat:1}),0,0,0).scale.z=.62;add(E,new THREE.SphereGeometry(.24,32,24),mat(0x07060c,{roughness:.08,clearcoat:1}),.1,-.04,.2).scale.z=.5;add(E,new THREE.SphereGeometry(.085,20,16),glow(0xffffff,5),.02,.07,.325);
+  const ring=add(E,new THREE.TorusGeometry(.46,.045,12,48),mat(0x082a86),0,0,.02);
+  const lip=add(g,new THREE.TorusGeometry(.3,.13,20,40),mat(0x8fd0ff,{roughness:.2,clearcoat:1}),2.8,0,0,0,Math.PI/2);lip.scale.set(.85,1.1,1);add(g,new THREE.SphereGeometry(.26,24,16),mat(0x3a0a1c),2.74,0,0).scale.x=.4;mark(g,'nose',2.9,0,0);
+  return g}
+const ice=(s,x,y,z,k,a)=>{const o=add(s,new THREE.OctahedronGeometry(.42),mat(0xb8f4ff,{emissive:0x38c8ff,emissiveIntensity:.55,roughness:.05,clearcoat:1}),x,y,z,a,a*1.7,a*2.3);o.scale.set(k,k*1.5,k)};
 const place=(g,x,y,z,ry=0,rx=0,rz=0,s=1)=>{g.position.set(x,y,z);g.rotation.set(rx,ry,rz,'YXZ');g.scale.setScalar(s);return g};
 
 export const LAYOUT={
+ tuna:{w:1024,h:1024,fov:30,cam:[0,0,13],at:[0,0,0],build:s=>{
+  s.add(place(archer({face:'shock',nobow:1,big:1.5,bs:1,bow:V(3.4,1.9,.8),str:V(-2.6,-2.4,-1.5),look:[.03,-.16,-.06]}),.68,-3.2,-.7,0,0,-.19,1.62));
+  const t=tuna();t.position.set(-2.62,-1.62,2.0);t.rotation.set(.1,.14,.44);t.scale.setScalar(1.06);s.add(t);
+  [[-1.45,1.75,2.2,.5,.4],[-.75,1.35,2.9,.3,1.2],[-2.3,2.35,1.2,.42,2.1],[.75,-1.75,3.1,.4,.8],[1.75,-2.2,2.8,.5,1.9],[-2.75,1.0,1.9,.26,2.6],[.5,-2.5,3.0,.3,2.2]].forEach(a=>ice(s,...a))}},
  icon:{w:1024,h:1024,fov:32,cam:[0,.1,16.4],at:[0,.86,0],build:s=>{
   s.add(place(warrior({l:V(-1.7,-.5,1.5),r:V(1.5,-.55,1.75),dir:V(-.9,.42,.2),tw:.35,look:[-.05,-.06,.07]}),-.35,-1.95,3.4,.16,.1,.05,1.08));
   s.add(place(archer({bs:-1,bow:V(-1.05,.3,2.05),str:V(1.05,.8,.75),up:V(-.42,1,0),look:[.02,.16,-.08]}),-2.85,.75,-.2,.22,.08,.13,1.08));
