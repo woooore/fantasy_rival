@@ -16,7 +16,7 @@ Items.SlotNames = { Weapon = "무기", Shield = "방패", Hat = "모자", Armor 
 -- 첫 결제 문턱을 낮추는 계정당 1회 특가 스타터 팩
 Items.StarterPack = {
 	Id = "Starter_Pack",
-	Pass = 0,
+	Pass = 2136033922,
 	Robux = 99,
 	Name = "첫 결제 스타터 팩",
 	Desc = "콘서트 응원 형광봉 + 정지 표지판 방패 + 보석 150개 + 1,000골드",
@@ -46,59 +46,59 @@ Items.List = {
 	{ Id = "Mage_Sea", Slot = "Weapon", Class = "Mage", Name = "바다 지팡이", Gold = 300, Blade = rgb(70, 200, 230), Accent = rgb(235, 245, 255), Body = rgb(50, 95, 130) },
 
 	-- 이색/개그 유료 무기 스킨 (외형과 투사체 디자인이 통째로 바뀌며 성능은 동일)
-	{ Id = "Warrior_Glowstick", Slot = "Weapon", Class = "Warrior", Name = "콘서트 응원 형광봉", Pass = 0, Robux = 299, Form = "Glowstick", Effect = "Idol", Style = "Aurora", Blade = rgb(255, 95, 205), Accent = rgb(95, 245, 255), Body = rgb(35, 32, 48), Material = M.Neon },
-	{ Id = "Warrior_Tuna", Slot = "Weapon", Class = "Warrior", Name = "거대 냉동 참치", Pass = 0, Robux = 349, Form = "Fish", Style = "Ocean", Blade = rgb(125, 185, 230), Accent = rgb(230, 242, 255), Body = rgb(55, 95, 150), Material = M.SmoothPlastic },
-	{ Id = "Archer_Slingshot", Slot = "Weapon", Class = "Archer", Name = "참나무 고무줄 새총", Pass = 0, Robux = 299, Form = "Slingshot", ShotForm = "Stone", Blade = rgb(165, 165, 172), Accent = rgb(225, 175, 90), Body = rgb(135, 88, 48), Material = M.Wood },
-	{ Id = "Archer_Guitar", Slot = "Weapon", Class = "Archer", Name = "네온 일렉기타 활", Pass = 0, Robux = 449, Form = "Guitar", ShotForm = "Note", Effect = "Idol", Style = "Aurora", Blade = rgb(255, 80, 190), Accent = rgb(95, 245, 255), Body = rgb(40, 30, 70), Material = M.Neon },
-	{ Id = "Rogue_Stone", Slot = "Weapon", Class = "Rogue", Name = "야생 짱돌과 부싯돌", Pass = 0, Robux = 299, Form = "Stone", ShotForm = "Stone", Blade = rgb(148, 146, 142), Accent = rgb(110, 82, 52), Body = rgb(95, 70, 45), Material = M.Slate },
-	{ Id = "Rogue_Pizza", Slot = "Weapon", Class = "Rogue", Name = "피자 배달부 세트", Pass = 0, Robux = 349, Form = "Chef", ShotForm = "Pizza", Blade = rgb(255, 140, 45), Accent = rgb(225, 65, 50), Body = rgb(85, 175, 75), Material = M.SmoothPlastic },
-	{ Id = "Mage_Boba", Slot = "Weapon", Class = "Mage", Name = "흑당 버블티 빨대", Pass = 0, Robux = 349, Form = "Boba", ShotForm = "Boba", Blade = rgb(65, 42, 32), Accent = rgb(255, 165, 195), Body = rgb(238, 205, 160), Material = M.SmoothPlastic },
-	{ Id = "Mage_Wand", Slot = "Weapon", Class = "Mage", Name = "마법소녀 별 요술봉", Pass = 0, Robux = 399, Form = "StarWand", ShotForm = "StarCandy", Effect = "Idol", Style = "Star", Blade = rgb(255, 225, 110), Accent = rgb(255, 245, 250), Body = rgb(255, 125, 185), Material = M.Neon },
+	{ Id = "Warrior_Glowstick", Slot = "Weapon", Class = "Warrior", Name = "콘서트 응원 형광봉", Pass = 2136351055, Robux = 299, Form = "Glowstick", Effect = "Idol", Style = "Aurora", Blade = rgb(255, 95, 205), Accent = rgb(95, 245, 255), Body = rgb(35, 32, 48), Material = M.Neon },
+	{ Id = "Warrior_Tuna", Slot = "Weapon", Class = "Warrior", Name = "거대 냉동 참치", Pass = 2135989983, Robux = 349, Form = "Fish", Style = "Ocean", Blade = rgb(125, 185, 230), Accent = rgb(230, 242, 255), Body = rgb(55, 95, 150), Material = M.SmoothPlastic },
+	{ Id = "Archer_Slingshot", Slot = "Weapon", Class = "Archer", Name = "참나무 고무줄 새총", Pass = 2136520677, Robux = 299, Form = "Slingshot", ShotForm = "Stone", Blade = rgb(165, 165, 172), Accent = rgb(225, 175, 90), Body = rgb(135, 88, 48), Material = M.Wood },
+	{ Id = "Archer_Guitar", Slot = "Weapon", Class = "Archer", Name = "네온 일렉기타 활", Pass = 2136406686, Robux = 449, Form = "Guitar", ShotForm = "Note", Effect = "Idol", Style = "Aurora", Blade = rgb(255, 80, 190), Accent = rgb(95, 245, 255), Body = rgb(40, 30, 70), Material = M.Neon },
+	{ Id = "Rogue_Stone", Slot = "Weapon", Class = "Rogue", Name = "야생 짱돌과 부싯돌", Pass = 2136600331, Robux = 299, Form = "Stone", ShotForm = "Stone", Blade = rgb(148, 146, 142), Accent = rgb(110, 82, 52), Body = rgb(95, 70, 45), Material = M.Slate },
+	{ Id = "Rogue_Pizza", Slot = "Weapon", Class = "Rogue", Name = "피자 배달부 세트", Pass = 2136486727, Robux = 349, Form = "Chef", ShotForm = "Pizza", Blade = rgb(255, 140, 45), Accent = rgb(225, 65, 50), Body = rgb(85, 175, 75), Material = M.SmoothPlastic },
+	{ Id = "Mage_Boba", Slot = "Weapon", Class = "Mage", Name = "흑당 버블티 빨대", Pass = 2136594346, Robux = 349, Form = "Boba", ShotForm = "Boba", Blade = rgb(65, 42, 32), Accent = rgb(255, 165, 195), Body = rgb(238, 205, 160), Material = M.SmoothPlastic },
+	{ Id = "Mage_Wand", Slot = "Weapon", Class = "Mage", Name = "마법소녀 별 요술봉", Pass = 2136534674, Robux = 399, Form = "StarWand", ShotForm = "StarCandy", Effect = "Idol", Style = "Star", Blade = rgb(255, 225, 110), Accent = rgb(255, 245, 250), Body = rgb(255, 125, 185), Material = M.Neon },
 
 	-- 로벅스 판타지 무기: 오로라, 용암, 번개
-	{ Id = "Warrior_Aurora", Slot = "Weapon", Class = "Warrior", Name = "오로라 검", Pass = 0, Robux = 599, Style = "Aurora", Blade = rgb(120, 255, 210), Accent = rgb(235, 245, 255), Body = rgb(40, 50, 90), Material = M.Neon },
-	{ Id = "Archer_Aurora", Slot = "Weapon", Class = "Archer", Name = "오로라 활", Pass = 0, Robux = 599, Style = "Aurora", Blade = rgb(120, 255, 210), Accent = rgb(235, 245, 255), Body = rgb(120, 255, 210), Material = M.Neon },
-	{ Id = "Rogue_Aurora", Slot = "Weapon", Class = "Rogue", Name = "오로라 단검", Pass = 0, Robux = 599, Style = "Aurora", Blade = rgb(120, 255, 210), Accent = rgb(235, 245, 255), Body = rgb(40, 50, 90), Material = M.Neon },
-	{ Id = "Mage_Aurora", Slot = "Weapon", Class = "Mage", Name = "오로라 지팡이", Pass = 0, Robux = 599, Style = "Aurora", Blade = rgb(120, 255, 210), Accent = rgb(235, 245, 255), Body = rgb(40, 50, 90) },
-	{ Id = "Warrior_Lava", Slot = "Weapon", Class = "Warrior", Name = "용암 대검", Pass = 0, Robux = 399, Style = "Fire", Blade = rgb(255, 100, 30), Accent = rgb(60, 45, 45), Body = rgb(45, 35, 35), Material = M.Neon },
-	{ Id = "Archer_Thunder", Slot = "Weapon", Class = "Archer", Name = "번개 활", Pass = 0, Robux = 399, Style = "Thunder", Blade = rgb(255, 240, 120), Accent = rgb(60, 60, 110), Body = rgb(255, 235, 100), Material = M.Neon },
-	{ Id = "Rogue_Shadow", Slot = "Weapon", Class = "Rogue", Name = "그림자 단검", Pass = 0, Robux = 399, Style = "Dark", Blade = rgb(150, 60, 255), Accent = rgb(35, 25, 50), Body = rgb(25, 20, 35), Material = M.Neon },
-	{ Id = "Mage_Star", Slot = "Weapon", Class = "Mage", Name = "별빛 지팡이", Pass = 0, Robux = 399, Style = "Star", Blade = rgb(255, 235, 140), Accent = rgb(150, 130, 255), Body = rgb(45, 40, 90) },
+	{ Id = "Warrior_Aurora", Slot = "Weapon", Class = "Warrior", Name = "오로라 검", Pass = 2136185541, Robux = 599, Style = "Aurora", Blade = rgb(120, 255, 210), Accent = rgb(235, 245, 255), Body = rgb(40, 50, 90), Material = M.Neon },
+	{ Id = "Archer_Aurora", Slot = "Weapon", Class = "Archer", Name = "오로라 활", Pass = 2136410526, Robux = 599, Style = "Aurora", Blade = rgb(120, 255, 210), Accent = rgb(235, 245, 255), Body = rgb(120, 255, 210), Material = M.Neon },
+	{ Id = "Rogue_Aurora", Slot = "Weapon", Class = "Rogue", Name = "오로라 단검", Pass = 2136175855, Robux = 599, Style = "Aurora", Blade = rgb(120, 255, 210), Accent = rgb(235, 245, 255), Body = rgb(40, 50, 90), Material = M.Neon },
+	{ Id = "Mage_Aurora", Slot = "Weapon", Class = "Mage", Name = "오로라 지팡이", Pass = 2136554527, Robux = 599, Style = "Aurora", Blade = rgb(120, 255, 210), Accent = rgb(235, 245, 255), Body = rgb(40, 50, 90) },
+	{ Id = "Warrior_Lava", Slot = "Weapon", Class = "Warrior", Name = "용암 대검", Pass = 2136566426, Robux = 399, Style = "Fire", Blade = rgb(255, 100, 30), Accent = rgb(60, 45, 45), Body = rgb(45, 35, 35), Material = M.Neon },
+	{ Id = "Archer_Thunder", Slot = "Weapon", Class = "Archer", Name = "번개 활", Pass = 2136372900, Robux = 399, Style = "Thunder", Blade = rgb(255, 240, 120), Accent = rgb(60, 60, 110), Body = rgb(255, 235, 100), Material = M.Neon },
+	{ Id = "Rogue_Shadow", Slot = "Weapon", Class = "Rogue", Name = "그림자 단검", Pass = 2136129654, Robux = 399, Style = "Dark", Blade = rgb(150, 60, 255), Accent = rgb(35, 25, 50), Body = rgb(25, 20, 35), Material = M.Neon },
+	{ Id = "Mage_Star", Slot = "Weapon", Class = "Mage", Name = "별빛 지팡이", Pass = 2136532542, Robux = 399, Style = "Star", Blade = rgb(255, 235, 140), Accent = rgb(150, 130, 255), Body = rgb(45, 40, 90) },
 
 	-- 방패 (전사만 듭니다)
-	{ Id = "Shield_Stop", Slot = "Shield", Name = "정지 표지판 방패", Pass = 0, Robux = 199, Shape = "StopSign", Body = rgb(215, 45, 45), Accent = rgb(245, 245, 248) },
-	{ Id = "Shield_Tambourine", Slot = "Shield", Name = "네온 응원 탬버린", Pass = 0, Robux = 249, Shape = "Tambourine", Style = "Aurora", Body = rgb(255, 95, 205), Accent = rgb(255, 225, 95), Material = M.Neon },
-	{ Id = "Shield_Dragon", Slot = "Shield", Name = "용의 방패", Pass = 0, Robux = 249, Style = "Fire", Body = rgb(120, 25, 25), Accent = rgb(255, 170, 60) },
-	{ Id = "Shield_Crystal", Slot = "Shield", Name = "수정 방패", Pass = 0, Robux = 249, Style = "Star", Body = rgb(130, 200, 255), Accent = rgb(235, 245, 255), Material = M.Glass },
-	{ Id = "Shield_Aurora", Slot = "Shield", Name = "오로라 방패", Pass = 0, Robux = 449, Style = "Aurora", Body = rgb(120, 255, 210), Accent = rgb(40, 50, 90), Material = M.Neon },
+	{ Id = "Shield_Stop", Slot = "Shield", Name = "정지 표지판 방패", Pass = 2135967934, Robux = 199, Shape = "StopSign", Body = rgb(215, 45, 45), Accent = rgb(245, 245, 248) },
+	{ Id = "Shield_Tambourine", Slot = "Shield", Name = "네온 응원 탬버린", Pass = 2136514707, Robux = 249, Shape = "Tambourine", Style = "Aurora", Body = rgb(255, 95, 205), Accent = rgb(255, 225, 95), Material = M.Neon },
+	{ Id = "Shield_Dragon", Slot = "Shield", Name = "용의 방패", Pass = 2136239472, Robux = 249, Style = "Fire", Body = rgb(120, 25, 25), Accent = rgb(255, 170, 60) },
+	{ Id = "Shield_Crystal", Slot = "Shield", Name = "수정 방패", Pass = 2136526645, Robux = 249, Style = "Star", Body = rgb(130, 200, 255), Accent = rgb(235, 245, 255), Material = M.Glass },
+	{ Id = "Shield_Aurora", Slot = "Shield", Name = "오로라 방패", Pass = 2136464914, Robux = 449, Style = "Aurora", Body = rgb(120, 255, 210), Accent = rgb(40, 50, 90), Material = M.Neon },
 
 	-- 모자
-	{ Id = "Hat_Knight", Slot = "Hat", Name = "기사 투구", Pass = 0, Robux = 149, Shape = "Helmet", Main = rgb(175, 180, 195), Accent = rgb(190, 40, 40) },
-	{ Id = "Hat_Wizard", Slot = "Hat", Name = "대마법사 모자", Pass = 0, Robux = 149, Shape = "Wizard", Main = rgb(65, 50, 135), Accent = rgb(255, 215, 90) },
-	{ Id = "Hat_Crown", Slot = "Hat", Name = "왕의 왕관", Pass = 0, Robux = 299, Shape = "Crown", Main = rgb(255, 205, 80), Accent = rgb(230, 50, 80), Style = "Star" },
-	{ Id = "Hat_Horns", Slot = "Hat", Name = "악마의 뿔", Pass = 0, Robux = 249, Shape = "Horns", Main = rgb(60, 20, 30), Accent = rgb(255, 70, 40) },
-	{ Id = "Hat_Tiara", Slot = "Hat", Name = "반짝 티아라", Pass = 0, Robux = 249, Shape = "Tiara", Main = rgb(255, 235, 245), Accent = rgb(255, 130, 190), Style = "Star" },
+	{ Id = "Hat_Knight", Slot = "Hat", Name = "기사 투구", Pass = 2136620356, Robux = 149, Shape = "Helmet", Main = rgb(175, 180, 195), Accent = rgb(190, 40, 40) },
+	{ Id = "Hat_Wizard", Slot = "Hat", Name = "대마법사 모자", Pass = 2136051884, Robux = 149, Shape = "Wizard", Main = rgb(65, 50, 135), Accent = rgb(255, 215, 90) },
+	{ Id = "Hat_Crown", Slot = "Hat", Name = "왕의 왕관", Pass = 2136081832, Robux = 299, Shape = "Crown", Main = rgb(255, 205, 80), Accent = rgb(230, 50, 80), Style = "Star" },
+	{ Id = "Hat_Horns", Slot = "Hat", Name = "악마의 뿔", Pass = 2136069840, Robux = 249, Shape = "Horns", Main = rgb(60, 20, 30), Accent = rgb(255, 70, 40) },
+	{ Id = "Hat_Tiara", Slot = "Hat", Name = "반짝 티아라", Pass = 2135987952, Robux = 249, Shape = "Tiara", Main = rgb(255, 235, 245), Accent = rgb(255, 130, 190), Style = "Star" },
 	{ Id = "Hat_Ribbon", Slot = "Hat", Name = "분홍 리본", Gold = 400, Shape = "Ribbon", Main = rgb(255, 140, 185), Accent = rgb(255, 245, 250) },
 
 	-- 옷
-	{ Id = "Armor_Knight", Slot = "Armor", Name = "왕실 기사 갑옷", Pass = 0, Robux = 349, Shape = "Plate", Main = rgb(180, 185, 200), Accent = rgb(220, 175, 80) },
-	{ Id = "Armor_Dragon", Slot = "Armor", Name = "용비늘 갑옷", Pass = 0, Robux = 499, Shape = "Plate", Main = rgb(95, 25, 30), Accent = rgb(255, 140, 50), Style = "Fire" },
-	{ Id = "Armor_Princess", Slot = "Armor", Name = "공주님 드레스", Pass = 0, Robux = 399, Shape = "Dress", Long = true, Main = rgb(255, 165, 200), Accent = rgb(255, 215, 120), Style = "Star" },
-	{ Id = "Armor_Fairy", Slot = "Armor", Name = "요정 날개 드레스", Pass = 0, Robux = 499, Shape = "Dress", Wings = true, Main = rgb(190, 165, 255), Accent = rgb(130, 235, 225), Style = "Star" },
+	{ Id = "Armor_Knight", Slot = "Armor", Name = "왕실 기사 갑옷", Pass = 2136390762, Robux = 349, Shape = "Plate", Main = rgb(180, 185, 200), Accent = rgb(220, 175, 80) },
+	{ Id = "Armor_Dragon", Slot = "Armor", Name = "용비늘 갑옷", Pass = 2136027970, Robux = 499, Shape = "Plate", Main = rgb(95, 25, 30), Accent = rgb(255, 140, 50), Style = "Fire" },
+	{ Id = "Armor_Princess", Slot = "Armor", Name = "공주님 드레스", Pass = 2136205502, Robux = 399, Shape = "Dress", Long = true, Main = rgb(255, 165, 200), Accent = rgb(255, 215, 120), Style = "Star" },
+	{ Id = "Armor_Fairy", Slot = "Armor", Name = "요정 날개 드레스", Pass = 2136223382, Robux = 499, Shape = "Dress", Wings = true, Main = rgb(190, 165, 255), Accent = rgb(130, 235, 225), Style = "Star" },
 	{ Id = "Armor_SkyDress", Slot = "Armor", Name = "하늘 리본 원피스", Gold = 800, Shape = "Dress", Main = rgb(140, 205, 255), Accent = rgb(255, 120, 165) },
 	{ Id = "Armor_BearHood", Slot = "Armor", Name = "곰돌이 후드티", Gold = 800, Shape = "Hoodie", Main = rgb(165, 115, 75), Accent = rgb(250, 225, 190) },
-	{ Id = "Armor_Robe", Slot = "Armor", Name = "별빛 로브", Pass = 0, Robux = 399, Shape = "Robe", Main = rgb(45, 40, 100), Accent = rgb(255, 225, 130), Style = "Star" },
+	{ Id = "Armor_Robe", Slot = "Armor", Name = "별빛 로브", Pass = 2136269405, Robux = 399, Shape = "Robe", Main = rgb(45, 40, 100), Accent = rgb(255, 225, 130), Style = "Star" },
 
 	-- 오라 (몸 전체 효과)
-	{ Id = "Aura_Aurora", Slot = "Aura", Name = "오로라", Pass = 0, Robux = 699, Style = "Aurora" },
-	{ Id = "Aura_Fire", Slot = "Aura", Name = "불꽃", Pass = 0, Robux = 449, Style = "Fire" },
-	{ Id = "Aura_Thunder", Slot = "Aura", Name = "번개", Pass = 0, Robux = 449, Style = "Thunder" },
-	{ Id = "Aura_Dark", Slot = "Aura", Name = "어둠", Pass = 0, Robux = 449, Style = "Dark" },
+	{ Id = "Aura_Aurora", Slot = "Aura", Name = "오로라", Pass = 2136498814, Robux = 699, Style = "Aurora" },
+	{ Id = "Aura_Fire", Slot = "Aura", Name = "불꽃", Pass = 2136594347, Robux = 449, Style = "Fire" },
+	{ Id = "Aura_Thunder", Slot = "Aura", Name = "번개", Pass = 2136293139, Robux = 449, Style = "Thunder" },
+	{ Id = "Aura_Dark", Slot = "Aura", Name = "어둠", Pass = 2136618479, Robux = 449, Style = "Dark" },
 	{ Id = "Aura_Master", Slot = "Aura", Name = "모험 정복자의 빛", QuestReward = true, Style = "Star" },
 
 	-- 처치 효과 (적을 쓰러뜨렸을 때 터지는 피니시 연출)
-	{ Id = "Finisher_Firework", Slot = "Finisher", Name = "콘서트 폭죽 피날레", Pass = 0, Robux = 249, Shape = "Firework", Style = "Aurora", Main = rgb(255, 95, 205), Accent = rgb(95, 245, 255) },
-	{ Id = "Finisher_Tomb", Slot = "Finisher", Name = "돌무덤 비석 쾅!", Pass = 0, Robux = 199, Shape = "Tomb", Main = rgb(140, 142, 150), Accent = rgb(225, 195, 90) },
+	{ Id = "Finisher_Firework", Slot = "Finisher", Name = "콘서트 폭죽 피날레", Pass = 2136435248, Robux = 249, Shape = "Firework", Style = "Aurora", Main = rgb(255, 95, 205), Accent = rgb(95, 245, 255) },
+	{ Id = "Finisher_Tomb", Slot = "Finisher", Name = "돌무덤 비석 쾅!", Pass = 2136464915, Robux = 199, Shape = "Tomb", Main = rgb(140, 142, 150), Accent = rgb(225, 195, 90) },
 	{ Id = "Finisher_Coin", Slot = "Finisher", Name = "황금 코인 분수", Draw = "Epic", Shape = "Coin", Style = "Star", Main = rgb(255, 205, 65), Accent = rgb(255, 245, 190) },
 	{ Id = "Finisher_Meteor", Slot = "Finisher", Name = "은하수 빛기둥", Draw = "Legendary", Shape = "Meteor", Style = "Galaxy", Main = rgb(155, 110, 255), Accent = rgb(115, 235, 255) },
 
@@ -168,9 +168,9 @@ Items.Rarities = {
 
 -- 보석 묶음. Product: 크리에이터 대시보드에서 만든 개발자 상품 번호 (0이면 스튜디오에서만 공짜로 시험)
 Items.Packs = {
-	{ Id = "Gems_Small", Product = 0, Gems = 100, Robux = 99 },
-	{ Id = "Gems_Medium", Product = 0, Gems = 340, Robux = 299 },
-	{ Id = "Gems_Large", Product = 0, Gems = 1250, Robux = 999 },
+	{ Id = "Gems_Small", Product = 3757916680, Gems = 100, Robux = 99 },
+	{ Id = "Gems_Medium", Product = 3757916687, Gems = 340, Robux = 299 },
+	{ Id = "Gems_Large", Product = 3757916698, Gems = 1250, Robux = 999 },
 }
 
 Items.ById = {}
