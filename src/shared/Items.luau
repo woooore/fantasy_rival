@@ -178,8 +178,8 @@ Items.Packs = {
 
 -- 돌림판 이용권. 번호를 만드는 방법은 보석 묶음과 같습니다
 Items.Spins = {
-	{ Id = "Spin_1", Product = 0, Spins = 1, Robux = 49 },
-	{ Id = "Spin_5", Product = 0, Spins = 5, Robux = 199 },
+	{ Id = "Spin_1", Product = 3757928712, Spins = 1, Robux = 49 },
+	{ Id = "Spin_5", Product = 3757928721, Spins = 5, Robux = 199 },
 }
 Items.Products = { table.unpack(Items.Packs) }
 table.move(Items.Spins, 1, #Items.Spins, #Items.Products + 1, Items.Products)
