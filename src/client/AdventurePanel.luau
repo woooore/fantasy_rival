@@ -1,4 +1,4 @@
--- 솔로 모험 화면: 직업별 이야기와 퀘스트 목록, 전직으로 배우는 기술, 쓰러졌을 때 부활
+-- 솔로 모험 화면: 직업 고르기, 퀘스트 목록, 전직 기술(각각 따로 여는 화면), 쓰러졌을 때 부활
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,79 +24,91 @@ Panel.onClose = function() end
 local pickedClass = "Warrior"
 
 local frame = make("Frame", {
-	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(980, 616),
+	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(760, 430),
 	BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true,
 }, Ui.screen("Adventure", 6))
-round(frame, 14)
-Ui.scaled(frame)
-
-text(frame, { Position = UDim2.fromOffset(28, 16), Size = UDim2.fromOffset(520, 38), Text = "솔로 모험 · 달빛 마을", TextSize = 27, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = LEFT })
-local purse = text(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -124, 0, 18), Size = UDim2.fromOffset(280, 36), TextSize = 18, TextColor3 = GOLD, TextXAlignment = RIGHT })
-local topClose = button(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0, 18), Size = UDim2.fromOffset(84, 38), TextSize = 16, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
+round(frame, 16)
+Ui.panel(frame)
+local title = text(frame, { Position = UDim2.fromOffset(28, 18), Size = UDim2.fromOffset(330, 40), TextSize = 29, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = LEFT })
+local purse = text(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -154, 0, 20), Size = UDim2.fromOffset(240, 38), TextSize = 18, TextColor3 = GOLD, TextXAlignment = RIGHT })
+local topClose = button(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -28, 0, 18), Size = UDim2.fromOffset(112, 42), TextSize = 18, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
 	Panel.onClose()
 end)
 
----------------------------------------------------------------- 직업
+-- 휴대폰에서도 크게 보이게 세 화면으로 나눕니다: 시작, 퀘스트 목록, 전직 기술
+local pages: { [string]: Frame } = {}
+for _, id in { "Start", "Quests", "Skills" } do
+	pages[id] = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, frame)
+end
+local page = "Start"
+local BOTTOM = 342
+local function toPage(parent: string, x: number, width: number, words: string, id: string): TextButton
+	return button(pages[parent], { Position = UDim2.fromOffset(x, BOTTOM), Size = UDim2.fromOffset(width, 64), Text = words, TextSize = 19, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
+		page = id
+	end)
+end
+
+---------------------------------------------------------------- 시작: 직업과 이야기
 local classButtons = {}
 for i, id in Config.Order do
-	classButtons[id] = button(frame, {
-		Position = UDim2.fromOffset(28 + (i - 1) * 116, 66), Size = UDim2.fromOffset(108, 42), Text = Config.Classes[id].Name, TextSize = 18,
-	}, function()
+	classButtons[id] = button(pages.Start, { Position = UDim2.fromOffset(28 + (i - 1) * 179, 72), Size = UDim2.fromOffset(167, 62), Text = Config.Classes[id].Name, TextSize = 24 }, function()
 		Panel.onPick(id)
 	end)
 end
-local levelText = text(frame, { Position = UDim2.fromOffset(508, 66), Size = UDim2.fromOffset(444, 42), TextSize = 16, TextXAlignment = RIGHT })
-
----------------------------------------------------------------- 왼쪽: 이야기와 전직 기술
-local storyCard = make("Frame", { Position = UDim2.fromOffset(28, 122), Size = UDim2.fromOffset(456, 104), BackgroundColor3 = CARD, BorderSizePixel = 0 }, frame)
+local storyCard = make("Frame", { Position = UDim2.fromOffset(28, 148), Size = UDim2.fromOffset(704, 180), BackgroundColor3 = CARD, BorderSizePixel = 0 }, pages.Start)
 round(storyCard, 12)
-local story = text(storyCard, { Position = UDim2.fromOffset(18, 14), Size = UDim2.new(1, -36, 1, -28), TextSize = 16, Font = Enum.Font.GothamMedium, TextWrapped = true, TextXAlignment = LEFT, TextYAlignment = TOP })
+local levelText = text(storyCard, { Position = UDim2.fromOffset(20, 14), Size = UDim2.new(1, -40, 0, 26), TextSize = 19, TextXAlignment = LEFT })
+local nowText = text(storyCard, { Position = UDim2.fromOffset(20, 42), Size = UDim2.new(1, -40, 0, 26), TextSize = 18, TextColor3 = GOLD, TextXAlignment = LEFT, TextTruncate = Enum.TextTruncate.AtEnd })
+local story = text(storyCard, { Position = UDim2.fromOffset(20, 76), Size = UDim2.new(1, -40, 1, -88), TextSize = 17, Font = Enum.Font.GothamMedium, TextWrapped = true, TextXAlignment = LEFT, TextYAlignment = TOP })
 
-local function skillCard(y: number)
-	local card = make("Frame", { Position = UDim2.fromOffset(28, y), Size = UDim2.fromOffset(456, 116), BackgroundColor3 = CARD, BorderSizePixel = 0 }, frame)
-	round(card, 12)
-	return {
-		job = text(card, { Position = UDim2.fromOffset(18, 12), Size = UDim2.fromOffset(300, 20), TextSize = 14, TextColor3 = MUTED, TextXAlignment = LEFT }),
-		state = text(card, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, 12), Size = UDim2.fromOffset(130, 20), TextSize = 14, TextXAlignment = RIGHT }),
-		name = text(card, { Position = UDim2.fromOffset(18, 36), Size = UDim2.new(1, -36, 0, 24), TextSize = 19, TextColor3 = GOLD, TextXAlignment = LEFT }),
-		desc = text(card, { Position = UDim2.fromOffset(18, 64), Size = UDim2.new(1, -36, 0, 44), TextSize = 14, Font = Enum.Font.Gotham, TextWrapped = true, TextXAlignment = LEFT, TextYAlignment = TOP }),
-	}
-end
-local moveCard, awakeCard = skillCard(238), skillCard(366)
-text(frame, { Position = UDim2.fromOffset(28, 490), Size = UDim2.fromOffset(456, 22), Text = "모험에서 배운 기술과 레벨은 플레이어와의 대결에는 쓰이지 않아요", TextSize = 13, TextColor3 = MUTED, TextXAlignment = LEFT })
-
-local trialButton = button(frame, {
-	Position = UDim2.fromOffset(28, 532), Size = UDim2.fromOffset(222, 58), TextSize = 14, TextWrapped = true, BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1),
-}, function()
-	Remote:FireServer("AwakeTrial")
+local leaveButton = button(pages.Start, { Position = UDim2.fromOffset(28, BOTTOM), Size = UDim2.fromOffset(120, 64), Text = "대기실로", TextSize = 19, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
+	Remote:FireServer("Leave")
+	Panel.onClose()
 end)
-local instantButton = button(frame, {
-	Position = UDim2.fromOffset(262, 532), Size = UDim2.fromOffset(222, 58), TextSize = 14, TextWrapped = true, BackgroundColor3 = GEM, TextColor3 = INK,
-	Text = "보석 " .. AdventureConfig.InstantAwakeGems .. "개로\n두 기술 바로 배우기",
-}, function()
-	Remote:FireServer("BuyAwake", pickedClass)
-end)
-
----------------------------------------------------------------- 오른쪽: 퀘스트 목록. 아직 안 한 이야기는 가려 둡니다
-text(frame, { Position = UDim2.fromOffset(508, 120), Size = UDim2.fromOffset(444, 24), Text = "이야기", TextSize = 17, TextColor3 = GOLD, TextXAlignment = LEFT })
-local rows = {}
-for i = 1, #AdventureConfig.Classes.Warrior.Quests do
-	local row = make("Frame", { Position = UDim2.fromOffset(508, 150 + (i - 1) * 46), Size = UDim2.fromOffset(444, 40), BackgroundColor3 = CARD, BorderSizePixel = 0 }, frame)
-	round(row, 9)
-	rows[i] = {
-		stroke = make("UIStroke", { Color = GOLD, Thickness = 2, Enabled = false }, row),
-		name = text(row, { Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -170, 1, 0), TextSize = 16, TextXAlignment = LEFT, TextTruncate = Enum.TextTruncate.AtEnd }),
-		note = text(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 0), Size = UDim2.new(0, 140, 1, 0), TextSize = 14, TextColor3 = MUTED, TextXAlignment = RIGHT }),
-	}
-end
-
-local startButton = button(frame, { Position = UDim2.fromOffset(508, 532), TextSize = 22 }, function()
+local questsButton = toPage("Start", 0, 120, "퀘스트", "Quests")
+local skillsButton = toPage("Start", 0, 120, "전직 기술", "Skills")
+local startButton = button(pages.Start, { TextSize = 23 }, function()
 	Remote:FireServer("Adventure", { class = pickedClass })
 	Panel.onClose()
 end)
-local leaveButton = button(frame, { Position = UDim2.fromOffset(808, 532), Size = UDim2.fromOffset(144, 58), Text = "대기실로", TextSize = 18, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
-	Remote:FireServer("Leave")
-	Panel.onClose()
+
+---------------------------------------------------------------- 퀘스트 목록. 아직 안 한 이야기는 가려 둡니다
+local rows = {}
+for i = 1, #AdventureConfig.Classes.Warrior.Quests do
+	local row = make("Frame", { Position = UDim2.fromOffset(28 + ((i - 1) // 4) * 358, 72 + ((i - 1) % 4) * 66), Size = UDim2.fromOffset(346, 56), BackgroundColor3 = CARD, BorderSizePixel = 0 }, pages.Quests)
+	round(row, 10)
+	rows[i] = {
+		stroke = make("UIStroke", { Color = GOLD, Thickness = 2, Enabled = false }, row),
+		name = text(row, { Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -136, 1, 0), TextSize = 17, TextXAlignment = LEFT, TextWrapped = true }),
+		note = text(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 0), Size = UDim2.new(0, 106, 1, 0), TextSize = 15, TextColor3 = MUTED, TextXAlignment = RIGHT, TextWrapped = true }),
+	}
+end
+toPage("Quests", 28, 704, "이전", "Start")
+
+---------------------------------------------------------------- 전직 기술
+local function skillCard(x: number)
+	local card = make("Frame", { Position = UDim2.fromOffset(x, 72), Size = UDim2.fromOffset(346, 226), BackgroundColor3 = CARD, BorderSizePixel = 0 }, pages.Skills)
+	round(card, 12)
+	return {
+		job = text(card, { Position = UDim2.fromOffset(20, 16), Size = UDim2.new(1, -40, 0, 24), TextSize = 17, TextColor3 = MUTED, TextXAlignment = LEFT }),
+		name = text(card, { Position = UDim2.fromOffset(20, 46), Size = UDim2.new(1, -40, 0, 30), TextSize = 22, TextColor3 = GOLD, TextXAlignment = LEFT }),
+		desc = text(card, { Position = UDim2.fromOffset(20, 86), Size = UDim2.new(1, -40, 0, 96), TextSize = 17, Font = Enum.Font.GothamMedium, TextWrapped = true, TextXAlignment = LEFT, TextYAlignment = TOP }),
+		state = text(card, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 20, 1, -12), Size = UDim2.new(1, -40, 0, 24), TextSize = 17, TextXAlignment = LEFT }),
+	}
+end
+local moveCard, awakeCard = skillCard(28), skillCard(386)
+text(pages.Skills, { Position = UDim2.fromOffset(28, 306), Size = UDim2.fromOffset(704, 26), Text = "모험의 기술과 레벨은 플레이어와의 대결에는 쓰이지 않아요", TextSize = 15, TextColor3 = MUTED })
+toPage("Skills", 28, 120, "이전", "Start")
+local trialButton = button(pages.Skills, {
+	Position = UDim2.fromOffset(160, BOTTOM), Size = UDim2.fromOffset(280, 64), TextSize = 17, TextWrapped = true, BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1),
+}, function()
+	Remote:FireServer("AwakeTrial")
+end)
+local instantButton = button(pages.Skills, {
+	Position = UDim2.fromOffset(452, BOTTOM), Size = UDim2.fromOffset(280, 64), TextSize = 17, TextWrapped = true, BackgroundColor3 = GEM, TextColor3 = INK,
+	Text = "보석 " .. AdventureConfig.InstantAwakeGems .. "개로\n두 기술 바로 배우기",
+}, function()
+	Remote:FireServer("BuyAwake", pickedClass)
 end)
 
 ---------------------------------------------------------------- 쓰러졌을 때
@@ -105,7 +117,7 @@ local downFrame = make("Frame", {
 	BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true,
 }, Ui.screen("AdventureDown", 10))
 round(downFrame, 16)
-Ui.scaled(downFrame)
+Ui.panel(downFrame)
 make("UIStroke", { Color = GOLD, Thickness = 2 }, downFrame)
 text(downFrame, { Position = UDim2.fromOffset(24, 18), Size = UDim2.new(1, -48, 0, 36), Text = "쓰러졌어요!", TextSize = 25, Font = Enum.Font.GothamBlack, TextColor3 = GOLD })
 text(downFrame, { Position = UDim2.fromOffset(24, 56), Size = UDim2.new(1, -48, 0, 40), Text = "퀘스트 진행은 그대로 남아 있어요. 마을에서 깨어나면 싸우던 보스는 체력을 회복해요.", TextSize = 14, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextWrapped = true })
@@ -134,8 +146,13 @@ function Panel.update(visible: boolean, inMatch: boolean, isDown: boolean, curre
 	downFrame.Visible = isDown
 	frame.Visible = visible and not isDown
 	if not frame.Visible then
+		page = "Start" -- 다음에 열면 처음 화면부터
 		return
 	end
+	for id, item in pages do
+		item.Visible = id == page
+	end
+	title.Text = if page == "Quests" then "퀘스트" elseif page == "Skills" then "전직 기술" else "솔로 모험"
 	pickedClass = currentPick
 	local stats = readStats()
 	local cfg = AdventureConfig.Classes[pickedClass]
@@ -144,7 +161,10 @@ function Panel.update(visible: boolean, inMatch: boolean, isDown: boolean, curre
 
 	topClose.Text = if inMatch then "계속하기" else "닫기"
 	leaveButton.Visible = inMatch
-	startButton.Size = UDim2.fromOffset(if inMatch then 290 else 444, 58)
+	local x = if inMatch then 160 else 28
+	questsButton.Position, skillsButton.Position = UDim2.fromOffset(x, BOTTOM), UDim2.fromOffset(x + 132, BOTTOM)
+	startButton.Position = UDim2.fromOffset(x + 264, BOTTOM)
+	startButton.Size = UDim2.fromOffset(732 - x - 264, 64)
 	startButton.Text = if not inMatch then "마을로 가기" elseif playing ~= pickedClass then "이 직업으로 바꾸기" else "마을 광장으로 돌아가기"
 	purse.Text = "골드 " .. (player:GetAttribute("Gold") or 0) .. "   보석 " .. (player:GetAttribute("Gems") or 0)
 	levelText.Text = string.format("%s Lv.%d  (체력 +%d%%  공격력 +%d%%)", cfg.Jobs[job] or Config.Classes[pickedClass].Name, level, (level - 1) * 8, (level - 1) * 6)
@@ -167,6 +187,8 @@ function Panel.update(visible: boolean, inMatch: boolean, isDown: boolean, curre
 		card.state.TextColor3 = if has then GREEN elseif trialOn then PINK else MUTED
 	end
 
+	local current = cfg.Quests[stats.step]
+	nowText.Text = if not current then "이야기를 모두 끝냈어요!" else "다음 퀘스트: " .. current.Title
 	for i, quest in cfg.Quests do
 		local row = rows[i]
 		local done, now = i < stats.step, i == stats.step

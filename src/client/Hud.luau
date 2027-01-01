@@ -125,7 +125,7 @@ end
 -- 솔로 모험 전용 5번째 특수 이동기 슬롯 (F 키 / 터치)
 local advButton = make("TextButton", {
 	AnchorPoint = if touch then Vector2.new(1, 1) else Vector2.new(0.5, 1),
-	Position = if touch then UDim2.new(1, -30, 1, -376) else UDim2.new(0.5, 314, 1, -20),
+	Position = if touch then UDim2.new(1, -278, 1, -190) else UDim2.new(0.5, 314, 1, -20),
 	Size = UDim2.fromOffset(118, 78), BackgroundColor3 = Color3.fromRGB(44, 34, 64), BackgroundTransparency = 0.15,
 	Text = "", AutoButtonColor = false, ClipsDescendants = true, BorderSizePixel = 0, Visible = false,
 }, if touch then corner else bottom)
@@ -145,12 +145,12 @@ advButton.InputEnded:Connect(function(input)
 	end
 end)
 
--- 연습할 때만 왼쪽에 나오는 기술 설명 (휴대폰은 화면이 좁아 고르는 화면에서만 보여 줍니다)
+-- 연습할 때만 왼쪽에 나오는 기술 설명 (휴대폰은 화면이 좁아 직업 고르는 화면에서만 보여 줍니다)
 local guide = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 20, 1, -20), Size = UDim2.fromOffset(224, 334), BackgroundColor3 = INK, BackgroundTransparency = 0.3, BorderSizePixel = 0, Visible = false }, combat)
 round(guide, 10)
 scaled(guide)
 local guideTitle = text(guide, { Position = UDim2.fromOffset(14, 10), Size = UDim2.fromOffset(196, 24), TextSize = 18, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left })
-local describe = SkillInfo.new(guide, 14, 42, 196, 0, 72)
+local describe = SkillInfo.new(guide, 14, 42, 196, 1, 0, 72, 15)
 
 -- 조준점
 local cross = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(60, 60), BackgroundTransparency = 1 }, combat)

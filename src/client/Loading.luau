@@ -72,7 +72,7 @@ local startedAt = 0
 local MODE_NAMES = {
 	PVP = "플레이어와의 대결",
 	FFA = "개인전",
-	Practice = "혼자 연습",
+	Practice = "봇전",
 	Adventure = "솔로 모험",
 }
 
@@ -116,13 +116,13 @@ function Loading.update(state: Instance?)
 		return
 	end
 
-	badge.Text = MODE_NAMES[mode or "PVP"] or "전장 이동 중"
+	badge.Text = if mode == "Practice" and map == "Range" then "과녁 연습" else MODE_NAMES[mode or "PVP"] or "전장 이동 중"
 	local mapInfo = map and Config.Maps[map]
 	title.Text = if mapInfo then mapInfo.Name else "전장을 준비하는 중..."
 	local msg = state and state:GetAttribute("Message")
 	sub.Text = if type(msg) == "string" and msg ~= "" then msg
 		elseif mode == "Adventure" then "머리 위에 ! 표시가 있는 사람에게 말을 걸어 보세요"
-		elseif mode == "Practice" then "언제든 M 키로 직업과 상대를 바꿀 수 있습니다"
+		elseif mode == "Practice" then (if Ui.touch then "메뉴 단추를" else "M 키를") .. " 누르면 직업을 바꿀 수 있어요"
 		else "곧 전투가 시작됩니다. 장비와 기술을 확인하세요!"
 
 	local progress = math.clamp((os.clock() - startedAt) / math.max(0.4, showUntil - startedAt), 0.12, 1)

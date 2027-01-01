@@ -16,17 +16,17 @@ local VotePanel = {}
 
 local gui = Ui.screen("VotePanel", 9)
 local frame = make("Frame", {
-	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromOffset(920, 390),
+	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(920, 390),
 	BackgroundColor3 = INK, BackgroundTransparency = 0.04, BorderSizePixel = 0, Visible = false, Active = true,
 }, gui)
 round(frame, 16)
-Ui.scaled(frame)
+Ui.panel(frame)
 make("UIStroke", { Color = GOLD, Thickness = 2 }, frame)
 
 local header = text(frame, { Position = UDim2.fromOffset(28, 22), Size = UDim2.new(1, -56, 0, 36), TextSize = 30, Font = Enum.Font.GothamBlack, TextColor3 = GOLD })
 text(frame, {
-	Position = UDim2.fromOffset(28, 62), Size = UDim2.new(1, -56, 0, 26), TextSize = 16, Font = Enum.Font.GothamMedium, TextColor3 = MUTED,
-	Text = "맵을 눌러 투표하세요. 시간이 끝나면 투표된 맵 중에서 하나를 뽑아요. 표가 많을수록 잘 뽑혀요.",
+	Position = UDim2.fromOffset(28, 62), Size = UDim2.new(1, -56, 0, 26), TextSize = 19, Font = Enum.Font.GothamMedium, TextColor3 = MUTED,
+	Text = "맵을 눌러 투표하세요. 표가 많은 맵일수록 잘 뽑혀요.",
 })
 
 local cards = {}
@@ -47,11 +47,11 @@ for i, id in Config.MapOrder do
 	round(swatch, 8)
 	text(swatch, { Size = UDim2.fromScale(1, 1), Text = info.Name, TextSize = 20, Font = Enum.Font.GothamBlack, TextWrapped = true, TextStrokeTransparency = 0.4 })
 	local votesText = text(card, { Position = UDim2.fromOffset(10, 118), Size = UDim2.new(1, -20, 0, 36), Text = "0표", TextSize = 24, Font = Enum.Font.GothamBlack, TextColor3 = PAPER })
-	local statusText = text(card, { Position = UDim2.fromOffset(10, 162), Size = UDim2.new(1, -20, 0, 32), Text = "투표하기", TextSize = 15, TextColor3 = MUTED })
+	local statusText = text(card, { Position = UDim2.fromOffset(10, 156), Size = UDim2.new(1, -20, 0, 44), Text = "투표하기", TextSize = 17, TextColor3 = MUTED })
 	cards[id] = { stroke = stroke, votes = votesText, status = statusText }
 end
 
-local footer = text(frame, { Position = UDim2.fromOffset(28, 338), Size = UDim2.new(1, -56, 0, 30), TextSize = 16, TextColor3 = PAPER })
+local footer = text(frame, { Position = UDim2.fromOffset(28, 338), Size = UDim2.new(1, -56, 0, 30), TextSize = 19, TextColor3 = PAPER })
 
 function VotePanel.update(state: Instance?)
 	local voting = state ~= nil and state:GetAttribute("Phase") == "Vote"
@@ -78,12 +78,12 @@ function VotePanel.update(state: Instance?)
 		card.votes.Text = v .. "표"
 		card.votes.TextColor3 = if v > 0 then GOLD else MUTED
 		local pct = if total > 0 and v > 0 then string.format("추첨 확률 %d%%", math.round(v / total * 100)) else ""
-		card.status.Text = if mine then "✓ 내 투표 (" .. pct .. ")" elseif pct ~= "" then pct else "클릭해 투표"
+		card.status.Text = if mine then "✓ 내 투표\n" .. pct elseif pct ~= "" then pct else "눌러서 투표"
 		card.status.TextColor3 = if mine then GOLD else PAPER
 	end
 	footer.Text = if total > 0
-		then string.format("현재 총 %d표 투표 완료 — 투표된 표 중에서 제비뽑기로 결정됩니다!", total)
-		else "아직 투표가 없으면 모든 전장 중에서 무작위로 선택됩니다"
+		then string.format("지금까지 %d표! 투표한 맵 중에서 뽑아요", total)
+		else "투표가 없으면 아무 맵이나 나와요"
 end
 
 return VotePanel

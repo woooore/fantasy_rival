@@ -1,4 +1,4 @@
--- 대기실 메뉴: 모드 선택(PVP·모험·연습), 직업 선택, 상점, 하루 1판 무료 스킨 체험 배너, 공용 대기열 합류
+-- 대기실 메뉴: 모드 선택(과녁 연습·봇전·대결·모험), 직업 선택, 상점, 하루 1판 무료 스킨 체험 배너, 공용 대기열 합류
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -23,11 +23,12 @@ local make, round, text, button = Ui.make, Ui.round, Ui.text, Ui.button
 local INK, PAPER, GOLD, MUTED, LINE = Ui.INK, Ui.PAPER, Ui.GOLD, Ui.MUTED, Ui.LINE
 local PINK = Color3.fromRGB(240, 88, 165)
 local GREEN = Color3.fromRGB(115, 190, 125)
-local LEFT, TOP = Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
+local LEFT = Enum.TextXAlignment.Left
+local CARD = Color3.fromRGB(38, 35, 47)
 
 local Menu = {}
 Menu.paused = false
-local open: string? = nil -- "PVP" | "Adventure" | "Practice" | "Class" | "Closet" | "Shop" | "Draw"
+local open: string? = nil -- "Target" | "Bot" | "PVP" | "Adventure" | "Class" | "Closet" | "Shop" | "Draw"
 local picked = "Warrior"
 
 local gui = Ui.screen("Menu", 5)
@@ -54,36 +55,35 @@ end
 
 ---------------------------------------------------------------- 대기실 기본 화면
 local home = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, gui)
-local purse = text(home, {
-	AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 64), Size = UDim2.fromOffset(220, 44),
-	BackgroundTransparency = 0.15, BackgroundColor3 = INK, TextColor3 = GOLD, TextSize = 20, Font = Enum.Font.GothamBlack,
-})
-round(purse, 10)
-Ui.scaled(purse)
-
-local side = make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 20, 0.5, 0), Size = UDim2.fromOffset(170, 450), BackgroundTransparency = 1 }, home)
-Ui.scaled(side)
 local function show(screen: string?)
 	open = screen
 end
-local MENU_ITEMS = {
-	{ "PVP", "플레이어와의 대결" },
-	{ "Adventure", "솔로 모험" },
-	{ "Practice", "혼자 연습" },
-	{ "Class", "직업" },
-	{ "Closet", "내 옷장" },
-	{ "Shop", "상점" },
-	{ "Draw", "뽑기" },
-}
-for i, item in MENU_ITEMS do
-	button(side, {
-		Position = UDim2.fromOffset(0, (i - 1) * 64), Size = UDim2.fromOffset(170, 54), Text = item[2], TextSize = 18,
-		BackgroundColor3 = if i == 1 then GOLD elseif i == 2 then Color3.fromRGB(130, 88, 215) else INK,
-		TextColor3 = if i == 1 then INK else PAPER,
-		BackgroundTransparency = if i <= 2 then 0 else 0.15,
+-- 왼쪽은 놀 거리, 오른쪽은 꾸미기. 옷장은 대기실에 있는 진짜 옷장으로 엽니다
+local function column(anchor: Vector2, position: UDim2, width: number, height: number): Frame
+	local item = make("Frame", { AnchorPoint = anchor, Position = position, Size = UDim2.fromOffset(width, height), BackgroundTransparency = 1 }, home)
+	Ui.scaled(item)
+	return item
+end
+local function menuButton(parent: Frame, y: number, width: number, screen: string, words: string, color: Color3?)
+	button(parent, {
+		Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(width, 56), Text = words, TextSize = 20,
+		BackgroundColor3 = color or INK, TextColor3 = if color == GOLD then INK else PAPER, BackgroundTransparency = if color then 0 else 0.15,
 	}, function()
-		show(if open == item[1] then nil else item[1])
+		show(screen)
 	end)
+end
+local side = column(Vector2.new(0, 0.5), UDim2.new(0, 20, 0.5, 0), 200, 254)
+menuButton(side, 0, 200, "PVP", "플레이어와의 대결", GOLD)
+menuButton(side, 66, 200, "Adventure", "솔로 모험", Color3.fromRGB(130, 88, 215))
+menuButton(side, 132, 200, "Bot", "봇전")
+menuButton(side, 198, 200, "Target", "과녁 연습")
+local style = column(Vector2.new(1, 0), UDim2.new(1, -20, 0, 64), 220, 240)
+local purse = text(style, {
+	Size = UDim2.fromOffset(220, 44), BackgroundTransparency = 0.15, BackgroundColor3 = INK, TextColor3 = GOLD, TextSize = 20, Font = Enum.Font.GothamBlack,
+})
+round(purse, 10)
+for i, item in { { "Class", "직업" }, { "Shop", "상점" }, { "Draw", "뽑기" } } do
+	menuButton(style, 54 + (i - 1) * 62, 220, item[1], item[2])
 end
 
 -- 내가 PVP 상대를 찾는 중일 때 상단 바
@@ -112,44 +112,35 @@ button(publicBar, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -
 end)
 
 ---------------------------------------------------------------- 직업 카드 (대기실, 라운드 사이에 공용)
-local classPanel = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.54), Size = UDim2.fromOffset(912, 600), BackgroundTransparency = 1, Visible = false }, gui)
-Ui.scaled(classPanel)
-local classTitle = text(classPanel, { Size = UDim2.new(1, 0, 0, 38), TextSize = 30, Font = Enum.Font.GothamBlack, TextStrokeTransparency = 0.5 })
-local strokes = {}
-local function paint()
-	for id, stroke in strokes do
-		stroke.Color = if id == picked then GOLD else LINE
-		stroke.Thickness = if id == picked then 3 else 1
-	end
-end
+local classPanel = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(780, 440), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, gui)
+round(classPanel, 16)
+Ui.panel(classPanel)
+local classTitle = text(classPanel, { Position = UDim2.fromOffset(28, 16), Size = UDim2.fromOffset(724, 40), TextSize = 27, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = LEFT, TextTruncate = Enum.TextTruncate.AtEnd })
+local classButtons = {}
 local function pick(id: string)
 	picked = id
 	Remote:FireServer("Pick", id)
-	paint()
 end
 for i, id in Config.Order do
-	local class = Config.Classes[id]
-	local card = make("TextButton", {
-		Position = UDim2.fromOffset((i - 1) * 231, 48), Size = UDim2.fromOffset(219, 418),
-		BackgroundColor3 = INK, BackgroundTransparency = 0.06, Text = "", BorderSizePixel = 0,
-	}, classPanel)
-	round(card, 12)
-	strokes[id] = make("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, card)
-	round(make("Frame", { Position = UDim2.fromOffset(16, 18), Size = UDim2.fromOffset(36, 6), BackgroundColor3 = class.Color, BorderSizePixel = 0 }, card), 3)
-	text(card, { Position = UDim2.fromOffset(16, 32), Size = UDim2.fromOffset(100, 36), Text = class.Name, TextSize = 30, Font = Enum.Font.GothamBlack, TextXAlignment = LEFT })
-	text(card, { Position = UDim2.fromOffset(16, 72), Size = UDim2.fromOffset(187, 50), Text = class.Desc, TextSize = 13, Font = Enum.Font.Gotham, TextWrapped = true, TextColor3 = MUTED, TextXAlignment = LEFT, TextYAlignment = TOP })
-	text(card, { Position = UDim2.fromOffset(110, 38), Size = UDim2.fromOffset(93, 26), Text = "체력 " .. class.Health, TextSize = 17, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Right })
-	SkillInfo.new(card, 16, 128, 187, 0, 72)(id)
-	card.Activated:Connect(function()
+	classButtons[id] = button(classPanel, { Position = UDim2.fromOffset(28 + (i - 1) * 184, 68), Size = UDim2.fromOffset(172, 62), Text = Config.Classes[id].Name, TextSize = 24 }, function()
 		pick(id)
 	end)
 end
-paint()
+local classNote = text(classPanel, { Position = UDim2.fromOffset(28, 140), Size = UDim2.fromOffset(724, 26), TextSize = 17, Font = Enum.Font.GothamMedium, TextColor3 = MUTED, TextXAlignment = LEFT })
+local describe = SkillInfo.new(classPanel, 28, 176, 350, 2, 374, 88, 18)
+local function paint()
+	for id, item in classButtons do
+		item.BackgroundColor3 = if id == picked then GOLD else CARD
+		item.TextColor3 = if id == picked then INK else PAPER
+	end
+	classNote.Text = "체력 " .. Config.Classes[picked].Health .. "  ·  " .. Config.Classes[picked].Desc
+	describe(picked)
+end
 
 -- 직업 선택 중 바로 누를 수 있는 하루 1판 유료 스킨 무료 체험 버튼
 local trialBanner = button(classPanel, {
-	AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 478), Size = UDim2.fromOffset(560, 44),
-	TextSize = 16, BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1),
+	Position = UDim2.fromOffset(28, 360), Size = UDim2.fromOffset(500, 60),
+	TextSize = 16, TextWrapped = true, BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1),
 }, function()
 	local rec = Items.TrialDefaults[picked]
 	if rec then
@@ -157,11 +148,8 @@ local trialBanner = button(classPanel, {
 	end
 end)
 
-local startButton = button(classPanel, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(300, 62), Text = "확인", TextSize = 25 }, function()
+local startButton = button(classPanel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -28, 0, 360), Size = UDim2.fromOffset(212, 60), Text = "확인", TextSize = 24 }, function()
 	Remote:FireServer("Pick", picked)
-	show(nil)
-end)
-local closeClass = button(classPanel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.fromOffset(84, 38), Text = "닫기", TextSize = 16, BackgroundColor3 = INK, TextColor3 = PAPER }, function()
 	show(nil)
 end)
 
@@ -189,7 +177,7 @@ end
 ---------------------------------------------------------------- 대전 중 메뉴
 local pause = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(360, 230), BackgroundColor3 = INK, BackgroundTransparency = 0.05, BorderSizePixel = 0, Visible = false }, gui)
 round(pause, 14)
-Ui.scaled(pause)
+Ui.panel(pause)
 local pauseText = text(pause, { Position = UDim2.fromOffset(20, 16), Size = UDim2.new(1, -40, 0, 56), TextSize = 17, TextWrapped = true })
 button(pause, { Position = UDim2.fromOffset(30, 84), Size = UDim2.new(1, -60, 0, 54), Text = "계속하기" }, function()
 	Menu.paused = false
@@ -256,16 +244,16 @@ function Menu.update(state: Instance?)
 		publicText.Text = "🔥 " .. (openNotice :: string)
 	end
 
-	side.Visible = open == nil
+	side.Visible, style.Visible = open == nil, open == nil
 	-- 개인전에서 쓰러지면 다시 나올 때까지 직업을 바꿀 수 있습니다
 	local respawnAt = if phase == "Fight" then player:GetAttribute("RespawnAt") else nil
 	classPanel.Visible = picking or respawnAt ~= nil or open == "Class"
-	classTitle.Text = if picking then ""
+	classTitle.Text = if picking and state then (state:GetAttribute("Message") or "") .. "  " .. math.max(0, math.ceil((state:GetAttribute("EndsAt") or 0) - Workspace:GetServerTimeNow())) .. "초"
 		elseif respawnAt then math.max(0, math.ceil(respawnAt - Workspace:GetServerTimeNow())) .. "초 뒤에 다시 나와요. 직업을 바꿀 수 있어요"
-		else "직업 선택"
+		else "직업 고르기"
 	startButton.Visible = open == "Class"
-	closeClass.Visible = open == "Class"
 	if classPanel.Visible then
+		paint()
 		local recId = Items.TrialDefaults[picked]
 		local recItem = recId and Items.ById[recId]
 		local trialUsed = (player:GetAttribute("TrialDay") or 0) >= os.time() // 86400
@@ -293,7 +281,8 @@ function Menu.update(state: Instance?)
 	local practice = mode == "Practice"
 	local adventure = mode == "Adventure"
 	local down = phase == "Down"
-	Practice.update(open == "Practice" or (practice and (Menu.paused or down)), inMatch, practice and down, picked)
+	local foe = if practice and state then state:GetAttribute("Foe") else open
+	Practice.update(open == "Bot" or open == "Target" or (practice and (Menu.paused or down)), inMatch, practice and down, picked, foe)
 	Adventure.update(open == "Adventure" or (adventure and Menu.paused), inMatch, adventure and down, picked, if adventure and state then state:GetAttribute("Class") else nil)
 	Talk.update(adventure and phase == "Fight", Menu.paused)
 

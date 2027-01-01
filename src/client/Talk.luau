@@ -16,7 +16,7 @@ local frame = Ui.make("Frame", {
 	BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.06, BorderSizePixel = 0, Visible = false, Active = true,
 }, Ui.screen("Talk", 8))
 Ui.round(frame, 16)
-Ui.scaled(frame)
+Ui.panel(frame)
 Ui.make("UIStroke", { Color = Ui.GOLD, Thickness = 2 }, frame)
 local name = Ui.text(frame, { Position = UDim2.fromOffset(28, 16), Size = UDim2.fromOffset(420, 30), TextSize = 23, Font = Enum.Font.GothamBlack, TextColor3 = Ui.GOLD, TextXAlignment = LEFT, RichText = true })
 local quest = Ui.text(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -28, 0, 18), Size = UDim2.fromOffset(380, 26), TextSize = 16, TextColor3 = Ui.MUTED, TextXAlignment = Enum.TextXAlignment.Right })

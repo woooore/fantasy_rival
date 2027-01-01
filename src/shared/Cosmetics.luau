@@ -1,4 +1,4 @@
--- 무기, 방패, 모자, 갑옷, 오라, 처치 연출 모형을 캐릭터에 입힙니다. 서버와 상점 입어보기가 같이 씁니다
+-- 무기, 방패, 모자, 옷, 오라, 처치 연출 모형을 캐릭터에 입힙니다. 서버와 상점 입어보기가 같이 씁니다
 local CollectionService = game:GetService("CollectionService")
 local Attach = require(script.Parent.Attach)
 local Items = require(script.Parent.Items)
@@ -359,6 +359,24 @@ local function equipWeapon(holder: Model, model: Model, class: string, look)
 	end
 end
 
+---------------------------------------------------------------- 둥근 장식과 리본 (귀여운 모자와 옷에서 같이 씁니다)
+local function oval(part: Part): Part
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Parent = part
+	return part
+end
+
+-- 앞(-Z)을 보는 리본. at: 매듭 자리, scale: 크기
+local function bow(holder: Model, limb: BasePart, at: CFrame, scale: number, main: Color3, accent: Color3)
+	for _, side in { 1, -1 } do
+		local tilt = CFrame.Angles(0, 0, math.rad(side * 16))
+		oval(Attach(holder, limb, "BowLoop", Vector3.new(0.9, 0.62, 0.34) * scale, at * CFrame.new(side * 0.46 * scale, 0.08 * scale, 0) * tilt, main, M.Fabric))
+		Attach(holder, limb, "BowTail", Vector3.new(0.24, 0.7, 0.1) * scale, at * CFrame.new(side * 0.24 * scale, -0.44 * scale, 0.02) * tilt, main, M.Fabric)
+	end
+	Attach(holder, limb, "BowKnot", Vector3.one * 0.34 * scale, at * CFrame.new(0, 0, -0.06 * scale), accent, M.SmoothPlastic, BALL)
+end
+
 ---------------------------------------------------------------- 모자
 local function equipHat(holder: Model, model: Model, item)
 	local head = limbOf(model, "Head")
@@ -421,16 +439,138 @@ local function equipHat(holder: Model, model: Model, item)
 			add("Horn", Vector3.new(0.26, 0.6, 0.26), CFrame.new(side * w * 0.62, top + 0.55, -0.1) * CFrame.Angles(0, 0, math.rad(side * -5)), main, M.Slate)
 			add("HornTip", Vector3.new(0.17, 0.5, 0.17), CFrame.new(side * w * 0.55, top + 1, -0.1) * CFrame.Angles(0, 0, math.rad(side * 25)), accent, M.Neon)
 		end
+	elseif item.Shape == "Ribbon" then
+		bow(holder, head, CFrame.new(w * 0.34, top + 0.16, -w * 0.12) * CFrame.Angles(0, math.rad(-12), math.rad(-14)), 1.15, main, accent)
+	elseif item.Shape == "Flower" then
+		for i = 0, 7 do
+			local turn = CFrame.new(0, top * 0.72, 0) * CFrame.Angles(0, math.rad(i * 45), 0) * CFrame.new(0, 0, -w * 0.57)
+			oval(add("Leaf", Vector3.new(w * 0.46, 0.2, 0.2), turn, rgb(110, 175, 95), M.Fabric))
+			local color = if i % 3 == 0 then main elseif i % 3 == 1 then accent else rgb(255, 255, 255)
+			local flower = turn * CFrame.new(0, 0.06, -0.08)
+			for petal = 0, 3 do
+				local a = math.rad(petal * 90 + 45)
+				oval(add("Petal", Vector3.new(0.24, 0.24, 0.12), flower * CFrame.new(math.cos(a) * 0.13, math.sin(a) * 0.13, 0), color, M.SmoothPlastic))
+			end
+			glow = add("FlowerHeart", Vector3.one * 0.14, flower * CFrame.new(0, 0, -0.05), rgb(255, 220, 90), M.SmoothPlastic, BALL)
+		end
+	elseif item.Shape == "Bunny" then
+		for _, side in { 1, -1 } do
+			local turn = CFrame.new(side * w * 0.26, top + 0.62, 0) * CFrame.Angles(0, 0, math.rad(side * -10))
+			oval(add("Ear", Vector3.new(0.46, 1.6, 0.3), turn, main, M.Fabric))
+			oval(add("EarInside", Vector3.new(0.24, 1.15, 0.12), turn * CFrame.new(0, -0.05, -0.12), accent, M.Fabric))
+		end
+	elseif item.Shape == "Tiara" then
+		for i = -3, 3 do
+			local turn = CFrame.Angles(0, math.rad(i * 19), 0) * CFrame.new(0, 0, -w * 0.55)
+			local height = 0.56 - math.abs(i) * 0.12
+			add("TiaraBand", Vector3.new(w * 0.21, 0.12, 0.1), CFrame.new(0, top * 0.72, 0) * turn, main, M.Metal)
+			add("TiaraPoint", Vector3.new(0.1, height, 0.08), CFrame.new(0, top * 0.72 + height / 2, 0) * turn, main, M.Metal)
+			local gem = add("TiaraGem", Vector3.one * (if i == 0 then 0.28 else 0.16), CFrame.new(0, top * 0.72 + height, -0.02) * turn, accent, M.Neon, BALL)
+			glow = if i == 0 then gem else glow
+		end
 	end
 	if glow then
 		emit(glow, item.Style, 0.6)
 	end
 end
 
----------------------------------------------------------------- 갑옷
+---------------------------------------------------------------- 원피스와 드레스 (Long: 긴 치마, Wings: 요정 날개)
+local function equipDress(holder: Model, model: Model, chest: BasePart, item)
+	local size, main, accent = chest.Size, item.Main, item.Accent
+	local white = rgb(255, 250, 250)
+	local top = Attach(holder, chest, "DressTop", Vector3.new(size.X * 1.06, size.Y * 0.98, size.Z * 1.14), CFrame.identity, main, M.Fabric)
+	Attach(holder, chest, "DressFront", Vector3.new(size.X * 0.42, size.Y * 0.84, 0.1), CFrame.new(0, 0, -size.Z * 0.58), white, M.Fabric)
+	Attach(holder, chest, "DressCollar", Vector3.new(size.X * 0.74, 0.2, size.Z * 1.2), CFrame.new(0, size.Y * 0.48, 0), white, M.Fabric)
+	bow(holder, chest, CFrame.new(0, size.Y * 0.32, -size.Z * 0.66), 0.62, accent, white)
+	emit(top, item.Style, 0.7)
+
+	-- 아래로 갈수록 넓어지는 치마. 허리에 붙어서 걸을 때 같이 움직입니다
+	local hips = limbOf(model, "LowerTorso")
+	local waist = hips or chest
+	local y = if hips then hips.Size.Y * 0.6 else -size.Y * 0.42
+	local layers = if item.Long then 5 else 3
+	local tall = size.Y * 0.27
+	local widest = 0
+	for i = 0, layers - 1 do
+		widest = size.X * (1.12 + i * (if item.Long then 0.17 else 0.26))
+		Attach(holder, waist, "Skirt", Vector3.new(tall * 1.04, widest, widest), CFrame.new(0, y - (i + 0.5) * tall, 0) * UPRIGHT, if i % 2 == 0 then main else main:Lerp(white, 0.25), M.Fabric, CYL)
+	end
+	y -= layers * tall
+	Attach(holder, waist, "SkirtHem", Vector3.new(0.14, widest + 0.16, widest + 0.16), CFrame.new(0, y, 0) * UPRIGHT, accent, M.Fabric, CYL)
+	for i = 0, 15 do
+		local a = math.rad(i * 22.5)
+		Attach(holder, waist, "SkirtLace", Vector3.one * 0.34, CFrame.new(math.cos(a) * widest / 2, y - 0.04, math.sin(a) * widest / 2), white, M.Fabric, BALL)
+	end
+	bow(holder, chest, CFrame.new(0, -size.Y * 0.42, size.Z * 0.72) * CFrame.Angles(0, math.pi, 0), 1.25, accent, white)
+
+	for _, side in { "Right", "Left" } do
+		local arm = limbOf(model, side .. "UpperArm", side .. " Arm")
+		if arm then
+			Attach(holder, arm, "Sleeve", Vector3.new(arm.Size.X * 1.06, size.Y * 0.42, arm.Size.Z * 1.06), CFrame.new(0, arm.Size.Y * 0.52 - size.Y * 0.21, 0), main, M.Fabric)
+			oval(Attach(holder, arm, "PuffSleeve", Vector3.new(arm.Size.X * 1.6, size.Y * 0.62, arm.Size.Z * 1.6), CFrame.new(0, arm.Size.Y * 0.5 - size.Y * 0.2, 0), main, M.Fabric))
+			Attach(holder, arm, "SleeveLace", Vector3.new(0.14, arm.Size.X * 1.34, arm.Size.X * 1.34), CFrame.new(0, arm.Size.Y * 0.5 - size.Y * 0.48, 0) * UPRIGHT, white, M.Fabric, CYL)
+		end
+		local foot = limbOf(model, side .. "Foot")
+		if foot then
+			Attach(holder, foot, "Shoe", foot.Size * Vector3.new(1.14, 1.1, 1.14), CFrame.identity, accent, M.SmoothPlastic)
+		end
+	end
+
+	if item.Wings then
+		for _, side in { 1, -1 } do
+			for i, wing in { { 1.5, 2.5, 1.0, 0.75, -38 }, { 1.1, 1.7, 0.8, -0.55, -125 } } do
+				local part = oval(Attach(holder, chest, "FairyWing", Vector3.new(wing[1], wing[2], 0.1),
+					CFrame.new(side * wing[3], wing[4], size.Z * 0.62 + 0.1) * CFrame.Angles(0, math.rad(side * -18), math.rad(side * wing[5])), if i == 1 then accent:Lerp(white, 0.35) else main:Lerp(white, 0.35), M.Neon))
+				part.Transparency = 0.45
+			end
+		end
+	end
+end
+
+---------------------------------------------------------------- 동물 후드티 (뒤에 모자와 꼬리가 달려 있습니다)
+local function equipHoodie(holder: Model, model: Model, chest: BasePart, item)
+	local size, main, accent = chest.Size, item.Main, item.Accent
+	local body = Attach(holder, chest, "HoodieBody", Vector3.new(size.X * 1.1, size.Y * 1.02, size.Z * 1.24), CFrame.identity, main, M.Fabric)
+	oval(Attach(holder, chest, "Hood", Vector3.new(size.X * 0.92, 0.95, 0.9), CFrame.new(0, size.Y * 0.46, size.Z * 0.62), main, M.Fabric))
+	emit(body, item.Style, 0.6)
+	-- 앞주머니와 발바닥 무늬
+	Attach(holder, chest, "HoodiePocket", Vector3.new(size.X * 0.66, size.Y * 0.3, 0.1), CFrame.new(0, -size.Y * 0.28, -size.Z * 0.64), main:Lerp(Color3.new(), 0.1), M.Fabric)
+	local paw = CFrame.new(0, size.Y * 0.14, -size.Z * 0.63)
+	oval(Attach(holder, chest, "Paw", Vector3.new(0.52, 0.42, 0.14), paw, accent, M.Fabric))
+	for i = -1, 1 do
+		oval(Attach(holder, chest, "PawToe", Vector3.new(0.2, 0.24, 0.14), paw * CFrame.new(i * 0.24, 0.34 - math.abs(i) * 0.06, 0), accent, M.Fabric))
+	end
+	for _, side in { 1, -1 } do
+		Attach(holder, chest, "HoodieString", Vector3.new(0.08, 0.5, 0.08), CFrame.new(side * 0.24, size.Y * 0.28, -size.Z * 0.65), accent, M.Fabric)
+	end
+	local hips = limbOf(model, "LowerTorso")
+	if hips then
+		Attach(holder, hips, "HoodieHem", Vector3.new(size.X * 1.14, hips.Size.Y * 0.9, size.Z * 1.28), CFrame.new(0, hips.Size.Y * 0.1, 0), accent, M.Fabric)
+	end
+	oval(Attach(holder, hips or chest, "Tail", Vector3.new(0.72, 0.72, 0.66), CFrame.new(0, if hips then 0 else -size.Y * 0.4, size.Z * 0.8), accent, M.Fabric))
+	for _, side in { "Right", "Left" } do
+		for _, name in { "UpperArm", "LowerArm" } do
+			local arm = limbOf(model, side .. name)
+			if arm then
+				Attach(holder, arm, "HoodieSleeve", arm.Size * Vector3.new(1.16, 1.02, 1.16), CFrame.identity, main, M.Fabric)
+				if name == "LowerArm" then
+					Attach(holder, arm, "HoodieCuff", Vector3.new(arm.Size.X * 1.22, 0.2, arm.Size.Z * 1.22), CFrame.new(0, -arm.Size.Y * 0.42, 0), accent, M.Fabric)
+				end
+			end
+		end
+	end
+end
+
+---------------------------------------------------------------- 갑옷과 로브
 local function equipArmor(holder: Model, model: Model, item)
 	local chest = limbOf(model, "UpperTorso", "Torso")
 	if not chest then
+		return
+	elseif item.Shape == "Dress" then
+		equipDress(holder, model, chest, item)
+		return
+	elseif item.Shape == "Hoodie" then
+		equipHoodie(holder, model, chest, item)
 		return
 	end
 	local size, main, accent = chest.Size, item.Main, item.Accent

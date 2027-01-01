@@ -145,13 +145,13 @@ end
 function Lobby.setup()
 	local lobby = Workspace:WaitForChild("Lobby")
 	local gates = {
-		{ "Practice", "혼자 연습", "봇 또는 과녁", "연습하기" },
+		{ "Target", "과녁 연습", "마음껏 쏘고 베기", "연습하기" },
+		{ "Bot", "봇전", "초급 · 중급 · 고급", "싸우기" },
 		{ "PVP", "플레이어와의 대결", "1대1 · 팀전 · 개인전", "대결하기" },
 		{ "RPG", "솔로 모험", "마을 · 퀘스트 · 전직", "모험하기" },
 	}
 	for _, gate in gates do
-		write(lobby:WaitForChild("GatePlaque_" .. gate[1]) :: BasePart, gate[2])
-		write(lobby:WaitForChild("SignBoard_" .. gate[1]) :: BasePart, gate[2], gate[3])
+		write(lobby:WaitForChild("GatePlaque_" .. gate[1]) :: BasePart, gate[2], gate[3])
 		prompt(lobby:WaitForChild("Portal" .. gate[1]) :: BasePart, gate[4], gate[1])
 	end
 	local counter = lobby:WaitForChild("ShopCounter") :: BasePart
@@ -161,9 +161,9 @@ function Lobby.setup()
 	floating(crystal, "직업 고르기", 4.5)
 	prompt(crystal, "직업 고르기", "Class")
 
-	local mirror = lobby:WaitForChild("ClosetMirror") :: BasePart
-	floating(mirror, "내 옷장", 7.5)
-	prompt(mirror, "옷장 열기", "Closet")
+	local wardrobe = lobby:WaitForChild("Wardrobe") :: BasePart
+	floating(wardrobe, "내 옷장", 10)
+	prompt(wardrobe, "옷장 열기", "Closet")
 	local bigScreen = lobby:WaitForChild("BigScreen") :: BasePart
 	write(bigScreen, "FANTASY RIVAL", "여러 사람과 함께 대기실을 쓰고 겨뤄 보세요")
 	task.spawn(function()
@@ -190,17 +190,20 @@ function Lobby.setup()
 		end
 	end)
 
-	-- 상점 앞 진열: 이색 유료 스킨과 전설 스킨을 입은 마네킹
+	-- 상점과 옷장 앞 진열: 파는 옷과 스킨을 입은 마네킹
 	local spot = (lobby:WaitForChild("ShopSpot") :: BasePart).Position
-	local west = Vector3.new(-1, 0, 0)
+	local closet = wardrobe.Position * Vector3.new(1, 0, 1) + Vector3.new(0, 3.75, -10.1)
+	local west, north = Vector3.new(-1, 0, 0), Vector3.new(0, 0, -1)
 	local figures = {
 		{ "상점 주인", "Mage", { Hat = "Hat_Wizard", Armor = "Armor_Robe", Weapon = "Mage_Boba" }, spot + Vector3.new(0, 3, 0) },
 		{ "진열 1", "Warrior", { Hat = "Hat_Crown", Armor = "Armor_Knight", Weapon = "Warrior_Glowstick", Shield = "Shield_Tambourine", Aura = "Aura_Aurora" }, spot + Vector3.new(-13, 3.2, -11) },
 		{ "진열 2", "Rogue", { Hat = "Hat_Horns", Armor = "Armor_Dragon", Weapon = "Rogue_Pizza", Aura = "Aura_Fire" }, spot + Vector3.new(-13, 3.2, 11) },
+		{ "진열 3", "Mage", { Hat = "Hat_Tiara", Armor = "Armor_Fairy", Weapon = "Mage_Basic" }, closet + Vector3.new(-8.6, 0, 0), north },
+		{ "진열 4", "Archer", { Hat = "Hat_Bunny", Armor = "Armor_BunnyHood", Weapon = "Archer_Basic" }, closet + Vector3.new(8.6, 0, 0), north },
 	}
 	for _, info in figures do
 		task.spawn(function()
-			local ok, err = pcall(figure, info[1], info[2], info[3], info[4], west)
+			local ok, err = pcall(figure, info[1], info[2], info[3], info[4], info[5] or west)
 			if not ok then
 				warn("진열 생성 실패:", err)
 			end

@@ -3,6 +3,7 @@
 --       0이면 실제 게임에서는 "준비 중"으로 나오고, 스튜디오에서는 공짜로 시험할 수 있습니다.
 -- Robux: 대시보드에서 정할 때 참고할 추천 가격 (실제 가격은 대시보드 값이 표시됩니다)
 -- Draw: 뽑기로 나오는 물건의 등급 (Rare 희귀, Epic 영웅, Legendary 전설). 보석으로 바로 살 수도 있습니다
+-- Shape: 모자와 옷 모양 (Dress에 Long = true면 긴 치마, Wings = true면 요정 날개)
 -- Form: 무기 모양 (Cosmetics.luau), ShotForm: 날아가는 탄환 모양 (Effects.luau), Effect: 전설/특수 이펙트 (ShotSkins.luau)
 -- Id는 저장에 쓰이니 나중에 바꾸지 마세요.
 local rgb = Color3.fromRGB
@@ -10,7 +11,7 @@ local M = Enum.Material
 local Items = {}
 
 Items.Slots = { "Weapon", "Shield", "Hat", "Armor", "Aura", "Finisher" }
-Items.SlotNames = { Weapon = "무기", Shield = "방패", Hat = "모자", Armor = "갑옷", Aura = "오라", Finisher = "처치 효과" }
+Items.SlotNames = { Weapon = "무기", Shield = "방패", Hat = "모자", Armor = "옷", Aura = "오라", Finisher = "처치 효과" }
 
 -- 첫 결제 문턱을 낮추는 계정당 1회 특가 스타터 팩
 Items.StarterPack = {
@@ -76,10 +77,16 @@ Items.List = {
 	{ Id = "Hat_Wizard", Slot = "Hat", Name = "대마법사 모자", Pass = 0, Robux = 149, Shape = "Wizard", Main = rgb(65, 50, 135), Accent = rgb(255, 215, 90) },
 	{ Id = "Hat_Crown", Slot = "Hat", Name = "왕의 왕관", Pass = 0, Robux = 299, Shape = "Crown", Main = rgb(255, 205, 80), Accent = rgb(230, 50, 80), Style = "Star" },
 	{ Id = "Hat_Horns", Slot = "Hat", Name = "악마의 뿔", Pass = 0, Robux = 249, Shape = "Horns", Main = rgb(60, 20, 30), Accent = rgb(255, 70, 40) },
+	{ Id = "Hat_Tiara", Slot = "Hat", Name = "반짝 티아라", Pass = 0, Robux = 249, Shape = "Tiara", Main = rgb(255, 235, 245), Accent = rgb(255, 130, 190), Style = "Star" },
+	{ Id = "Hat_Ribbon", Slot = "Hat", Name = "분홍 리본", Gold = 400, Shape = "Ribbon", Main = rgb(255, 140, 185), Accent = rgb(255, 245, 250) },
 
-	-- 갑옷
+	-- 옷
 	{ Id = "Armor_Knight", Slot = "Armor", Name = "왕실 기사 갑옷", Pass = 0, Robux = 349, Shape = "Plate", Main = rgb(180, 185, 200), Accent = rgb(220, 175, 80) },
 	{ Id = "Armor_Dragon", Slot = "Armor", Name = "용비늘 갑옷", Pass = 0, Robux = 499, Shape = "Plate", Main = rgb(95, 25, 30), Accent = rgb(255, 140, 50), Style = "Fire" },
+	{ Id = "Armor_Princess", Slot = "Armor", Name = "공주님 드레스", Pass = 0, Robux = 399, Shape = "Dress", Long = true, Main = rgb(255, 165, 200), Accent = rgb(255, 215, 120), Style = "Star" },
+	{ Id = "Armor_Fairy", Slot = "Armor", Name = "요정 날개 드레스", Pass = 0, Robux = 499, Shape = "Dress", Wings = true, Main = rgb(190, 165, 255), Accent = rgb(130, 235, 225), Style = "Star" },
+	{ Id = "Armor_SkyDress", Slot = "Armor", Name = "하늘 리본 원피스", Gold = 800, Shape = "Dress", Main = rgb(140, 205, 255), Accent = rgb(255, 120, 165) },
+	{ Id = "Armor_BearHood", Slot = "Armor", Name = "곰돌이 후드티", Gold = 800, Shape = "Hoodie", Main = rgb(165, 115, 75), Accent = rgb(250, 225, 190) },
 	{ Id = "Armor_Robe", Slot = "Armor", Name = "별빛 로브", Pass = 0, Robux = 399, Shape = "Robe", Main = rgb(45, 40, 100), Accent = rgb(255, 225, 130), Style = "Star" },
 
 	-- 오라 (몸 전체 효과)
@@ -121,6 +128,8 @@ Items.List = {
 	{ Id = "Shield_Wave", Slot = "Shield", Name = "파도 방패", Draw = "Epic", Style = "Ocean", Body = rgb(40, 130, 200), Accent = rgb(200, 245, 255), Material = M.Glass },
 	{ Id = "Hat_Halo", Slot = "Hat", Name = "천사의 고리", Draw = "Epic", Shape = "Halo", Main = rgb(255, 235, 150), Accent = rgb(255, 255, 255), Style = "Star" },
 	{ Id = "Hat_Fox", Slot = "Hat", Name = "여우 귀", Draw = "Epic", Shape = "Ears", Main = rgb(235, 125, 50), Accent = rgb(255, 240, 225) },
+	{ Id = "Hat_Flower", Slot = "Hat", Name = "꽃 화관", Draw = "Epic", Shape = "Flower", Main = rgb(255, 150, 185), Accent = rgb(200, 165, 255), Style = "Blossom" },
+	{ Id = "Armor_BlossomDress", Slot = "Armor", Name = "벚꽃 드레스", Draw = "Epic", Shape = "Dress", Long = true, Main = rgb(255, 205, 220), Accent = rgb(235, 105, 150), Style = "Blossom" },
 	{ Id = "Armor_Blossom", Slot = "Armor", Name = "벚꽃 무사 갑옷", Draw = "Epic", Shape = "Plate", Main = rgb(150, 45, 80), Accent = rgb(255, 190, 215), Style = "Blossom" },
 	{ Id = "Aura_Blossom", Slot = "Aura", Name = "벚꽃잎", Draw = "Epic", Style = "Blossom" },
 	{ Id = "Aura_Ocean", Slot = "Aura", Name = "물방울", Draw = "Epic", Style = "Ocean" },
@@ -142,6 +151,9 @@ Items.List = {
 	{ Id = "Hat_Straw", Slot = "Hat", Name = "밀짚모자", Draw = "Rare", Shape = "Straw", Main = rgb(230, 200, 120), Accent = rgb(200, 60, 50) },
 	{ Id = "Hat_Cat", Slot = "Hat", Name = "검은 고양이 귀", Draw = "Rare", Shape = "Ears", Main = rgb(40, 38, 48), Accent = rgb(255, 160, 185) },
 	{ Id = "Shield_Candy", Slot = "Shield", Name = "사탕 방패", Draw = "Rare", Body = rgb(255, 130, 160), Accent = rgb(255, 245, 250), Material = M.SmoothPlastic },
+	{ Id = "Hat_Bunny", Slot = "Hat", Name = "토끼 귀", Draw = "Rare", Shape = "Bunny", Main = rgb(255, 250, 252), Accent = rgb(255, 165, 195) },
+	{ Id = "Armor_BunnyHood", Slot = "Armor", Name = "토끼 후드티", Draw = "Rare", Shape = "Hoodie", Main = rgb(255, 185, 205), Accent = rgb(255, 250, 252) },
+	{ Id = "Armor_Strawberry", Slot = "Armor", Name = "딸기 원피스", Draw = "Rare", Shape = "Dress", Main = rgb(240, 75, 95), Accent = rgb(110, 185, 95) },
 	{ Id = "Armor_Ranger", Slot = "Armor", Name = "숲지기 로브", Draw = "Rare", Shape = "Robe", Main = rgb(60, 100, 60), Accent = rgb(215, 185, 110) },
 }
 

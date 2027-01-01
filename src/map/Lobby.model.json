@@ -666,6 +666,43 @@
    "children": []
   },
   {
+   "name": "RunwayCross",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     106,
+     0.06,
+     4
+    ],
+    "Color": [
+     0.11,
+     0.12,
+     0.16
+    ],
+    "Material": "Asphalt",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     0,
+     0.04,
+     -727,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
    "name": "Rail",
    "className": "Part",
    "properties": {
@@ -1971,7 +2008,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -27.8,
+     -36.8,
      7.5,
      -741,
      1.0,
@@ -2006,7 +2043,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -29.15,
+     -38.15,
      6.2,
      -738.6,
      1.0,
@@ -2044,7 +2081,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -44.2,
+     -53.2,
      7.5,
      -741,
      1.0,
@@ -2079,7 +2116,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -42.85,
+     -51.85,
      6.2,
      -738.6,
      1.0,
@@ -2105,7 +2142,7 @@
     "Anchored": true,
     "Size": [
      18.8,
-     4.6,
+     6.4,
      5
     ],
     "Color": [
@@ -2117,8 +2154,8 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -36,
-     14.4,
+     -45,
+     15.3,
      -741,
      1.0,
      0,
@@ -2152,7 +2189,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -36,
+     -45,
      12.2,
      -738.6,
      1.0,
@@ -2172,13 +2209,13 @@
    "children": []
   },
   {
-   "name": "GatePlaque_Practice",
+   "name": "GatePlaque_Target",
    "className": "Part",
    "properties": {
     "Anchored": true,
     "Size": [
-     15,
-     3.4,
+     17,
+     5,
      0.4
     ],
     "Color": [
@@ -2190,8 +2227,8 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -36,
-     14.4,
+     -45,
+     15.4,
      -738.3,
      1.0,
      0,
@@ -2207,7 +2244,7 @@
    "children": []
   },
   {
-   "name": "PortalPractice",
+   "name": "PortalTarget",
    "className": "Part",
    "properties": {
     "Anchored": true,
@@ -2225,7 +2262,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -36,
+     -45,
      6.1,
      -741.4,
      1.0,
@@ -2261,7 +2298,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -36,
+     -45,
      0.09,
      -733.5,
      1.0,
@@ -2299,7 +2336,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -36,
+     -45,
      0.09,
      -730.3,
      1.0,
@@ -2337,152 +2374,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -36,
+     -45,
      0.09,
      -727.1,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ],
-    "CastShadow": false,
-    "CanCollide": false,
-    "CanQuery": false
-   },
-   "children": []
-  },
-  {
-   "name": "SignFoot",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     6,
-     0.6,
-     3
-    ],
-    "Color": [
-     0.11,
-     0.12,
-     0.16
-    ],
-    "Material": "Metal",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     -23,
-     0.3,
-     -729,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "SignPole",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     1,
-     2.4,
-     0.6
-    ],
-    "Color": [
-     0.3,
-     0.32,
-     0.38
-    ],
-    "Material": "Metal",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     -23,
-     1.6,
-     -729,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "SignBoard_Practice",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     9.5,
-     5.4,
-     0.5
-    ],
-    "Color": [
-     0.11,
-     0.12,
-     0.16
-    ],
-    "Material": "Metal",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     -23,
-     5.4,
-     -729,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "SignGlow",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     9.5,
-     0.22,
-     0.3
-    ],
-    "Color": [
-     0.45,
-     1,
-     0.55
-    ],
-    "Material": "Neon",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     -23,
-     2.55,
-     -728.8,
      1.0,
      0,
      0.0,
@@ -2518,7 +2412,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     8.2,
+     -6.800000000000001,
      7.5,
      -741,
      1.0,
@@ -2545,15 +2439,15 @@
      0.35
     ],
     "Color": [
-     1,
-     0.35,
-     0.65
+     0.25,
+     0.85,
+     1
     ],
     "Material": "Neon",
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     6.85,
+     -8.15,
      6.2,
      -738.6,
      1.0,
@@ -2591,7 +2485,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -8.2,
+     -23.2,
      7.5,
      -741,
      1.0,
@@ -2618,15 +2512,15 @@
      0.35
     ],
     "Color": [
-     1,
-     0.35,
-     0.65
+     0.25,
+     0.85,
+     1
     ],
     "Material": "Neon",
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -6.85,
+     -21.85,
      6.2,
      -738.6,
      1.0,
@@ -2652,7 +2546,7 @@
     "Anchored": true,
     "Size": [
      18.8,
-     4.6,
+     6.4,
      5
     ],
     "Color": [
@@ -2664,8 +2558,412 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
+     -15,
+     15.3,
+     -741,
+     1.0,
      0,
-     14.4,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "GateGlow",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     14,
+     0.35,
+     0.35
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -15,
+     12.2,
+     -738.6,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "GatePlaque_Bot",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     17,
+     5,
+     0.4
+    ],
+    "Color": [
+     0.11,
+     0.12,
+     0.16
+    ],
+    "Material": "Metal",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -15,
+     15.4,
+     -738.3,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "PortalBot",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     14,
+     12.2,
+     0.6
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -15,
+     6.1,
+     -741.4,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "Transparency": 0.35
+   },
+   "children": []
+  },
+  {
+   "name": "GateRing",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     9,
+     0.1,
+     0.5
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -15,
+     0.09,
+     -733.5,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "GateRing",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     7,
+     0.1,
+     0.5
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -15,
+     0.09,
+     -730.3,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "GateRing",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     5,
+     0.1,
+     0.5
+    ],
+    "Color": [
+     0.25,
+     0.85,
+     1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -15,
+     0.09,
+     -727.1,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "GateSide",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.4,
+     15,
+     5
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     23.2,
+     7.5,
+     -741,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "GateGlow",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.35,
+     12.4,
+     0.35
+    ],
+    "Color": [
+     1,
+     0.35,
+     0.65
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     21.85,
+     6.2,
+     -738.6,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "GateSide",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.4,
+     15,
+     5
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     6.800000000000001,
+     7.5,
+     -741,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "GateGlow",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.35,
+     12.4,
+     0.35
+    ],
+    "Color": [
+     1,
+     0.35,
+     0.65
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     8.15,
+     6.2,
+     -738.6,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "GateTop",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     18.8,
+     6.4,
+     5
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     15,
+     15.3,
      -741,
      1.0,
      0,
@@ -2699,7 +2997,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     0,
+     15,
      12.2,
      -738.6,
      1.0,
@@ -2724,8 +3022,8 @@
    "properties": {
     "Anchored": true,
     "Size": [
-     15,
-     3.4,
+     17,
+     5,
      0.4
     ],
     "Color": [
@@ -2737,8 +3035,8 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     0,
-     14.4,
+     15,
+     15.4,
      -738.3,
      1.0,
      0,
@@ -2772,7 +3070,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     0,
+     15,
      6.1,
      -741.4,
      1.0,
@@ -2808,7 +3106,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     0,
+     15,
      0.09,
      -733.5,
      1.0,
@@ -2846,7 +3144,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     0,
+     15,
      0.09,
      -730.3,
      1.0,
@@ -2884,152 +3182,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     0,
+     15,
      0.09,
      -727.1,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ],
-    "CastShadow": false,
-    "CanCollide": false,
-    "CanQuery": false
-   },
-   "children": []
-  },
-  {
-   "name": "SignFoot",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     6,
-     0.6,
-     3
-    ],
-    "Color": [
-     0.11,
-     0.12,
-     0.16
-    ],
-    "Material": "Metal",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     13,
-     0.3,
-     -729,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "SignPole",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     1,
-     2.4,
-     0.6
-    ],
-    "Color": [
-     0.3,
-     0.32,
-     0.38
-    ],
-    "Material": "Metal",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     13,
-     1.6,
-     -729,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "SignBoard_PVP",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     9.5,
-     5.4,
-     0.5
-    ],
-    "Color": [
-     0.11,
-     0.12,
-     0.16
-    ],
-    "Material": "Metal",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     13,
-     5.4,
-     -729,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "SignGlow",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     9.5,
-     0.22,
-     0.3
-    ],
-    "Color": [
-     1,
-     0.35,
-     0.65
-    ],
-    "Material": "Neon",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     13,
-     2.55,
-     -728.8,
      1.0,
      0,
      0.0,
@@ -3065,7 +3220,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     44.2,
+     53.2,
      7.5,
      -741,
      1.0,
@@ -3100,7 +3255,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     42.85,
+     51.85,
      6.2,
      -738.6,
      1.0,
@@ -3138,7 +3293,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     27.8,
+     36.8,
      7.5,
      -741,
      1.0,
@@ -3173,7 +3328,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     29.15,
+     38.15,
      6.2,
      -738.6,
      1.0,
@@ -3199,7 +3354,7 @@
     "Anchored": true,
     "Size": [
      18.8,
-     4.6,
+     6.4,
      5
     ],
     "Color": [
@@ -3211,8 +3366,8 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     36,
-     14.4,
+     45,
+     15.3,
      -741,
      1.0,
      0,
@@ -3246,7 +3401,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     36,
+     45,
      12.2,
      -738.6,
      1.0,
@@ -3271,8 +3426,8 @@
    "properties": {
     "Anchored": true,
     "Size": [
-     15,
-     3.4,
+     17,
+     5,
      0.4
     ],
     "Color": [
@@ -3284,8 +3439,8 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     36,
-     14.4,
+     45,
+     15.4,
      -738.3,
      1.0,
      0,
@@ -3319,7 +3474,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     36,
+     45,
      6.1,
      -741.4,
      1.0,
@@ -3355,7 +3510,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     36,
+     45,
      0.09,
      -733.5,
      1.0,
@@ -3393,7 +3548,7 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     36,
+     45,
      0.09,
      -730.3,
      1.0,
@@ -3431,152 +3586,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     36,
+     45,
      0.09,
      -727.1,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ],
-    "CastShadow": false,
-    "CanCollide": false,
-    "CanQuery": false
-   },
-   "children": []
-  },
-  {
-   "name": "SignFoot",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     6,
-     0.6,
-     3
-    ],
-    "Color": [
-     0.11,
-     0.12,
-     0.16
-    ],
-    "Material": "Metal",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     23,
-     0.3,
-     -729,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "SignPole",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     1,
-     2.4,
-     0.6
-    ],
-    "Color": [
-     0.3,
-     0.32,
-     0.38
-    ],
-    "Material": "Metal",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     23,
-     1.6,
-     -729,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "SignBoard_RPG",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     9.5,
-     5.4,
-     0.5
-    ],
-    "Color": [
-     0.11,
-     0.12,
-     0.16
-    ],
-    "Material": "Metal",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     23,
-     5.4,
-     -729,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "SignGlow",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     9.5,
-     0.22,
-     0.3
-    ],
-    "Color": [
-     0.62,
-     0.42,
-     1
-    ],
-    "Material": "Neon",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     23,
-     2.55,
-     -728.8,
      1.0,
      0,
      0.0,
@@ -5924,27 +5936,101 @@
    "children": []
   },
   {
-   "name": "ClosetFrame",
+   "name": "ClosetRug",
    "className": "Part",
    "properties": {
     "Anchored": true,
     "Size": [
-     7.4,
-     9.4,
-     0.4
+     6.4,
+     0.1,
+     6.4
     ],
     "Color": [
-     0.11,
-     0.12,
-     0.16
+     1,
+     0.72,
+     0.82
     ],
-    "Material": "Metal",
+    "Material": "Fabric",
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     41,
-     5,
-     -657.6,
+     47,
+     0.34,
+     -666.5,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "ClosetRug",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     6.4,
+     0.1,
+     6.4
+    ],
+    "Color": [
+     1,
+     0.72,
+     0.82
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     47,
+     0.34,
+     -666.5,
+     0.707107,
+     0,
+     0.707107,
+     0,
+     1,
+     0,
+     -0.707107,
+     0,
+     0.707107
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Wardrobe",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     12,
+     11.4,
+     0.4
+    ],
+    "Color": [
+     0.97,
+     0.8160000000000001,
+     0.871
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     47,
+     6.4,
+     -657.7,
      1.0,
      0,
      0.0,
@@ -5959,27 +6045,272 @@
    "children": []
   },
   {
-   "name": "ClosetGlow",
+   "name": "WardrobeSide",
    "className": "Part",
    "properties": {
     "Anchored": true,
     "Size": [
-     7,
-     9,
-     0.2
+     0.5,
+     11.4,
+     3.6
     ],
     "Color": [
      1,
+     0.96,
+     0.92
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     41,
+     6.4,
+     -659.5,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WardrobeSide",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.5,
+     11.4,
+     3.6
+    ],
+    "Color": [
+     1,
+     0.96,
+     0.92
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     47,
+     6.4,
+     -659.5,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WardrobeSide",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.5,
+     11.4,
+     3.6
+    ],
+    "Color": [
+     1,
+     0.96,
+     0.92
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     53,
+     6.4,
+     -659.5,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WardrobeBase",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     13,
+     0.9,
+     4.4
+    ],
+    "Color": [
+     1,
+     0.96,
+     0.92
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     47,
      0.75,
-     0.88
+     -659.6,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WardrobeTop",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     13.4,
+     0.6,
+     4.6
+    ],
+    "Color": [
+     1,
+     0.96,
+     0.92
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     47,
+     12.3,
+     -659.6,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WardrobeTrim",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     12.4,
+     0.3,
+     4
+    ],
+    "Color": [
+     1,
+     0.72,
+     0.82
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     47,
+     12.75,
+     -659.6,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WardrobeCrown",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.5,
+     0.9,
+     0.5
+    ],
+    "Color": [
+     1,
+     0.72,
+     0.82
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     45.2,
+     13.35,
+     -661.1,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WardrobeGem",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.5,
+     0.5,
+     0.2
+    ],
+    "Color": [
+     0.95,
+     0.78,
+     0.42
     ],
     "Material": "Neon",
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     41,
-     5,
-     -657.75,
+     45.2,
+     13.45,
+     -661.4,
      1.0,
      0,
      0.0,
@@ -5997,63 +6328,27 @@
    "children": []
   },
   {
-   "name": "ClosetMirror",
+   "name": "WardrobeCrown",
    "className": "Part",
    "properties": {
     "Anchored": true,
     "Size": [
-     6.4,
-     8.4,
-     0.3
+     1.5,
+     1.6,
+     0.5
     ],
     "Color": [
-     0.8,
-     0.9,
-     0.96
-    ],
-    "Material": "Glass",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     41,
-     5,
-     -658,
-     1.0,
-     0,
-     0.0,
-     0,
      1,
-     0,
-     -0.0,
-     0,
-     1.0
+     0.72,
+     0.82
     ],
-    "Reflectance": 0.35
-   },
-   "children": []
-  },
-  {
-   "name": "ClosetFrame",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     7.4,
-     9.4,
-     0.4
-    ],
-    "Color": [
-     0.11,
-     0.12,
-     0.16
-    ],
-    "Material": "Metal",
+    "Material": "Wood",
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     53,
-     5,
-     -657.6,
+     47,
+     13.700000000000001,
+     -661.1,
      1.0,
      0,
      0.0,
@@ -6068,27 +6363,27 @@
    "children": []
   },
   {
-   "name": "ClosetGlow",
+   "name": "WardrobeGem",
    "className": "Part",
    "properties": {
     "Anchored": true,
     "Size": [
-     7,
-     9,
+     0.5,
+     0.5,
      0.2
     ],
     "Color": [
-     1,
-     0.75,
-     0.88
+     0.95,
+     0.78,
+     0.42
     ],
     "Material": "Neon",
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     53,
-     5,
-     -657.75,
+     47,
+     13.8,
+     -661.4,
      1.0,
      0,
      0.0,
@@ -6106,27 +6401,62 @@
    "children": []
   },
   {
-   "name": "ClosetMirror2",
+   "name": "WardrobeCrown",
    "className": "Part",
    "properties": {
     "Anchored": true,
     "Size": [
-     6.4,
-     8.4,
-     0.3
+     1.5,
+     0.9,
+     0.5
     ],
     "Color": [
-     0.8,
-     0.9,
-     0.96
+     1,
+     0.72,
+     0.82
     ],
-    "Material": "Glass",
+    "Material": "Wood",
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     53,
-     5,
-     -658,
+     48.8,
+     13.35,
+     -661.1,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WardrobeGem",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.5,
+     0.5,
+     0.2
+    ],
+    "Color": [
+     0.95,
+     0.78,
+     0.42
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     48.8,
+     13.45,
+     -661.4,
      1.0,
      0,
      0.0,
@@ -6137,9 +6467,255 @@
      0,
      1.0
     ],
-    "Reflectance": 0.35
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
    },
    "children": []
+  },
+  {
+   "name": "WardrobeDrawer",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     5.5,
+     1.7,
+     4
+    ],
+    "Color": [
+     0.97,
+     0.8160000000000001,
+     0.871
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     44,
+     2.1,
+     -659.6,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "DrawerKnob",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.2,
+     0.3,
+     0.3
+    ],
+    "Color": [
+     0.95,
+     0.78,
+     0.42
+    ],
+    "Material": "Metal",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     44,
+     2.1,
+     -661.7,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WardrobeLight",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     5,
+     0.2,
+     0.5
+    ],
+    "Color": [
+     1,
+     0.86,
+     0.62
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     44,
+     11.8,
+     -659.8,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": [
+    {
+     "name": "Light",
+     "className": "PointLight",
+     "properties": {
+      "Color": [
+       1,
+       0.9,
+       0.82
+      ],
+      "Range": 12,
+      "Brightness": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "WardrobeDrawer",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     5.5,
+     1.7,
+     4
+    ],
+    "Color": [
+     0.97,
+     0.8160000000000001,
+     0.871
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     50,
+     2.1,
+     -659.6,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "DrawerKnob",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.2,
+     0.3,
+     0.3
+    ],
+    "Color": [
+     0.95,
+     0.78,
+     0.42
+    ],
+    "Material": "Metal",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     50,
+     2.1,
+     -661.7,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WardrobeLight",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     5,
+     0.2,
+     0.5
+    ],
+    "Color": [
+     1,
+     0.86,
+     0.62
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     50,
+     11.8,
+     -659.8,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": [
+    {
+     "name": "Light",
+     "className": "PointLight",
+     "properties": {
+      "Color": [
+       1,
+       0.9,
+       0.82
+      ],
+      "Range": 12,
+      "Brightness": 1
+     }
+    }
+   ]
   },
   {
    "name": "ClothesBar",
@@ -6147,22 +6723,22 @@
    "properties": {
     "Anchored": true,
     "Size": [
-     0.3,
-     0.3,
-     6
+     5.5,
+     0.2,
+     0.2
     ],
     "Color": [
-     0.75,
-     0.77,
-     0.82
+     0.95,
+     0.78,
+     0.42
     ],
     "Material": "Metal",
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     47,
-     7,
-     -661.5,
+     44,
+     10.7,
+     -659.7,
      1.0,
      0,
      0.0,
@@ -6177,27 +6753,1093 @@
    "children": []
   },
   {
-   "name": "ClothesPole",
+   "name": "Hanger",
    "className": "Part",
    "properties": {
     "Anchored": true,
     "Size": [
-     0.3,
-     7,
+     1.2,
+     0.16,
+     0.16
+    ],
+    "Color": [
+     0.95,
+     0.78,
+     0.42
+    ],
+    "Material": "Metal",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     42.3,
+     10.3,
+     -659.7,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Clothes",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.2,
+     2,
+     0.6
+    ],
+    "Color": [
+     0.97,
+     0.6125,
+     0.7775000000000001
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     42.3,
+     9.2,
+     -659.7,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Clothes",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.55,
+     2.6,
+     0.9
+    ],
+    "Color": [
+     0.97,
+     0.6125,
+     0.7775000000000001
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     42.3,
+     6.8999999999999995,
+     -659.7,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "ClothesRibbon",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.3,
+     0.25,
+     0.2
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     42.3,
+     8.25,
+     -660.2,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Hanger",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.2,
+     0.16,
+     0.16
+    ],
+    "Color": [
+     0.95,
+     0.78,
+     0.42
+    ],
+    "Material": "Metal",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     43.9,
+     10.3,
+     -659.7,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Clothes",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.2,
+     2,
+     0.6
+    ],
+    "Color": [
+     0.5575,
+     0.8875,
+     0.97
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     43.9,
+     9.2,
+     -659.7,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Clothes",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.55,
+     1.6,
+     0.9
+    ],
+    "Color": [
+     0.5575,
+     0.8875,
+     0.97
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     43.9,
+     7.3999999999999995,
+     -659.7,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "ClothesRibbon",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.3,
+     0.25,
+     0.2
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     43.9,
+     8.25,
+     -660.2,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Hanger",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.2,
+     0.16,
+     0.16
+    ],
+    "Color": [
+     0.95,
+     0.78,
+     0.42
+    ],
+    "Material": "Metal",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     45.5,
+     10.3,
+     -659.7,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Clothes",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.2,
+     2,
+     0.6
+    ],
+    "Color": [
+     0.97,
+     0.893,
+     0.761
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     45.5,
+     9.2,
+     -659.7,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Clothes",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.55,
+     2.6,
+     0.9
+    ],
+    "Color": [
+     0.97,
+     0.893,
+     0.761
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     45.5,
+     6.8999999999999995,
+     -659.7,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "ClothesRibbon",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.3,
+     0.25,
+     0.2
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     45.5,
+     8.25,
+     -660.2,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "WardrobeShelf",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     5.5,
+     0.2,
+     3.4
+    ],
+    "Color": [
+     1,
+     0.96,
+     0.92
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     50,
+     5.6,
+     -659.6,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WardrobeShelf",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     5.5,
+     0.2,
+     3.4
+    ],
+    "Color": [
+     1,
+     0.96,
+     0.92
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     50,
+     8.6,
+     -659.6,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "HatBrim",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.5,
+     0.15,
+     1.5
+    ],
+    "Color": [
+     0.761,
+     0.651,
+     0.97
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     48.5,
+     8.799999999999999,
+     -660,
+     0.707107,
+     0,
+     0.707107,
+     0,
+     1,
+     0,
+     -0.707107,
+     0,
+     0.707107
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "HatTop",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.9,
+     0.9,
+     0.9
+    ],
+    "Color": [
+     0.761,
+     0.651,
+     0.97
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     48.5,
+     9.299999999999999,
+     -660,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "HatBrim",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.5,
+     0.15,
+     1.5
+    ],
+    "Color": [
+     0.97,
+     0.8160000000000001,
+     0.871
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     50.2,
+     8.799999999999999,
+     -660,
+     0.707107,
+     0,
+     0.707107,
+     0,
+     1,
+     0,
+     -0.707107,
+     0,
+     0.707107
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "HatTop",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.9,
+     0.9,
+     0.9
+    ],
+    "Color": [
+     0.97,
+     0.8160000000000001,
+     0.871
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     50.2,
+     9.299999999999999,
+     -660,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "HatBrim",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.5,
+     0.15,
+     1.5
+    ],
+    "Color": [
+     0.9424999999999999,
+     0.849,
+     0.651
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     51.8,
+     8.799999999999999,
+     -660,
+     0.707107,
+     0,
+     0.707107,
+     0,
+     1,
+     0,
+     -0.707107,
+     0,
+     0.707107
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "HatTop",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.9,
+     0.9,
+     0.9
+    ],
+    "Color": [
+     0.9424999999999999,
+     0.849,
+     0.651
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     51.8,
+     9.299999999999999,
+     -660,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Shoe",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.5,
+     0.5,
+     1.2
+    ],
+    "Color": [
+     0.97,
+     0.6125,
+     0.7775000000000001
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     48.25,
+     5.95,
+     -660.2,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Shoe",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.5,
+     0.5,
+     1.2
+    ],
+    "Color": [
+     0.97,
+     0.6125,
+     0.7775000000000001
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     48.95,
+     5.95,
+     -660.2,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Shoe",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.5,
+     0.5,
+     1.2
+    ],
+    "Color": [
+     0.5575,
+     0.8875,
+     0.97
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     51.05,
+     5.95,
+     -660.2,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Shoe",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.5,
+     0.5,
+     1.2
+    ],
+    "Color": [
+     0.5575,
+     0.8875,
+     0.97
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     51.75,
+     5.95,
+     -660.2,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "GiftBox",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.7,
+     1.4,
+     1.7
+    ],
+    "Color": [
+     0.761,
+     0.651,
+     0.97
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     49.2,
+     3.7,
+     -659.8,
+     0.978148,
+     0,
+     0.207912,
+     0,
+     1,
+     0,
+     -0.207912,
+     0,
+     0.978148
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "GiftRibbon",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.35,
+     1.46,
+     1.76
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     49.2,
+     3.72,
+     -659.8,
+     0.978148,
+     0,
+     0.207912,
+     0,
+     1,
+     0,
+     -0.207912,
+     0,
+     0.978148
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "Bag",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.6,
+     1.2,
+     0.8
+    ],
+    "Color": [
+     1,
+     0.72,
+     0.82
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     51.4,
+     3.6,
+     -659.9,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "WardrobeDoor",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     5.8,
+     8.9,
      0.3
     ],
     "Color": [
-     0.75,
-     0.77,
-     0.82
+     1,
+     0.96,
+     0.92
     ],
-    "Material": "Metal",
+    "Material": "Wood",
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     47,
+     54.55,
+     7.5,
+     -663.9,
+     0.5,
+     0,
+     0.866025,
+     0,
+     1,
+     0,
+     -0.866025,
+     0,
+     0.5
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "DoorMirror",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     4.4,
+     7.4,
+     0.2
+    ],
+    "Color": [
+     0.8,
+     0.9,
+     0.96
+    ],
+    "Material": "Glass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     54.349999999999994,
+     7.5,
+     -664.02,
+     0.5,
+     0,
+     0.866025,
+     0,
+     1,
+     0,
+     -0.866025,
+     0,
+     0.5
+    ],
+    "Reflectance": 0.35
+   },
+   "children": []
+  },
+  {
+   "name": "ClosetPodium",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
      3.6,
-     -664.4,
+     0.5,
+     3.6
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     55.6,
+     0.5,
+     -667.8,
      1.0,
      0,
      0.0,
@@ -6212,27 +7854,171 @@
    "children": []
   },
   {
-   "name": "ClothesPole",
+   "name": "ClosetGlow",
    "className": "Part",
    "properties": {
     "Anchored": true,
     "Size": [
-     0.3,
-     7,
+     4.1,
+     0.14,
+     4.1
+    ],
+    "Color": [
+     1,
+     0.72,
+     0.82
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     55.6,
+     0.34,
+     -667.8,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ],
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "WardrobeDoor",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     5.8,
+     8.9,
      0.3
     ],
     "Color": [
-     0.75,
-     0.77,
+     1,
+     0.96,
+     0.92
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     39.45,
+     7.5,
+     -663.9,
+     0.5,
+     0,
+     -0.866025,
+     0,
+     1,
+     0,
+     0.866025,
+     0,
+     0.5
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "DoorMirror",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     4.4,
+     7.4,
+     0.2
+    ],
+    "Color": [
+     0.8,
+     0.9,
+     0.96
+    ],
+    "Material": "Glass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     39.650000000000006,
+     7.5,
+     -664.02,
+     0.5,
+     0,
+     -0.866025,
+     0,
+     1,
+     0,
+     0.866025,
+     0,
+     0.5
+    ],
+    "Reflectance": 0.35
+   },
+   "children": []
+  },
+  {
+   "name": "ClosetPodium",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     3.6,
+     0.5,
+     3.6
+    ],
+    "Color": [
+     0.93,
+     0.94,
+     0.96
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     38.4,
+     0.5,
+     -667.8,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "ClosetGlow",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     4.1,
+     0.14,
+     4.1
+    ],
+    "Color": [
+     1,
+     0.72,
      0.82
     ],
-    "Material": "Metal",
+    "Material": "Neon",
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     47,
-     3.6,
-     -658.6,
+     38.4,
+     0.34,
+     -667.8,
      1.0,
      0,
      0.0,
@@ -6242,182 +8028,10 @@
      -0.0,
      0,
      1.0
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "Clothes",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     2.2,
-     3.2,
-     0.5
     ],
-    "Color": [
-     0.8500000000000001,
-     0.4275,
-     0.6225
-    ],
-    "Material": "Fabric",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     47,
-     5.2,
-     -663.6,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "Clothes",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     2.2,
-     3.2,
-     0.5
-    ],
-    "Color": [
-     0.36250000000000004,
-     0.7525,
-     0.8500000000000001
-    ],
-    "Material": "Fabric",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     47,
-     5.2,
-     -662.55,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "Clothes",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     2.2,
-     3.2,
-     0.5
-    ],
-    "Color": [
-     0.8500000000000001,
-     0.7590000000000001,
-     0.603
-    ],
-    "Material": "Fabric",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     47,
-     5.2,
-     -661.5,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "Clothes",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     2.2,
-     3.2,
-     0.5
-    ],
-    "Color": [
-     0.603,
-     0.47300000000000003,
-     0.8500000000000001
-    ],
-    "Material": "Fabric",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     47,
-     5.2,
-     -660.45,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "Clothes",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     2.2,
-     3.2,
-     0.5
-    ],
-    "Color": [
-     0.49250000000000005,
-     0.8500000000000001,
-     0.5575000000000001
-    ],
-    "Material": "Fabric",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     47,
-     5.2,
-     -659.4,
-     1.0,
-     0,
-     0.0,
-     0,
-     1,
-     0,
-     -0.0,
-     0,
-     1.0
-    ]
+    "CastShadow": false,
+    "CanCollide": false,
+    "CanQuery": false
    },
    "children": []
   },
@@ -7499,9 +9113,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -30,
+     -56,
      1.3,
-     -722,
+     -724,
      1.0,
      0,
      0.0,
@@ -7534,9 +9148,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -30,
+     -56,
      2.65,
-     -722,
+     -724,
      1.0,
      0,
      0.0,
@@ -7569,9 +9183,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -30,
+     -56,
      5,
-     -722,
+     -724,
      1.0,
      0,
      0.0,
@@ -7604,9 +9218,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -30,
+     -56,
      8.6,
-     -722,
+     -724,
      1.0,
      0,
      0.0,
@@ -7639,9 +9253,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -30,
+     -56,
      11.2,
-     -722,
+     -724,
      0.707107,
      0,
      0.707107,
@@ -7674,9 +9288,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     30,
+     56,
      1.3,
-     -722,
+     -724,
      1.0,
      0,
      0.0,
@@ -7709,9 +9323,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     30,
+     56,
      2.65,
-     -722,
+     -724,
      1.0,
      0,
      0.0,
@@ -7744,9 +9358,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     30,
+     56,
      5,
-     -722,
+     -724,
      1.0,
      0,
      0.0,
@@ -7779,9 +9393,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     30,
+     56,
      8.6,
-     -722,
+     -724,
      1.0,
      0,
      0.0,
@@ -7814,9 +9428,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     30,
+     56,
      11.2,
-     -722,
+     -724,
      0.707107,
      0,
      0.707107,
@@ -7849,9 +9463,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -13,
+     -30,
      5,
-     -724,
+     -721,
      1.0,
      0,
      0.0,
@@ -7884,9 +9498,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -11.8,
+     -28.8,
      9.8,
-     -724,
+     -721,
      1.0,
      0,
      0.0,
@@ -7919,9 +9533,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     -11,
+     -28,
      9.55,
-     -724,
+     -721,
      1.0,
      0,
      0.0,
@@ -7970,9 +9584,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     13,
+     30,
      5,
-     -724,
+     -721,
      1.0,
      0,
      0.0,
@@ -8005,9 +9619,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     11.8,
+     28.8,
      9.8,
-     -724,
+     -721,
      1.0,
      0,
      0.0,
@@ -8040,9 +9654,9 @@
     "TopSurface": "Smooth",
     "BottomSurface": "Smooth",
     "CFrame": [
-     11,
+     28,
      9.55,
-     -724,
+     -721,
      1.0,
      0,
      0.0,

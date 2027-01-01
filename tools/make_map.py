@@ -186,6 +186,7 @@ def lobby():
     for z in range(-40,41,16): p("TileLine", [0,.01,z], [124,.04,.18], GREY, **GHOST)
     p("Runway", [0,.03,6], [14,.06,62], INK, "Asphalt", **GHOST)
     for sx in (1,-1): glow("RunwayGlow", [sx*7.2,.08,6], [.35,.1,62], CYAN)
+    p("RunwayCross", [0,.04,-27], [106,.06,4], INK, "Asphalt", **GHOST)
     # 유리 난간과 화단
     for sx in (1,-1):
         p("Rail", [sx*60.5,2,0], [.5,4,94], [.70,.88,.95], "Glass", Transparency=.55); p("RailTop", [sx*60.5,4.1,0], [.8,.25,94], WHITE); glow("RailGlow", [sx*60,.15,0], [.25,.25,94], VIOLET)
@@ -198,18 +199,14 @@ def lobby():
     p("ScreenFrame", [0,28,-46.4], [54,14,1.4], [.06,.07,.10], "Metal"); p("BigScreen", [0,28,-45.6], [52,12,.3], [.09,.08,.20])
     for y in (21.2,34.8): glow("ScreenGlow", [0,y,-45.5], [54,.3,.4], PINK)
     for sx in (1,-1): glow("ScreenGlow", [sx*26.9,28,-45.5], [.3,13.8,.4], PINK)
-    # 모드 입구: 네온 테두리 문 세 개
-    for name, x, col in (("PortalPractice",-36,LIME),("PortalPVP",0,PINK),("PortalRPG",36,VIOLET)):
-        for sx in (1,-1):
-            p("GateSide", [x+sx*8.2,7.5,-41], [2.4,15,5], WHITE); glow("GateGlow", [x+sx*6.85,6.2,-38.6], [.35,12.4,.35], col)
-        p("GateTop", [x,14.4,-41], [18.8,4.6,5], WHITE); glow("GateGlow", [x,12.2,-38.6], [14,.35,.35], col)
-        p("GatePlaque_"+name[6:], [x,14.4,-38.3], [15,3.4,.4], INK, "Metal")
+    # 모드 입구: 네온 테두리 문 네 개. 이름과 설명은 문 위에 크게 적습니다
+    for name, x, col in (("PortalTarget",-45,LIME),("PortalBot",-15,CYAN),("PortalPVP",15,PINK),("PortalRPG",45,VIOLET)):
+        for k in (1,-1):
+            p("GateSide", [x+k*8.2,7.5,-41], [2.4,15,5], WHITE); glow("GateGlow", [x+k*6.85,6.2,-38.6], [.35,12.4,.35], col)
+        p("GateTop", [x,15.3,-41], [18.8,6.4,5], WHITE); glow("GateGlow", [x,12.2,-38.6], [14,.35,.35], col)
+        p("GatePlaque_"+name[6:], [x,15.4,-38.3], [17,5,.4], INK, "Metal")
         p(name, [x,6.1,-41.4], [14,12.2,.6], col, "Neon", Transparency=.35)
         for k in range(3): glow("GateRing", [x,.09,-33.5+k*3.2], [9-k*2,.1,.5], col)
-        # 안내판
-        sx = x+13 if x <= 0 else x-13
-        p("SignFoot", [sx,.3,-29], [6,.6,3], INK, "Metal"); p("SignPole", [sx,1.6,-29], [1,2.4,.6], [.3,.32,.38], "Metal")
-        p("SignBoard_"+name[6:], [sx,5.4,-29], [9.5,5.4,.5], INK, "Metal"); glow("SignGlow", [sx,2.55,-28.8], [9.5,.22,.3], col)
     # 가운데 휴식 공간: 둥근 화단과 소파
     for yaw in (0,45): p("LoungePlanter", [0,1,12], [9,2,9], WHITE, yaw=yaw); p("LoungeGrass", [0,2.05,12], [8,.2,8], [.38,.66,.36], "Grass", yaw=yaw); glow("LoungeGlow", [0,.12,12], [9.6,.16,9.6], WARM, yaw=yaw)
     p("Trunk", [0,6,12], [1.1,8.5,1.1], [.48,.36,.27], "Wood")
@@ -231,12 +228,33 @@ def lobby():
     p("ShopLight", [47,12.8,10], [8,.2,16], [1,.98,.94], "Neon", children=lamp([1,.97,.9],34,1.3), **GHOST)
     for z in (-1,21): p("Podium", [33,.25,z], [5,.5,5], WHITE); glow("PodiumGlow", [33,.1,z], [5.6,.16,5.6], PINK)
     p("ShopSpot", [46,.3,10], [2,.1,2], WHITE, Transparency=1, CanCollide=False)
-    # 옷장: 거울과 옷걸이
+    # 옷장: 문이 활짝 열린 커다란 옷장과 마네킹 자리
     p("ClosetFloor", [47,.15,36], [22,.3,14], [.97,.90,.93]); p("ClosetBack", [47,5.5,43], [22,11,.8], [.97,.90,.93])
-    for x in (41,53): p("ClosetFrame", [x,5,42.4], [7.4,9.4,.4], INK, "Metal"); glow("ClosetGlow", [x,5,42.25], [7,9,.2], [1,.75,.88]); p("ClosetMirror" if x == 41 else "ClosetMirror2", [x,5,42], [6.4,8.4,.3], [.80,.90,.96], "Glass", Reflectance=.35)
-    p("ClothesBar", [47,7,38.5], [.3,.3,6], [.75,.77,.82], "Metal")
-    for z in (35.6,41.4): p("ClothesPole", [47,3.6,z], [.3,7,.3], [.75,.77,.82], "Metal")
-    for k,c in enumerate((PINK,CYAN,WARM,VIOLET,LIME)): p("Clothes", [47,5.2,36.4+k*1.05], [2.2,3.2,.5], [.65*v+.2 for v in c], "Fabric")
+    CREAM, ROSE, GOLDEN = [1,.96,.92], [1,.72,.82], [.95,.78,.42]
+    soft = lambda c: [.55*v+.42 for v in c]
+    for yaw in (0,45): p("ClosetRug", [47,.34,33.5], [6.4,.1,6.4], ROSE, "Fabric", yaw=yaw, **GHOST)
+    p("Wardrobe", [47,6.4,42.3], [12,11.4,.4], soft(ROSE), "Wood")
+    for x in (41,47,53): p("WardrobeSide", [x,6.4,40.5], [.5,11.4,3.6], CREAM, "Wood")
+    p("WardrobeBase", [47,.75,40.4], [13,.9,4.4], CREAM, "Wood"); p("WardrobeTop", [47,12.3,40.4], [13.4,.6,4.6], CREAM, "Wood"); p("WardrobeTrim", [47,12.75,40.4], [12.4,.3,4], ROSE, "Wood")
+    for x,h in ((45.2,.9),(47,1.6),(48.8,.9)): p("WardrobeCrown", [x,12.9+h/2,38.9], [1.5,h,.5], ROSE, "Wood"); glow("WardrobeGem", [x,13+h/2,38.6], [.5,.5,.2], GOLDEN)
+    for x in (44,50):
+        p("WardrobeDrawer", [x,2.1,40.4], [5.5,1.7,4], soft(ROSE), "Wood"); p("DrawerKnob", [x,2.1,38.3], [1.2,.3,.3], GOLDEN, "Metal")
+        glow("WardrobeLight", [x,11.8,40.2], [5,.2,.5], WARM, children=lamp([1,.9,.82],12,1))
+    # 왼쪽 칸은 옷걸이에 걸린 옷, 오른쪽 칸은 모자와 신발 선반
+    p("ClothesBar", [44,10.7,40.3], [5.5,.2,.2], GOLDEN, "Metal")
+    for x,c,skirt in ((42.3,PINK,2.6),(43.9,CYAN,1.6),(45.5,WARM,2.6)):
+        p("Hanger", [x,10.3,40.3], [1.2,.16,.16], GOLDEN, "Metal", **GHOST); p("Clothes", [x,9.2,40.3], [1.2,2,.6], soft(c), "Fabric", **GHOST)
+        p("Clothes", [x,8.2-skirt/2,40.3], [1.55,skirt,.9], soft(c), "Fabric", **GHOST); p("ClothesRibbon", [x,8.25,39.8], [1.3,.25,.2], WHITE, "Fabric", **GHOST)
+    for y in (5.6,8.6): p("WardrobeShelf", [50,y,40.4], [5.5,.2,3.4], CREAM, "Wood")
+    for x,y,c in ((48.5,8.7,VIOLET),(50.2,8.7,ROSE),(51.8,8.7,GOLDEN)): p("HatBrim", [x,y+.1,40], [1.5,.15,1.5], soft(c), "Fabric", yaw=45, **GHOST); p("HatTop", [x,y+.6,40], [.9,.9,.9], soft(c), "Fabric", **GHOST)
+    for x,c in ((48.6,PINK),(51.4,CYAN)):
+        for k in (-.35,.35): p("Shoe", [x+k,5.95,39.8], [.5,.5,1.2], soft(c), "Fabric", **GHOST)
+    p("GiftBox", [49.2,3.7,40.2], [1.7,1.4,1.7], soft(VIOLET), yaw=12, **GHOST); p("GiftRibbon", [49.2,3.72,40.2], [.35,1.46,1.76], WHITE, yaw=12, **GHOST); p("Bag", [51.4,3.6,40.1], [1.6,1.2,.8], ROSE, "Fabric", **GHOST)
+    # 바깥으로 활짝 열린 문. 안쪽에는 거울이 달려 있습니다
+    for k in (1,-1):
+        x, z, yaw = 47+k*(6.1+1.45), 38.6-2.5, k*60
+        p("WardrobeDoor", [x,7.5,z], [5.8,8.9,.3], CREAM, "Wood", yaw=yaw); p("DoorMirror", [x-k*.2,7.5,z-.12], [4.4,7.4,.2], [.80,.90,.96], "Glass", yaw=yaw, Reflectance=.35)
+        p("ClosetPodium", [47+k*8.6,.5,32.2], [3.6,.5,3.6], WHITE); glow("ClosetGlow", [47+k*8.6,.34,32.2], [4.1,.14,4.1], ROSE)
     # 직업 고르는 곳: 빛나는 홀로그램 단상과 직업 화면 네 개
     p("ClassFloor", [-47,.15,10], [24,.3,30], WHITE); glow("ClassFloorGlow", [-47,.12,10], [24.8,.2,30.8], CYAN)
     for yaw in (0,45): p("ClassTable", [-47,1.1,10], [5.5,2.2,5.5], INK, "Metal", yaw=yaw); glow("ClassTableGlow", [-47,2.3,10], [4.8,.2,4.8], CYAN, yaw=yaw)
@@ -244,10 +262,10 @@ def lobby():
     for z,col in ((-1,[.84,.33,.27]),(6.4,[.35,.67,.38]),(13.8,[.59,.39,.78]),(21.2,[.31,.55,.90])):
         p("ClassScreen", [-58.6,6,z], [.6,10,6.4], INK, "Metal"); glow("ClassPanel", [-58.2,6,z], [.2,9,5.4], col); p("ClassStripe", [-58,3,z], [.2,1,5.4], WHITE, **GHOST)
     # 화분과 가느다란 조명
-    for x,z in ((-28,34),(28,34),(-30,-22),(30,-22)):
+    for x,z in ((-28,34),(28,34),(-56,-24),(56,-24)):
         p("Planter", [x,1.3,z], [5,2.6,5], INK, "Metal"); p("PlanterGrass", [x,2.65,z], [4.4,.2,4.4], [.38,.66,.36], "Grass"); p("Trunk", [x,5,z], [.7,5,.7], [.48,.36,.27], "Wood")
         p("Leaves", [x,8.6,z], [5.4,4.4,5.4], [.40,.70,.38], "Grass"); p("Leaves", [x,11.2,z], [3.6,2.4,3.6], [.46,.75,.42], "Grass", yaw=45)
-    for x,z in ((-13,-24),(13,-24),(-13,34),(13,34)):
+    for x,z in ((-30,-21),(30,-21),(-13,34),(13,34)):
         p("LampPost", [x,5,z], [.4,10,.4], INK, "Metal"); p("LampArm", [x-(1.2 if x > 0 else -1.2),9.8,z], [2.8,.3,.4], INK, "Metal")
         p("Lamp", [x-(2 if x > 0 else -2),9.55,z], [1.6,.2,.9], WARM, "Neon", children=lamp([1,.92,.78],26,1), **GHOST)
     # 주변 고층 빌딩

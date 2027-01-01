@@ -47,18 +47,32 @@ function Ui.button(parent: Instance, props: { [string]: any }, onClick: () -> ()
 	return button
 end
 
--- 화면 크기에 맞춰 묶음별로 키우거나 줄입니다
-local scales: { UIScale } = {}
-local function factor(): number
+-- 화면 크기에 맞춰 묶음별로 키우거나 줄입니다. 휴대폰은 글씨가 너무 작아지지 않게 덜 줄입니다
+local SMALLEST = if Ui.touch then 0.65 else 0.5
+local scales: { [UIScale]: GuiObject | boolean } = {}
+local function factor(panel: GuiObject | boolean): number
 	local size = Workspace.CurrentCamera.ViewportSize
-	return math.clamp(math.min(size.X / 1280, size.Y / 720), 0.5, 1.4)
+	local base = math.clamp(math.min(size.X / 1280, size.Y / 720), SMALLEST, 1.4)
+	if typeof(panel) ~= "Instance" then
+		return base
+	end
+	-- 가운데에 여는 창은 화면에 꽉 차는 크기까지 키웁니다 (큰 화면에서는 원래 크기만큼만)
+	local box = (panel :: GuiObject).Size
+	return math.max(0.3, math.min(size.X * 0.97 / box.X.Offset, size.Y * 0.95 / box.Y.Offset, math.max(1, base)))
+end
+local function track(item: GuiObject, panel: GuiObject | boolean)
+	scales[Ui.make("UIScale", { Scale = factor(panel) }, item)] = panel
 end
 function Ui.scaled(item: GuiObject)
-	table.insert(scales, Ui.make("UIScale", { Scale = factor() }, item))
+	track(item, false)
+end
+-- 크기를 픽셀(Offset)로 정한 창에만 씁니다
+function Ui.panel(item: GuiObject)
+	track(item, item)
 end
 Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-	for _, scale in scales do
-		scale.Scale = factor()
+	for scale, panel in scales do
+		scale.Scale = factor(panel)
 	end
 end)
 

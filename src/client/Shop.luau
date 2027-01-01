@@ -122,10 +122,21 @@ end
 Shop.viewport, Shop.thumbnail = viewport, thumbnail
 
 ---------------------------------------------------------------- 틀
+-- 휴대폰에서는 창을 작게 짜서 그만큼 크게 키웁니다 (뒤의 네 값은 휴대폰용 자리와 크기)
+local small = Ui.touch
+local function place(x: number, y: number, width: number, height: number, x2: number, y2: number, width2: number, height2: number): (UDim2, UDim2)
+	if small then
+		return UDim2.fromOffset(x2, y2), UDim2.fromOffset(width2, height2)
+	end
+	return UDim2.fromOffset(x, y), UDim2.fromOffset(width, height)
+end
+local function put(item: GuiObject, ...: number)
+	item.Position, item.Size = (place :: any)(...)
+end
 local gui = Ui.screen("Shop", 6)
-local frame = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(1040, 624), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, gui)
+local frame = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = if small then UDim2.fromOffset(860, 480) else UDim2.fromOffset(1040, 624), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, gui)
 round(frame, 14)
-Ui.scaled(frame)
+Ui.panel(frame)
 local closet = false
 local title = text(frame, { Position = UDim2.fromOffset(28, 16), Size = UDim2.fromOffset(260, 38), TextSize = 28, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = LEFT })
 local starterBtn = button(frame, {
@@ -135,6 +146,10 @@ local starterBtn = button(frame, {
 }, function()
 	Remote:FireServer("Buy", Items.StarterPack.Id)
 end)
+if small then
+	put(starterBtn, 0, 0, 0, 0, 124, 12, 300, 40)
+	starterBtn.Text = "🔥 첫 결제 스타터 팩  " .. Shop.robux(Items.StarterPack.Robux)
+end
 local purse = text(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -124, 0, 18), Size = UDim2.fromOffset(280, 38), TextColor3 = GOLD, TextSize = 19, TextXAlignment = Enum.TextXAlignment.Right })
 button(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0, 18), Size = UDim2.fromOffset(84, 38), Text = "닫기", TextSize = 16, BackgroundColor3 = LINE, TextColor3 = PAPER }, function()
 	Shop.close()
@@ -147,6 +162,10 @@ local selected: any = Items.ById.Warrior_Glowstick
 local big = viewport(frame, { Position = UDim2.fromOffset(28, 70), Size = UDim2.fromOffset(300, 326) })
 local nameText = text(frame, { Position = UDim2.fromOffset(28, 402), Size = UDim2.fromOffset(300, 28), TextSize = 21, Font = Enum.Font.GothamBlack })
 local note = text(frame, { Position = UDim2.fromOffset(28, 430), Size = UDim2.fromOffset(300, 36), TextSize = 13, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextWrapped = true })
+put(title, 28, 16, 260, 38, 20, 12, 110, 40)
+put(big, 28, 70, 300, 326, 20, 62, 250, 196)
+put(nameText, 28, 402, 300, 28, 20, 262, 250, 26)
+put(note, 28, 430, 300, 36, 20, 288, 250, 36)
 local prices: { [string]: number } = {}
 
 local function owns(item, mine): boolean
@@ -198,6 +217,10 @@ local gift = button(frame, { Position = UDim2.fromOffset(28, 572), Size = UDim2.
 	Remote:FireServer(if closet then "Undress" else "Gift")
 end)
 
+put(action, 28, 472, 300, 50, 20, 328, 250, 50)
+put(trialBtn, 28, 528, 300, 38, 20, 384, 250, 38)
+put(gift, 28, 572, 300, 34, 20, 428, 250, 38)
+trialBtn.TextWrapped = true
 local shownKey = ""
 local function paintBig()
 	local look = Items.look(wornNow, class)
@@ -263,11 +286,13 @@ for i, id in Items.Slots do
 	slotTabs[id] = button(frame, { Position = UDim2.fromOffset(352 + (i - 1) * 112, 70), Size = UDim2.fromOffset(104, 42), Text = Items.SlotNames[id], TextSize = 16 }, function()
 		choose(id, if id == "Shield" then "Warrior" else class)
 	end)
+	put(slotTabs[id], 352 + (i - 1) * 112, 70, 104, 42, 286 + (i - 1) * 93, 62, 87, 42)
 end
 for i, id in Config.Order do
 	classTabs[id] = button(frame, { Position = UDim2.fromOffset(352 + (i - 1) * 108, 122), Size = UDim2.fromOffset(100, 32), Text = Config.Classes[id].Name, TextSize = 15 }, function()
 		choose(slot, id, if slot ~= "Weapon" then selected else nil)
 	end)
+	put(classTabs[id], 352 + (i - 1) * 108, 122, 100, 32, 286 + (i - 1) * 93, 110, 87, 38)
 end
 local classNote = text(frame, { Position = UDim2.fromOffset(788, 122), Size = UDim2.fromOffset(224, 32), TextSize = 13, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextXAlignment = Enum.TextXAlignment.Right, Text = "외형만 바뀌고 피해량은 같아요" })
 
@@ -282,9 +307,11 @@ local charge = button(frame, { Position = UDim2.fromOffset(880, 164), Size = UDi
 	Shop.gems()
 end)
 
+put(charge, 880, 164, 132, 32, 711, 110, 133, 38)
+classNote.Visible = not small -- 휴대폰은 자리가 좁아 가격 거르기와 안내 글을 뺍니다
 ---------------------------------------------------------------- 목록
 local list = make("ScrollingFrame", { Position = UDim2.fromOffset(348, 206), Size = UDim2.fromOffset(672, 400), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new() }, frame)
-make("UIGridLayout", { CellSize = UDim2.fromOffset(208, 200), CellPadding = UDim2.fromOffset(12, 12), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+make("UIGridLayout", { CellSize = if small then UDim2.fromOffset(172, 168) else UDim2.fromOffset(208, 200), CellPadding = UDim2.fromOffset(12, 12), SortOrder = Enum.SortOrder.LayoutOrder }, list)
 make("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 4) }, list)
 local empty = text(frame, { Position = UDim2.fromOffset(348, 350), Size = UDim2.fromOffset(672, 40), Text = "여기에는 아직 없어요", TextColor3 = MUTED, Visible = false })
 local tiles = {}
@@ -295,10 +322,10 @@ local function build()
 		local tile = make("TextButton", { LayoutOrder = order, BackgroundColor3 = CARD, Text = "", BorderSizePixel = 0, AutoButtonColor = false, Visible = false }, list)
 		round(tile, 12)
 		local stroke = make("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = LINE }, tile)
-		local view = viewport(tile, { Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 128), BackgroundColor3 = backdrop(item.Style) })
+		local view = viewport(tile, { Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 1, -72), BackgroundColor3 = backdrop(item.Style) })
 		task.delay((i // 6) * 0.04, thumbnail, view, item)
-		text(tile, { Position = UDim2.fromOffset(12, 140), Size = UDim2.new(1, -24, 0, 26), Text = item.Name, TextSize = 16, TextXAlignment = LEFT, TextTruncate = Enum.TextTruncate.AtEnd })
-		local price = text(tile, { Position = UDim2.fromOffset(12, 166), Size = UDim2.new(1, -24, 0, 24), TextSize = 15, TextXAlignment = LEFT })
+		text(tile, { Position = UDim2.new(0, 12, 1, -60), Size = UDim2.new(1, -24, 0, 26), Text = item.Name, TextSize = 16, TextXAlignment = LEFT, TextTruncate = Enum.TextTruncate.AtEnd })
+		local price = text(tile, { Position = UDim2.new(0, 12, 1, -34), Size = UDim2.new(1, -24, 0, 24), TextSize = 15, TextXAlignment = LEFT })
 		tile.Activated:Connect(function()
 			choose(item.Slot, item.Class or (if item.Slot == "Shield" then "Warrior" else class), item)
 			if closet and not (item.Slot == "Weapon" and wearing(item)) then
@@ -328,7 +355,7 @@ local offerFrame = make("Frame", {
 	BackgroundColor3 = INK, BackgroundTransparency = 0.02, BorderSizePixel = 0, Visible = false, Active = true,
 }, offerGui)
 round(offerFrame, 16)
-Ui.scaled(offerFrame)
+Ui.panel(offerFrame)
 make("UIStroke", { Color = GOLD, Thickness = 2 }, offerFrame)
 local offerTitle = text(offerFrame, { Position = UDim2.fromOffset(24, 18), Size = UDim2.new(1, -48, 0, 34), TextSize = 23, Font = Enum.Font.GothamBlack, TextColor3 = GOLD })
 local offerSub = text(offerFrame, { Position = UDim2.fromOffset(24, 54), Size = UDim2.new(1, -48, 0, 42), TextSize = 14, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextWrapped = true })
@@ -391,10 +418,14 @@ function Shop.open(pickedClass: string, asCloset: boolean)
 	empty.Text = if closet then "아직 없어요. 상점이나 뽑기에서 얻을 수 있어요" else "여기에는 아직 없어요"
 	charge.Visible = not closet
 	for _, tab in filterTabs do
-		tab.Visible = not closet
+		tab.Visible = not closet and not small
 	end
-	list.Position = UDim2.fromOffset(348, if closet then 164 else 206)
-	list.Size = UDim2.fromOffset(672, if closet then 442 else 400)
+	if closet then
+		put(list, 348, 164, 672, 442, 282, 158, 566, 310)
+	else
+		put(list, 348, 206, 672, 400, 282, 158, 566, 310)
+	end
+	put(empty, 348, 350, 672, 40, 282, 280, 566, 40)
 	if #tiles == 0 then
 		build()
 	end
