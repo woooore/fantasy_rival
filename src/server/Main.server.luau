@@ -164,17 +164,29 @@ function actions.BuyDeal(player: Player, id: any)
 	end
 end
 
+-- 갈아입은 옷을 바로 보여 줍니다. 대결에서는 싸우는 도중에 모습이 바뀌지 않고 다음에 나올 때 입고 나옵니다
+local function dress(player: Player)
+	if not player:GetAttribute("MatchId") then
+		Lobby.showWeapon(player)
+		return
+	end
+	local f = Combat.fighterOf(player)
+	if f and f.match.redress and Combat.isAlive(f) then
+		Combat.dress(f, Profile.look(player, f.class))
+	end
+end
+
 function actions.Equip(player: Player, id: any)
 	local ok, text = Profile.equip(player, id)
 	toast(player, text)
 	if ok then
-		Lobby.showWeapon(player)
+		dress(player)
 	end
 end
 
 function actions.Undress(player: Player)
 	Profile.undress(player)
-	Lobby.showWeapon(player)
+	dress(player)
 end
 
 function actions.Gift(player: Player)

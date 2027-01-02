@@ -814,6 +814,7 @@ function Adventure.start(player: Player, options: any): boolean
 		left = false, change = false, fought = false, closed = false,
 		blank = { step = 1, active = false, have = {}, exp = 0 }, -- 저장 기록을 못 읽었을 때만 씁니다
 	}
+	s.match.redress = true -- 모험 중에도 옷장에서 바로 갈아입습니다
 	s.progress = function(kind: string, of: string, weapon: string?)
 		progress(s, kind, of, weapon)
 	end

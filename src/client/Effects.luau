@@ -106,7 +106,7 @@ local function scan(model: Model, rig)
 			end
 		end
 	end
-	if model:GetAttribute("Class") == "Archer" and not rig.line then
+	if model:GetAttribute("Class") == "Archer" and not (rig.line and rig.line.arrow:IsDescendantOf(model)) then -- 활을 바꿔 들면 시위도 새로 겁니다
 		rig.line = BowPose.string(model)
 	end
 end

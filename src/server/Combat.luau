@@ -97,6 +97,17 @@ function Combat.learn(f, move: boolean, awake: boolean)
 	f.model:SetAttribute("AdvMoveCD", info.Move.Cooldown)
 end
 
+-- 옷과 무기 스킨을 입힙니다. 싸우던 중에 다시 불러 갈아입혀도 체력과 대기시간은 그대로입니다
+function Combat.dress(f, look: any?)
+	Cosmetics.apply(f.model, f.class, look)
+	local weapon = Items.weapon(f.class, look and look.Weapon)
+	f.effect = weapon.Effect -- 전설/특수 무기의 이펙트 (피해는 같음)
+	f.shotForm = weapon.ShotForm -- 투사체 외형 스킨 (짱돌, 피자, 버블티 등)
+	f.weaponId = weapon.Id -- 킬로그에 그릴 무기
+	f.finisher = look and look.Finisher -- 처치 연출 스킨
+	f.model:SetAttribute("Effect", f.effect)
+end
+
 function Combat.newFighter(match, team: number, model: Model, class: string, player: Player?, look: any?, advOptions: any?)
 	local cfg = Config.Classes[class]
 	local hum = model:WaitForChild("Humanoid") :: Humanoid
@@ -110,12 +121,6 @@ function Combat.newFighter(match, team: number, model: Model, class: string, pla
 	end
 	model:SetAttribute("Team", team)
 	model:SetAttribute("Class", class)
-	Cosmetics.apply(model, class, look)
-	local weaponItem = Items.weapon(class, look and look.Weapon)
-	local effect = weaponItem.Effect -- 전설/특수 무기의 이펙트 (피해는 같음)
-	local shotForm = weaponItem.ShotForm -- 투사체 외형 스킨 (짱돌, 피자, 버블티 등)
-	local finisher = look and look.Finisher -- 처치 연출 스킨
-	model:SetAttribute("Effect", effect)
 	if advOptions and advOptions.boss then
 		model:SetAttribute("Boss", true)
 	end
@@ -128,10 +133,6 @@ function Combat.newFighter(match, team: number, model: Model, class: string, pla
 		hum = hum,
 		root = model:WaitForChild("HumanoidRootPart") :: BasePart,
 		class = class,
-		effect = effect,
-		shotForm = shotForm,
-		weaponId = weaponItem.Id, -- 킬로그에 그릴 무기
-		finisher = finisher,
 		adventure = advOptions,
 		dmgMul = if advOptions and advOptions.dmgMul then advOptions.dmgMul else 1,
 		cfg = cfg,
@@ -163,6 +164,7 @@ function Combat.newFighter(match, team: number, model: Model, class: string, pla
 		model:SetAttribute("Guard", shield)
 		model:SetAttribute("MaxGuard", shield)
 	end
+	Combat.dress(f, look)
 	table.insert(match.fighters, f)
 	return f
 end

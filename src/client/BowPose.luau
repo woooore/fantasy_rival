@@ -65,12 +65,19 @@ function BowPose.string(model: Model)
 		return nil
 	end
 	old.Transparency = 1
+	for _, item in hand:GetChildren() do
+		if item.Name == "BowString" then
+			item:Destroy() -- 전에 들던 활의 시위
+		end
+	end
 	local half = old.Size.Z / 2 -- 새총은 시위가 짧습니다
 	local nock = Instance.new("Attachment")
+	nock.Name = "BowString"
 	nock.Position = Vector3.new(0, BowPose.REST, 0)
 	nock.Parent = hand
 	for _, side in { 1, -1 } do
 		local tip = Instance.new("Attachment")
+		tip.Name = "BowString"
 		tip.Position = Vector3.new(0, BowPose.REST, side * half)
 		tip.Parent = hand
 		local beam = Instance.new("Beam")

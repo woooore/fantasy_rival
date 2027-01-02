@@ -275,6 +275,7 @@ function Practice.start(player: Player, value: any): boolean
 	state:SetAttribute("Deaths", 0)
 	state.Parent = ReplicatedStorage.Matches
 	s.match = Combat.newMatch({ player })
+	s.match.redress = true -- 싸우는 중에도 옷장에서 바로 갈아입습니다
 	sessions[player] = s
 	player:SetAttribute("MatchTeam", 1)
 	player:SetAttribute("MatchId", state.Name)

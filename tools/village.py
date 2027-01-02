@@ -66,8 +66,9 @@ def scatter(count, test, gap, clear=3):
 def within(place, r): return lambda x, z: math.hypot(x-place[0], z-place[1]) < r
 
 def fir(x, y, z, s):
-    put("Trunk", x, y+2*s, z, [1.5*s,5*s,1.5*s], WOOD); g = rng.uniform(-.04,.05)
-    for i, (w, h) in enumerate(((9,6),(7,9.5),(4.6,13))): put("Needles", x, y+h*s, z, [w*s,3.8*s,w*s], [.20+g,.42+g,.26+g], "Grass", yaw=i*24)
+    # 숲의 나무. 가지 밑으로 편하게 걸어 다니고 화면도 안 가리게 키가 큽니다
+    put("Trunk", x, y+4*s, z, [1.5*s,10*s,1.5*s], WOOD); g = rng.uniform(-.04,.05)
+    for i, (w, h) in enumerate(((9,12),(7,19),(4.6,26))): put("Needles", x, y+h*s, z, [w*s,7.6*s,w*s], [.20+g,.42+g,.26+g], "Grass", yaw=i*24)
     blocked.append((x, z, 2*s))
 def oak(x, y, z, s):
     put("Trunk", x, y+3*s, z, [1.6*s,8*s,1.6*s], WOOD); g = rng.uniform(-.05,.06)

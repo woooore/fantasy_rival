@@ -92,6 +92,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	local slot = KEYS[input.KeyCode] or KEYS[input.UserInputType]
 	if input.KeyCode == Enum.KeyCode.M and not processed then
 		Menu.toggle()
+	elseif input.KeyCode == Enum.KeyCode.B and not processed then
+		Menu.dress()
 	elseif slot and not processed then
 		send(slot, true)
 	end

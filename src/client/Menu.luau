@@ -35,6 +35,8 @@ local Menu = {}
 Menu.paused = false
 local open: string? = nil -- "Target" | "Bot" | "PVP" | "Adventure" | "Class" | "Closet" | "Shop" | "Deals" | "Draw" | "Wheel"
 local picked = "Warrior"
+-- 경기 중에 연 옷장. 대결은 라운드 사이와 다시 나오기를 기다릴 때, 모험과 연습은 언제든 열 수 있습니다
+local dressing, canDress = false, false
 
 local gui = Ui.screen("Menu", 5)
 
@@ -199,7 +201,24 @@ local startButton = button(classPanel, { AnchorPoint = Vector2.new(1, 0), Positi
 	show(nil)
 end)
 
+local function closeCloset()
+	dressing = false
+	Menu.paused = false
+end
+function Menu.dress()
+	if dressing then
+		closeCloset()
+	elseif canDress then
+		dressing = true
+	end
+end
+-- 경기 중에는 직업을 고르던 자리에 옷장 단추가 나옵니다
+local dressButton = button(classPanel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -28, 0, 360), Size = UDim2.fromOffset(212, 60), Text = "옷 갈아입기", TextSize = 22, BackgroundColor3 = Color3.fromRGB(130, 88, 215), TextColor3 = Color3.new(1, 1, 1) }, Menu.dress)
+
 Shop.close = function()
+	if dressing then
+		closeCloset()
+	end
 	show(nil)
 end
 Shop.onPickClass = pick
@@ -238,10 +257,12 @@ button(pause, { Position = UDim2.fromOffset(30, 150), Size = UDim2.new(1, -60, 0
 	Menu.paused = false
 	Remote:FireServer("Leave")
 end)
-local pauseButton = button(gui, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 64), Size = UDim2.fromOffset(120, 40), Text = if Ui.touch then "메뉴" else "메뉴 (M)", TextSize = 16, BackgroundColor3 = INK, BackgroundTransparency = 0.2, TextColor3 = PAPER }, function()
+local corner = make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 64), Size = UDim2.fromOffset(248, 40), BackgroundTransparency = 1 }, gui)
+Ui.scaled(corner)
+local closetButton = button(corner, { Size = UDim2.fromOffset(120, 40), Text = if Ui.touch then "옷장" else "옷장 (B)", TextSize = 16, BackgroundColor3 = INK, BackgroundTransparency = 0.2, TextColor3 = PAPER }, Menu.dress)
+local pauseButton = button(corner, { Position = UDim2.fromOffset(128, 0), Size = UDim2.fromOffset(120, 40), Text = if Ui.touch then "메뉴" else "메뉴 (M)", TextSize = 16, BackgroundColor3 = INK, BackgroundTransparency = 0.2, TextColor3 = PAPER }, function()
 	Menu.toggle()
 end)
-Ui.scaled(pauseButton)
 
 -- 대기실에서 창을 열어 둔 상태인지
 function Menu.busy(): boolean
@@ -249,7 +270,9 @@ function Menu.busy(): boolean
 end
 
 function Menu.toggle()
-	if player:GetAttribute("MatchId") then
+	if dressing then
+		closeCloset()
+	elseif player:GetAttribute("MatchId") then
 		Menu.paused = not Menu.paused
 	end
 end
@@ -322,6 +345,21 @@ function Menu.update(state: Instance?)
 		elseif respawnAt then math.max(0, math.ceil(respawnAt - Workspace:GetServerTimeNow())) .. "초 뒤에 다시 나와요. 직업을 바꿀 수 있어요"
 		else "직업 고르기")
 	startButton.Visible = open == "Class"
+	dressButton.Visible = not startButton.Visible
+
+	-- 경기 중 옷장
+	local mode = state and state:GetAttribute("Mode")
+	local free = (mode == "Adventure" or mode == "Practice") and phase == "Fight" and not Talk.open
+	canDress = inMatch and (free or picking or respawnAt ~= nil)
+	if dressing and not canDress then
+		closeCloset()
+	elseif dressing and free then
+		Menu.paused = true -- 옷을 고르는 동안 마우스를 풉니다
+	end
+	closetButton.Visible = inMatch and free
+	if dressing then
+		classPanel.Visible = false
+	end
 	if classPanel.Visible then
 		paint()
 		local recId = recommended()
@@ -338,7 +376,12 @@ function Menu.update(state: Instance?)
 		end
 	end
 
-	if open == "Shop" or open == "Closet" then
+	if dressing then
+		local class = if free and player.Character then player.Character:GetAttribute("Class") else nil
+		Shop.open(class or picked, true)
+		local endsAt = if free then nil elseif respawnAt then respawnAt elseif state then state:GetAttribute("EndsAt") else nil
+		Shop.countdown(if endsAt then math.max(0, math.ceil(endsAt - Workspace:GetServerTimeNow())) else nil)
+	elseif open == "Shop" or open == "Closet" then
 		Shop.open(picked, open == "Closet")
 	else
 		Shop.hide()
@@ -350,13 +393,12 @@ function Menu.update(state: Instance?)
 	GemShop.update(inMatch)
 	Pvp.update(open == "PVP", inMatch)
 
-	local mode = state and state:GetAttribute("Mode")
 	local practice = mode == "Practice"
 	local adventure = mode == "Adventure"
 	local down = phase == "Down"
 	local foe = if practice and state then state:GetAttribute("Foe") else open
-	Practice.update(open == "Bot" or open == "Target" or (practice and (Menu.paused or down)), inMatch, practice and down, picked, foe)
-	Adventure.update(open == "Adventure" or (adventure and Menu.paused), inMatch, adventure and down, picked, if adventure and state then state:GetAttribute("Class") else nil)
+	Practice.update(open == "Bot" or open == "Target" or (practice and (Menu.paused and not dressing or down)), inMatch, practice and down, picked, foe)
+	Adventure.update(open == "Adventure" or (adventure and Menu.paused and not dressing), inMatch, adventure and down, picked, if adventure and state then state:GetAttribute("Class") else nil)
 	Talk.update(adventure and phase == "Fight", Menu.paused)
 
 	pause.Visible = Menu.paused and not practice and not adventure

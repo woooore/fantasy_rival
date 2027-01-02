@@ -490,6 +490,12 @@ function Shop.open(pickedClass: string, asCloset: boolean)
 	paintAt = 0
 	frame.Visible = true
 end
+-- 라운드 사이에 연 옷장: 남은 시간을 제목 옆에 보여 줍니다
+function Shop.countdown(seconds: number?)
+	if closet then
+		title.Text = Ui.t(if seconds then "내 옷장  " .. seconds .. "초" else "내 옷장")
+	end
+end
 function Shop.hide()
 	frame.Visible = false
 end

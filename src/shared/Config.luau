@@ -6,7 +6,7 @@ Config.Match = {
 	MaxRounds = 7,
 	RoundTime = 100,
 	VoteTime = 7, -- 입장한 뒤 맵 투표 시간
-	PickTime = 8, -- 라운드 사이 직업 변경 시간
+	PickTime = 10, -- 라운드 사이에 직업과 옷을 바꾸는 시간
 	Countdown = 3,
 }
 
