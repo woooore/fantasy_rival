@@ -170,6 +170,9 @@ Items.Rarities = {
 	Rare = { Name = "희귀", Chance = 82.0, Gems = 160, Back = 70, Color = rgb(105, 185, 255) },
 }
 
+-- 오늘의 특가: 날마다(한국 시간 아침 9시) 등급마다 하나씩 바뀌고, 그날 하루만 이만큼(%) 싸게 팝니다
+Items.Deals = { Legendary = 30, Epic = 40, Rare = 50 }
+
 -- 보석 묶음. Product: 크리에이터 대시보드에서 만든 개발자 상품 번호 (0이면 스튜디오에서만 공짜로 시험)
 Items.Packs = {
 	{ Id = "Gems_Small", Product = 3757916680, Gems = 100, Robux = 99 },
@@ -221,6 +224,33 @@ do
 		item.Gems = Items.Rarities[item.Draw].Gems
 		item.Chance = Items.Rarities[item.Draw].Chance / count[item.Draw]
 	end
+end
+
+-- 그날(86400초로 나눈 날짜 번호)의 특가 물건 세 개. 서버와 화면이 같은 답을 얻습니다
+local dealDay, dealList = -1, {}
+function Items.deals(day: number): { any }
+	if day ~= dealDay then
+		dealDay, dealList = day, {}
+		for _, rarity in Items.RarityOrder do
+			local list = {}
+			for _, item in Items.Pool do
+				if item.Draw == rarity then
+					table.insert(list, item)
+				end
+			end
+			table.insert(dealList, list[day * 11 % #list + 1]) -- 비슷한 것이 이어지지 않게 11칸씩 건너뜁니다
+		end
+	end
+	return dealList
+end
+
+-- 그날의 보석 가격과 할인율(%). 특가가 아니면 할인율은 nil
+function Items.price(item, day: number): (number, number?)
+	if table.find(Items.deals(day), item) then
+		local off = Items.Deals[item.Draw]
+		return math.floor(item.Gems * (100 - off) / 100), off
+	end
+	return item.Gems, nil
 end
 
 function Items.roll(rng: Random, forceLegendary: boolean?)

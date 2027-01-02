@@ -7,7 +7,9 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Items = require(ReplicatedStorage.Shared.Items)
 local Adventure = require(script.Parent.AdventurePanel)
+local Deals = require(script.Parent.Deals)
 local Draw = require(script.Parent.Draw)
+local FirstVisit = require(script.Parent.FirstVisit)
 local Loading = require(script.Parent.Loading)
 local Practice = require(script.Parent.PracticePanel)
 local Pvp = require(script.Parent.PvpPanel)
@@ -31,7 +33,7 @@ local CARD = Color3.fromRGB(38, 35, 47)
 
 local Menu = {}
 Menu.paused = false
-local open: string? = nil -- "Target" | "Bot" | "PVP" | "Adventure" | "Class" | "Closet" | "Shop" | "Draw" | "Wheel"
+local open: string? = nil -- "Target" | "Bot" | "PVP" | "Adventure" | "Class" | "Closet" | "Shop" | "Deals" | "Draw" | "Wheel"
 local picked = "Warrior"
 
 local gui = Ui.screen("Menu", 5)
@@ -77,10 +79,14 @@ local function menuButton(parent: Frame, y: number, width: number, screen: strin
 end
 local side = column(Vector2.new(0, 0.5), UDim2.new(0, 20, 0.5, 0), 200, 254)
 menuButton(side, 0, 200, "PVP", "플레이어와의 대결", GOLD)
-menuButton(side, 66, 200, "Adventure", "솔로 모험", Color3.fromRGB(130, 88, 215))
+local adventureButton = menuButton(side, 66, 200, "Adventure", "솔로 모험", Color3.fromRGB(130, 88, 215))
 menuButton(side, 132, 200, "Bot", "봇전")
 menuButton(side, 198, 200, "Target", "과녁 연습")
-local style = column(Vector2.new(1, 0), UDim2.new(1, -20, 0, 64), 220, 302)
+-- 처음 왔거나 서버에 혼자 있으면 기다리지 않고 놀 수 있는 모험을 권합니다
+local recommend = Ui.badge(adventureButton, "추천!")
+recommend.Position = UDim2.new(1, -40, 0, -9) -- 위쪽 단추의 글씨를 가리지 않게 오른쪽 끝에
+local recommendStroke = make("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = GOLD, Thickness = 3 }, adventureButton)
+local style = column(Vector2.new(1, 0), UDim2.new(1, -20, 0, 64), 220, 294)
 local purse = text(style, {
 	Size = UDim2.fromOffset(168, 44), BackgroundTransparency = 0.15, BackgroundColor3 = INK, TextColor3 = GOLD, TextScaled = true, Font = Enum.Font.GothamBlack,
 })
@@ -90,10 +96,19 @@ make("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) 
 button(style, { Position = UDim2.fromOffset(174, 0), Size = UDim2.fromOffset(46, 44), Text = "+", TextSize = 30, BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1) }, function()
 	GemShop.open() -- 보석 사기
 end)
-for i, item in { { "Class", "직업" }, { "Shop", "상점" }, { "Draw", "뽑기" } } do
-	menuButton(style, 54 + (i - 1) * 62, 220, item[1], item[2])
+Deals.card(style, UDim2.fromOffset(0, 56), UDim2.fromOffset(220, 106), function()
+	show("Deals")
+end)
+local function half(x: number, y: number, screen: string, words: string): TextButton
+	local item = menuButton(style, y, 105, screen, words)
+	item.Position = UDim2.fromOffset(x, y)
+	return item
 end
-local wheelButton = menuButton(style, 240, 220, "Wheel", "돌림판")
+half(0, 172, "Shop", "상점")
+half(115, 172, "Class", "직업")
+half(0, 238, "Draw", "뽑기")
+local wheelButton = half(115, 238, "Wheel", "돌림판")
+Ui.size(wheelButton, 18)
 
 -- 내가 PVP 상대를 찾는 중일 때 상단 바
 local queueBar = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 20), Size = UDim2.fromOffset(640, 58), BackgroundColor3 = INK, BackgroundTransparency = 0.1, BorderSizePixel = 0 }, home)
@@ -187,6 +202,8 @@ Shop.close = function()
 end
 Shop.onPickClass = pick
 Draw.close = Shop.close
+Deals.close = Shop.close
+FirstVisit.onPick = pick
 Wheel.close = Shop.close
 Welcome.onFight = function()
 	pick("Warrior")
@@ -284,13 +301,18 @@ function Menu.update(state: Instance?)
 		publicText.Text = Ui.t("🔥 " .. (openNotice :: string))
 	end
 
-	side.Visible, style.Visible = open == nil, open == nil
+	local welcoming = FirstVisit.update(not inMatch and open == nil and queued == nil)
+	side.Visible, style.Visible = open == nil and not welcoming, open == nil and not welcoming
+	recommend.Visible = player:GetAttribute("Newbie") == true or #Players:GetPlayers() == 1
+	recommendStroke.Enabled = recommend.Visible
+	recommendStroke.Thickness = 2.5 + math.sin(os.clock() * 5) * 1.5
 	local today = os.time() // 86400
 	local freeSpin = (player:GetAttribute("SpinDay") or today) < today
-	wheelButton.Text = Ui.t(if freeSpin then "돌림판 · 무료 1번!" else "돌림판")
+	wheelButton.Text = Ui.t(if freeSpin then "돌림판\n무료!" else "돌림판")
 	local glow = math.sin(os.clock() * 5) * 0.5 + 0.5 -- 무료로 돌릴 수 있으면 반짝입니다
+	wheelButton.TextColor3 = if freeSpin then INK else PAPER
 	wheelButton.BackgroundColor3, wheelButton.BackgroundTransparency = if freeSpin then PINK:Lerp(GOLD, glow) else INK, if freeSpin then 0 else 0.15
-	Welcome.update(not inMatch and open == nil and queued == nil)
+	Welcome.update(not inMatch and open == nil and queued == nil and not FirstVisit.fresh())
 	-- 개인전에서 쓰러지면 다시 나올 때까지 직업을 바꿀 수 있습니다
 	local respawnAt = if phase == "Fight" then player:GetAttribute("RespawnAt") else nil
 	classPanel.Visible = picking or respawnAt ~= nil or open == "Class"
@@ -321,6 +343,7 @@ function Menu.update(state: Instance?)
 	end
 	Shop.update()
 	Draw.update(open == "Draw")
+	Deals.update(open == "Deals", inMatch)
 	Wheel.update(open == "Wheel", inMatch)
 	GemShop.update(inMatch)
 	Pvp.update(open == "PVP", inMatch)

@@ -411,11 +411,12 @@ function Adventure.answer(player: Player)
 		Profile.storyChanged(player)
 		toast(s, "퀘스트 시작: " .. quest.Title)
 	elseif offer == "Finish" and record.active and not unfinished(quest, record) then
+		local gift: number? = nil
 		if record == s.errandState then
 			s.errand, s.errandState = nil, nil
 			Profile.addGold(player, quest.Gold)
 		else
-			Profile.finishQuest(player, s.class, quest)
+			gift = Profile.finishQuest(player, s.class, quest)
 		end
 		addExp(s, AdventureConfig.QuestExp)
 		Profile.storyChanged(player)
@@ -432,6 +433,9 @@ function Adventure.answer(player: Player)
 			toast(s, "명예 오라 '모험 정복자의 빛'을 받았어요. 옷장에서 입을 수 있어요")
 		else
 			toast(s, "퀘스트 완료! +" .. quest.Gold .. "골드")
+		end
+		if gift then
+			s.announce("첫 퀘스트 선물: 보석 " .. gift .. "개!", 6)
 		end
 	end
 	refresh(s)

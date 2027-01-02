@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Push = require(ReplicatedStorage.Shared.Push)
 local CameraRig = require(script.Parent.CameraRig)
 local Effects = require(script.Parent.Effects)
+local FirstVisit = require(script.Parent.FirstVisit)
 local Hud = require(script.Parent.Hud)
 local Menu = require(script.Parent.Menu)
 local QuestHud = require(script.Parent.QuestHud)
@@ -81,6 +82,9 @@ local function send(slot: string, down: boolean)
 	if (down and not Menu.paused and not Talk.open) or held[slot] then
 		held[slot] = if down then true else nil
 		Remotes.Action:FireServer(slot, down, aimPoint(root))
+		if down then
+			FirstVisit.used(slot)
+		end
 	end
 end
 
@@ -149,6 +153,7 @@ RunService:BindToRenderStep("ArenaCamera", Enum.RenderPriority.Camera.Value + 1,
 	Theme.update(state and state:GetAttribute("Map"))
 	Menu.update(state)
 	QuestHud.update(state, root)
+	FirstVisit.coach(dt, state, hum, Menu.paused)
 	local power = Hud.update(dt, state, character, hum)
 	CameraRig.setZoom(power or 0)
 	Effects.updateArrows(dt)

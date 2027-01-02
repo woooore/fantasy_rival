@@ -155,6 +155,15 @@ function actions.Buy(player: Player, id: any)
 	end
 end
 
+-- 오늘의 특가로 사기
+function actions.BuyDeal(player: Player, id: any)
+	local ok, text = Profile.buyDeal(player, id)
+	toast(player, text)
+	if ok then
+		Lobby.showWeapon(player)
+	end
+end
+
 function actions.Equip(player: Player, id: any)
 	local ok, text = Profile.equip(player, id)
 	toast(player, text)

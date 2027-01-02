@@ -137,13 +137,17 @@ function Ui.button(parent: Instance, props: { [string]: any }, onClick: () -> ()
 	return button
 end
 
--- 단추 위쪽에 걸치는 "공개 예정" 딱지
-function Ui.soon(button: GuiObject)
+-- 단추 위쪽에 걸치는 딱지
+function Ui.badge(button: GuiObject, words: string): TextLabel
 	local badge = Ui.text(button, {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, -9), Size = UDim2.fromOffset(84, 20), Text = "공개 예정", TextSize = 13,
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, -9), Size = UDim2.fromOffset(84, 20), Text = words, TextSize = 13,
 		BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(240, 88, 165), TextColor3 = Color3.new(1, 1, 1),
 	})
 	Ui.round(badge, 7)
+	return badge
+end
+function Ui.soon(button: GuiObject)
+	Ui.badge(button, "공개 예정")
 end
 
 -- 화면 크기에 맞춰 묶음별로 키우거나 줄입니다. 휴대폰은 글씨가 너무 작아지지 않게 덜 줄입니다

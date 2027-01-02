@@ -56,6 +56,7 @@ function Match.enter(player: Player, id: string, team: number)
 	player:SetAttribute("MatchTeam", team)
 	player:SetAttribute("MatchId", id)
 	Match.removeCharacter(player)
+	Profile.meet(player)
 end
 
 function Match.leave(player: Player)

@@ -96,6 +96,7 @@ local function publish(player: Player, profile)
 	player:SetAttribute("AwakeTrialOn", profile.awakeTrial == true)
 	player:SetAttribute("Pity", profile.data.pity)
 	player:SetAttribute("StarterOwned", profile.data.starter == true)
+	player:SetAttribute("Newbie", if profile.newbie then true else nil)
 	player:SetAttribute("Owned", HttpService:JSONEncode(list))
 	player:SetAttribute("Worn", HttpService:JSONEncode(worn(profile)))
 	player:SetAttribute("Adventure", HttpService:JSONEncode(profile.data.adventure))
@@ -211,6 +212,8 @@ function Profile.load(player: Player)
 		awakeTrialDay = 0,
 		pity = 0,
 		starter = false,
+		met = false, -- 대전이나 모험을 한 번이라도 해 봤는지
+		firstQuest = false, -- 첫 퀘스트 선물을 받았는지
 		gems = 0,
 		saveSeq = 0,
 		owned = {},
@@ -243,6 +246,11 @@ function Profile.load(player: Player)
 					data.owned = if type(saved.owned) == "table" then saved.owned else {}
 					data.equipped = if type(saved.equipped) == "table" then saved.equipped else {}
 					data.adventure = ensureAdventure(saved.adventure)
+					data.met = saved.met ~= false -- 이 기록이 생기기 전부터 하던 사람은 처음이 아닙니다
+					data.firstQuest = saved.firstQuest == true
+					for _, stats in data.adventure.classes do
+						data.firstQuest = data.firstQuest or stats.step > 1
+					end
 				end
 				break
 			elseif attempt < 3 then
@@ -258,6 +266,7 @@ function Profile.load(player: Player)
 		passes = {},
 		canSave = canSave,
 		dirty = false,
+		newbie = RunService:IsStudio() or (canSave and not data.met), -- 처음 온 사람 안내를 볼지. 스튜디오에서는 시험할 수 있게 늘 봅니다
 		limited = true,
 		trialItem = nil :: string?,
 		trialWorn = false, -- 이번 판에서 체험 스킨을 실제로 들었는지
@@ -318,6 +327,15 @@ local function change(player: Player, profile)
 	publish(player, profile)
 end
 
+-- 대전이나 모험을 시작했으니 이제 처음 온 사람이 아닙니다
+function Profile.meet(player: Player)
+	local profile = profiles[player]
+	if profile and (profile.newbie or not profile.data.met) then
+		profile.newbie, profile.data.met = false, true
+		change(player, profile)
+	end
+end
+
 function Profile.addGold(player: Player, amount: number)
 	local profile = profiles[player]
 	if profile and amount > 0 then
@@ -374,10 +392,11 @@ function Profile.buy(player: Player, id: any): (boolean, string?)
 		return false, "아직 판매 준비 중이에요"
 	end
 	if item.Gems then
-		if profile.data.gems < item.Gems then
-			return false, "보석이 " .. (item.Gems - profile.data.gems) .. "개 모자라요"
+		local price = Items.price(item, todayNumber())
+		if profile.data.gems < price then
+			return false, "보석이 " .. (price - profile.data.gems) .. "개 모자라요"
 		end
-		profile.data.gems -= item.Gems
+		profile.data.gems -= price
 		grantOwned(profile, item.Id)
 		if profile.trialItem == item.Id then
 			profile.trialItem = nil
@@ -394,6 +413,15 @@ function Profile.buy(player: Player, id: any): (boolean, string?)
 	wear(profile, item)
 	change(player, profile)
 	return true, item.Name .. " 구매 완료!"
+end
+
+-- 화면에 특가로 나온 물건을 삽니다. 그사이 날이 바뀌었으면 제값을 받지 않고 알려 줍니다
+function Profile.buyDeal(player: Player, id: any): (boolean, string?)
+	local item = type(id) == "string" and Items.ById[id]
+	if not item or not table.find(Items.deals(todayNumber()), item) then
+		return false, "오늘의 특가가 새로 바뀌었어요. 다시 골라 주세요"
+	end
+	return Profile.buy(player, id)
 end
 
 MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
@@ -737,11 +765,11 @@ function Profile.adventureInfo(player: Player, class: string)
 	return { level = AdventureConfig.levelOf(stats.exp), move = move or trial, awake = awake or trial }
 end
 
--- 이야기 퀘스트 하나를 끝냅니다. 보상을 주고 다음 퀘스트로 넘어갑니다
-function Profile.finishQuest(player: Player, class: string, quest)
+-- 이야기 퀘스트 하나를 끝냅니다. 보상을 주고 다음 퀘스트로 넘어갑니다. 첫 퀘스트였으면 선물로 준 보석 수를 돌려줍니다
+function Profile.finishQuest(player: Player, class: string, quest): number?
 	local profile = profiles[player]
 	if not profile then
-		return
+		return nil
 	end
 	local stats = profile.data.adventure.classes[class]
 	stats.step += 1
@@ -750,7 +778,14 @@ function Profile.finishQuest(player: Player, class: string, quest)
 	if quest.Final then
 		grantOwned(profile, "Aura_Master")
 	end
+	local gift = nil
+	if not profile.data.firstQuest then
+		profile.data.firstQuest = true
+		gift = Config.Economy.FirstQuestGems
+		profile.data.gems += gift
+	end
 	change(player, profile)
+	return gift
 end
 
 function Profile.toggleAwakeTrial(player: Player): (boolean, string)

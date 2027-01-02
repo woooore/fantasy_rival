@@ -5,6 +5,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Cosmetics = require(ReplicatedStorage.Shared.Cosmetics)
+local Items = require(ReplicatedStorage.Shared.Items)
 local Combat = require(script.Parent.Combat)
 local Profile = require(script.Parent.Profile)
 local Remotes = ReplicatedStorage.Remotes
@@ -119,7 +120,7 @@ local function write(part: BasePart, title: string, note: string?)
 	board.Parent = part
 end
 
-local function floating(part: BasePart, title: string, height: number)
+local function floating(part: BasePart, title: string, height: number, color: Color3?)
 	local board = Instance.new("BillboardGui")
 	board.Size = UDim2.fromScale(12, 2.6)
 	board.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
@@ -129,7 +130,7 @@ local function floating(part: BasePart, title: string, height: number)
 	label.Size = UDim2.fromScale(1, 1)
 	label.Font = Enum.Font.GothamBlack
 	label.TextScaled = true
-	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextColor3 = color or Color3.new(1, 1, 1)
 	label.TextStrokeTransparency = 0.3
 	label.Text = title
 	label.Parent = board
@@ -185,6 +186,7 @@ function Lobby.setup()
 	end
 	local counter = lobby:WaitForChild("ShopCounter") :: BasePart
 	floating(counter, "상점", 14)
+	floating(counter, "오늘만 최대 " .. Items.Deals.Rare .. "% 할인!", 16.8, Color3.fromRGB(255, 205, 80))
 	prompt(counter, "상점 열기", "Shop")
 	local crystal = lobby:WaitForChild("ClassCrystal") :: BasePart
 	floating(crystal, "직업 고르기", 4.5)

@@ -28,6 +28,7 @@ Config.PracticeDownTimeout = 60 -- 연습 중 쓰러진 채 방치 시 대기실
 Config.Economy = {
 	StartGold = 200,
 	DailyGift = 100,
+	FirstQuestGems = 80, -- 모험에서 첫 퀘스트를 끝냈을 때 한 번만 (오늘의 특가 희귀 스킨 하나 값)
 	-- Round: 라운드 승리마다, Win: 최종 승리, Finish: 지거나 비겨도 끝까지 했을 때
 	PVP = { Round = 10, Win = 60, Finish = 20 },
 	FFA = { Kill = 3, Rank = { 50, 30, 20 }, Finish = 10 }, -- 개인전: 처치마다, 1~3등, 나머지

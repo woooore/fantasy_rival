@@ -4,6 +4,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Cosmetics = require(ReplicatedStorage.Shared.Cosmetics)
@@ -30,6 +31,11 @@ local function decode(name: string): any
 		return HttpService:JSONDecode(player:GetAttribute(name) or "[]")
 	end)
 	return if ok and type(value) == "table" then value else {}
+end
+
+-- 지금 이 물건의 보석 가격과 오늘의 특가 할인율 (특가가 아니면 nil)
+local function gemPrice(item): (number, number?)
+	return Items.price(item, Workspace:GetServerTimeNow() // 86400)
 end
 
 ---------------------------------------------------------------- 마네킹
@@ -215,7 +221,8 @@ local function priceText(item): string
 	elseif item.Gold then
 		return item.Gold .. " 골드"
 	elseif item.Gems then
-		return "보석 " .. item.Gems .. "개"
+		local price, off = gemPrice(item)
+		return (if off then "🔥 특가 " else "") .. "보석 " .. price .. "개"
 	end
 	local price = Shop.robux(prices[item.Id] or item.Robux)
 	return if item.Pass == 0 and not RunService:IsStudio() then price .. " (준비 중)" else price
@@ -233,15 +240,31 @@ local function wearing(item): boolean
 	return (wornNow[Items.key(item)] or (item.Gold == 0 and item.Id)) == item.Id
 end
 
+-- 물건을 삽니다. 보석이 모자라면 보석 사기 창을 엽니다
+function Shop.buy(item)
+	local price, off = 0, nil
+	if item.Gems then
+		price, off = gemPrice(item)
+	end
+	if (player:GetAttribute("Gems") or 0) < price then
+		Shop.gems(price)
+	else
+		Remote:FireServer(if off then "BuyDeal" else "Buy", item.Id)
+	end
+end
+function Shop.owned(item): boolean
+	return item.Gold == 0 or table.find(decode("Owned"), item.Id) ~= nil
+end
+
 local action = button(frame, { Position = UDim2.fromOffset(28, 472), Size = UDim2.fromOffset(300, 50), TextSize = 20 }, function()
 	if not selected then
 		return
 	end
-	if not owns(selected, mineNow) and selected.Gems and (player:GetAttribute("Gems") or 0) < selected.Gems then
-		Shop.gems(selected.Gems)
-		return
+	if owns(selected, mineNow) then
+		Remote:FireServer("Equip", selected.Id)
+	else
+		Shop.buy(selected)
 	end
-	Remote:FireServer(if owns(selected, mineNow) then "Equip" else "Buy", selected.Id)
 end)
 local trialBtn = button(frame, { Position = UDim2.fromOffset(28, 528), Size = UDim2.fromOffset(300, 38), TextSize = 15, BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1) }, function()
 	if selected and selected.Slot == "Weapon" then
@@ -404,11 +427,7 @@ local offerBuy = button(offerFrame, { Position = UDim2.fromOffset(34, 286), Size
 		return
 	end
 	offerFrame.Visible = false
-	if offerItem.Gems and (player:GetAttribute("Gems") or 0) < offerItem.Gems then
-		Shop.gems(offerItem.Gems)
-	else
-		Remote:FireServer("Buy", offerItem.Id)
-	end
+	Shop.buy(offerItem)
 end)
 local offerStarter = button(offerFrame, {
 	Position = UDim2.fromOffset(34, 346), Size = UDim2.new(1, -68, 0, 44), TextSize = 16, BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1),
@@ -549,10 +568,10 @@ function Shop.update()
 		elseif selected.Effect then "공격 모션과 이펙트도 바뀌어요! (피해량은 같음)"
 		elseif selected.Slot == "Finisher" then "적을 쓰러뜨리는 순간 상대 화면에도 멋지게 터져요"
 		else "겉모습만 바뀌고 성능은 공정하게 같아요")
-	local afford = if selected.QuestReward then false elseif selected.Gold then gold >= selected.Gold elseif selected.Gems then gems >= selected.Gems else true
+	local afford = if selected.QuestReward then false elseif selected.Gold then gold >= selected.Gold elseif selected.Gems then gems >= gemPrice(selected) else true
 	action.Text = Ui.t(if on then (if selected.Slot == "Weapon" then "장착 중" else "벗기")
 		elseif has then "장착하기"
-		elseif selected.Gems and gems < selected.Gems then priceText(selected) .. " (보석 사기)"
+		elseif selected.Gems and not afford then priceText(selected) .. " (보석 사기)"
 		else priceText(selected))
 	action.BackgroundColor3 = if on then GREEN elseif has then PAPER elseif afford or selected.Gems then GOLD else LINE
 	action.TextColor3 = if has or afford or selected.Gems then INK else MUTED
