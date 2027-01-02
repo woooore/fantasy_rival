@@ -203,6 +203,10 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 		model:PivotTo(spot)
 		root.Anchored = player ~= nil
 		local f = Combat.newFighter(match, t, model, class, player, player and Profile.look(player, class))
+		if player then
+			local move, awake = Profile.skills(player, class)
+			Combat.learn(f, move, awake, true)
+		end
 		model:SetAttribute("Label", if player then player.DisplayName else "봇")
 		if not player then
 			table.insert(bots, Bot.new(f))

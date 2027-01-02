@@ -746,9 +746,13 @@ function Profile.storyChanged(player: Player)
 	end
 end
 
-local function unlocked(stats, class: string): (boolean, boolean)
-	local job = AdventureConfig.jobOf(class, stats.step)
-	return stats.boughtAwake or stats.move or job >= 1, stats.boughtAwake or stats.awake or job >= 2
+-- 대결과 연습에서 쓸 모험 기술. 저장된 기록을 읽기만 합니다. 하루 한 번 체험은 모험에서만 쓰여서 넣지 않습니다
+function Profile.skills(player: Player, class: string): (boolean, boolean)
+	local stats = Profile.story(player, class)
+	if not stats then
+		return false, false
+	end
+	return AdventureConfig.skills(class, stats)
 end
 
 function Profile.adventureInfo(player: Player, class: string)
@@ -757,7 +761,7 @@ function Profile.adventureInfo(player: Player, class: string)
 		return { level = 1, move = false, awake = false }
 	end
 	local stats = profile.data.adventure.classes[class]
-	local move, awake = unlocked(stats, class)
+	local move, awake = AdventureConfig.skills(class, stats)
 	local trial = profile.awakeTrial == true
 	if trial and not (move and awake) then
 		profile.awakeWorn = true
@@ -824,7 +828,7 @@ function Profile.buyInstantAwake(player: Player, class: any): (boolean, string)
 		return false, "잠시 후 다시 시도해 주세요"
 	end
 	local stats = profile.data.adventure.classes[class]
-	local move, awake = unlocked(stats, class)
+	local move, awake = AdventureConfig.skills(class, stats)
 	if move and awake then
 		return false, "이미 모든 모험 스킬이 열려 있어요"
 	end
@@ -835,7 +839,7 @@ function Profile.buyInstantAwake(player: Player, class: any): (boolean, string)
 	profile.data.gems -= cost
 	stats.boughtAwake = true
 	change(player, profile)
-	return true, Config.Classes[class].Name .. "의 모험 기술 두 개를 모두 배웠어요! 다음에 마을에 들어갈 때부터 쓸 수 있어요"
+	return true, Config.Classes[class].Name .. "의 모험 기술 두 개를 모두 배웠어요! 다음 모험이나 대결부터 쓸 수 있어요"
 end
 
 function Profile.spendRevive(player: Player, useGems: boolean): (boolean, string?)

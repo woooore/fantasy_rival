@@ -427,7 +427,7 @@ function Adventure.answer(player: Player)
 			Combat.learn(s.me, info.move, info.awake)
 			local cfg = AdventureConfig.Classes[s.class]
 			s.announce("전직! " .. cfg.Jobs[quest.Job], 5)
-			toast(s, "새 기술을 배웠어요: " .. (if quest.Job == 1 then cfg.Move.Name .. " (F)" else cfg.Awake.Name))
+			toast(s, "대결에서도 쓸 새 기술을 배웠어요: " .. (if quest.Job == 1 then cfg.Move.Name .. " (F)" else cfg.Awake.Name))
 		elseif quest.Final then
 			s.announce("1장 끝! 다음 이야기는 준비 중이에요", 6)
 			toast(s, "명예 오라 '모험 정복자의 빛'을 받았어요. 옷장에서 입을 수 있어요")

@@ -1,9 +1,11 @@
 -- 대기실 메뉴: 모드 선택(과녁 연습·봇전·대결·모험), 직업 선택, 상점, 하루 1판 무료 스킨 체험 배너, 공용 대기열 합류
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local AdventureConfig = require(ReplicatedStorage.Shared.AdventureConfig)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Items = require(ReplicatedStorage.Shared.Items)
 local Adventure = require(script.Parent.AdventurePanel)
@@ -140,7 +142,7 @@ button(publicBar, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -
 end)
 
 ---------------------------------------------------------------- 직업 카드 (대기실, 라운드 사이에 공용)
-local classPanel = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(780, 440), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, gui)
+local classPanel = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(780, 474), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, gui)
 round(classPanel, 16)
 Ui.panel(classPanel)
 local classTitle = text(classPanel, { Position = UDim2.fromOffset(28, 16), Size = UDim2.fromOffset(724, 40), TextSize = 27, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = LEFT, TextTruncate = Enum.TextTruncate.AtEnd })
@@ -170,6 +172,25 @@ for i, id in Config.PracticeOrder do
 end
 local classNote = text(classPanel, { Position = UDim2.fromOffset(28, 140), Size = UDim2.fromOffset(724, 26), TextSize = 17, Font = Enum.Font.GothamMedium, TextColor3 = MUTED, TextXAlignment = LEFT })
 local describe = SkillInfo.new(classPanel, 28, 176, 350, 2, 374, 88, 18)
+-- 모험에서 배운 기술. 대결에서도 쓸 수 있다는 것을 직업을 고를 때 알려 줍니다
+local skillNote = text(classPanel, { Position = UDim2.fromOffset(28, 356), Size = UDim2.fromOffset(724, 28), TextSize = 17, TextXAlignment = LEFT })
+local function paintSkills()
+	local ok, saved = pcall(function()
+		return HttpService:JSONDecode(player:GetAttribute("Adventure") or "{}")
+	end)
+	local stats = ok and type(saved) == "table" and saved.classes and saved.classes[picked]
+	local move, awake = false, false
+	if stats then
+		move, awake = AdventureConfig.skills(picked, stats)
+	end
+	local info = AdventureConfig.Classes[picked]
+	skillNote.Visible = info ~= nil -- 해적은 아직 모험 이야기가 없습니다
+	skillNote.TextColor3 = if move or awake then GOLD else MUTED
+	skillNote.Text = Ui.t(if move and awake then "모험 기술: " .. info.Move.Name .. " (F), " .. info.Awake.Name
+		elseif move then "모험 기술: " .. info.Move.Name .. " (F)"
+		elseif awake then "모험 기술: " .. info.Awake.Name
+		else "🔒 모험에서 전직하면 대결에서도 쓰는 새 기술을 배워요")
+end
 local function paint()
 	for id, item in classButtons do
 		item.BackgroundColor3 = if id == picked then GOLD else CARD
@@ -177,6 +198,7 @@ local function paint()
 	end
 	classNote.Text = Ui.t("체력 " .. Config.Classes[picked].Health .. "  ·  " .. Config.Classes[picked].Desc)
 	describe(picked)
+	paintSkills()
 end
 
 -- 전사는 오늘의 참치 체험이 남아 있으면 참치를 먼저 권합니다
@@ -187,7 +209,7 @@ end
 
 -- 직업 선택 중 바로 누를 수 있는 하루 1판 유료 스킨 무료 체험 버튼
 local trialBanner = button(classPanel, {
-	Position = UDim2.fromOffset(28, 360), Size = UDim2.fromOffset(500, 60),
+	Position = UDim2.fromOffset(28, 394), Size = UDim2.fromOffset(500, 60),
 	TextSize = 16, TextWrapped = true, BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1),
 }, function()
 	local rec = recommended()
@@ -196,7 +218,7 @@ local trialBanner = button(classPanel, {
 	end
 end)
 
-local startButton = button(classPanel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -28, 0, 360), Size = UDim2.fromOffset(212, 60), Text = "확인", TextSize = 24 }, function()
+local startButton = button(classPanel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -28, 0, 394), Size = UDim2.fromOffset(212, 60), Text = "확인", TextSize = 24 }, function()
 	Remote:FireServer("Pick", picked)
 	show(nil)
 end)
@@ -213,7 +235,7 @@ function Menu.dress()
 	end
 end
 -- 경기 중에는 직업을 고르던 자리에 옷장 단추가 나옵니다
-local dressButton = button(classPanel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -28, 0, 360), Size = UDim2.fromOffset(212, 60), Text = "옷 갈아입기", TextSize = 22, BackgroundColor3 = Color3.fromRGB(130, 88, 215), TextColor3 = Color3.new(1, 1, 1) }, Menu.dress)
+local dressButton = button(classPanel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -28, 0, 394), Size = UDim2.fromOffset(212, 60), Text = "옷 갈아입기", TextSize = 22, BackgroundColor3 = Color3.fromRGB(130, 88, 215), TextColor3 = Color3.new(1, 1, 1) }, Menu.dress)
 
 Shop.close = function()
 	if dressing then

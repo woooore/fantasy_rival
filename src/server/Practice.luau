@@ -144,6 +144,8 @@ local function spawnPlayer(s)
 	model:PivotTo(s.arena.model.Spawn1.CFrame * CFrame.new(0, 3.2, 0))
 	root.Anchored = true -- 상대가 나올 때까지 고정
 	local f = Combat.newFighter(s.match, 1, model, class, s.player, Profile.look(s.player, class))
+	local move, awake = Profile.skills(s.player, class)
+	Combat.learn(f, move, awake, true) -- 대결과 같은 세기로 미리 써 봅니다
 	model:SetAttribute("Label", s.player.DisplayName)
 	return f
 end

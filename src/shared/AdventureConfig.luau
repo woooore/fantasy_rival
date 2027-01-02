@@ -89,8 +89,11 @@ AdventureConfig.Classes = {
 	Warrior = {
 		Story = "마을을 지키던 기사단은 하루아침에 무너졌다. 늙은 기사 바르칸은 그날의 이야기를 아무에게도 하지 않는다.",
 		Jobs = { "기사", "성기사" },
-		Move = { Name = "영웅의 도약", Cooldown = 6, Desc = "높이 뛰어올라 내려찍어요. 주변 적에게 28 피해와 기절을 줘요." },
-		Awake = { Name = "검기 폭발", Desc = "세 번째 베기마다 검기가 날아가고, 적을 쓰러뜨리면 체력을 18 회복해요." },
+		Move = { Name = "영웅의 도약", Cooldown = 6, Damage = 28, Stun = 0.8,
+			Duel = { Cooldown = 14, Damage = 10, Stun = 0.3 },
+			Desc = "높이 뛰어올라 내려찍어요. 주변 적에게 28 피해와 기절을 줘요." },
+		Awake = { Name = "검기 폭발", Heal = 18, Wave = 22, Duel = { Heal = 9, Wave = 8 },
+			Desc = "세 번째 베기마다 검기가 날아가고, 적을 쓰러뜨리면 체력을 18 회복해요." },
 		Quests = {
 			{ Title = "빈속으로는 칼도 못 든다", Npc = "Warrior", Back = "Fisher", Gold = 40,
 				Say = { "검을 배우고 싶다고? 팔이 그렇게 가늘어서야 칼도 못 들겠군.", "서쪽 은빛 호수로 가서 물고기 5마리를 잡아라. 물속에서 휘두르는 칼이 진짜 힘을 길러 준다.", "잡은 물고기는 낚시꾼 물결에게 갖다줘라. 신세 진 게 좀 있어서 말이지." },
@@ -130,8 +133,11 @@ AdventureConfig.Classes = {
 	Archer = {
 		Story = "영새가 노래하면 화살은 빗나가지 않는다고 한다. 그런데 요즘 절벽에서 영새의 노래가 들리지 않는다.",
 		Jobs = { "명사수", "바람의 사수" },
-		Move = { Name = "질풍 도약", Cooldown = 4.5, Desc = "움직이는 쪽으로 공중을 뛰고, 2.5초 동안 빨라져요." },
-		Awake = { Name = "삼연사", Desc = "활을 쏘면 양옆으로 화살이 두 발 더 나가고, 적을 쓰러뜨리면 체력을 12 회복해요." },
+		Move = { Name = "질풍 도약", Cooldown = 4.5, Haste = 2.5,
+			Duel = { Cooldown = 12, Haste = 1.5 },
+			Desc = "움직이는 쪽으로 공중을 뛰고, 2.5초 동안 빨라져요." },
+		Awake = { Name = "삼연사", Heal = 12, Side = 0.65, Duel = { Heal = 6, Side = 0.35 },
+			Desc = "활을 쏘면 양옆으로 화살이 두 발 더 나가고, 적을 쓰러뜨리면 체력을 12 회복해요." },
 		Quests = {
 			{ Title = "움직이는 과녁", Npc = "Archer", Gold = 40,
 				Say = { "활을 잡아 봤구나? 그런데 과녁은 안 움직이잖아. 진짜는 달라.", "남쪽 말랑 들판에 슬라임이 통통 튀어 다녀. 활쏘기로 5마리를 맞혀서 쓰러뜨려 봐." },
@@ -168,8 +174,11 @@ AdventureConfig.Classes = {
 	Rogue = {
 		Story = "까마귀는 원래 산적이었다. 어느 날 밤 혼자 소굴을 빠져나왔고, 그 이유를 아는 사람은 아무도 없다.",
 		Jobs = { "암살자", "그림자 군주" },
-		Move = { Name = "그림자 밟기", Cooldown = 5, Desc = "가까운 적의 등 뒤로 순간이동하고, 단검과 표창을 바로 다시 던질 수 있어요." },
-		Awake = { Name = "연쇄 칼날", Desc = "맞은 적 옆의 적에게도 칼날이 튀고, 적을 쓰러뜨리면 체력을 12 회복해요." },
+		Move = { Name = "그림자 밟기", Cooldown = 5, Range = 48,
+			Duel = { Cooldown = 14, Range = 28 },
+			Desc = "가까운 적의 등 뒤로 순간이동하고, 단검과 표창을 바로 다시 던질 수 있어요." },
+		Awake = { Name = "연쇄 칼날", Heal = 12, Chain = 7, Duel = { Heal = 6, Chain = 4 },
+			Desc = "맞은 적 옆의 적에게도 칼날이 튀고, 적을 쓰러뜨리면 체력을 12 회복해요." },
 		Quests = {
 			{ Title = "주인 찾아 주기", Npc = "Rogue", Gold = 40,
 				Say = { "도적이 되고 싶다고? 그럼 훔치는 것부터… 라고 할 줄 알았지?", "난 이제 돌려주는 쪽이야. 산적들이 도망치다 남쪽 말랑 들판에 동전 주머니를 흘렸어.", "5개 전부 주워 와. 슬라임이 삼키기 전에 빨리!" },
@@ -209,8 +218,11 @@ AdventureConfig.Classes = {
 	Mage = {
 		Story = "마법사의 탑에는 열리지 않는 방이 하나 있다. 오르벤은 그 문 앞을 지날 때마다 걸음을 멈춘다.",
 		Jobs = { "원소술사", "대마법사" },
-		Move = { Name = "서리 점멸", Cooldown = 4.5, Desc = "앞으로 순간이동하면서 주변 적을 얼려 느리게 만들어요." },
-		Awake = { Name = "삼중 마법", Desc = "화염구 폭발이 커지고 얼음 덩어리가 세 갈래로 나가요. 적을 쓰러뜨리면 체력을 12 회복해요." },
+		Move = { Name = "서리 점멸", Cooldown = 4.5, Distance = 26, Damage = 15, SlowMul = 0.5, SlowTime = 2.5,
+			Duel = { Cooldown = 14, Distance = 18, Damage = 8, SlowMul = 0.6, SlowTime = 1.2 },
+			Desc = "앞으로 순간이동하면서 주변 적을 얼려 느리게 만들어요." },
+		Awake = { Name = "삼중 마법", Heal = 12, Side = 0.65, Wide = 1.4, Duel = { Heal = 6, Side = 0.35, Wide = 1.2 },
+			Desc = "화염구 폭발이 커지고 얼음 덩어리가 세 갈래로 나가요. 적을 쓰러뜨리면 체력을 12 회복해요." },
 		Quests = {
 			{ Title = "폭발하지 않게", Npc = "Mage", Gold = 40,
 				Say = { "어서 와! 마침 조수가 필요했어. 지난번 조수는… 아니, 아무것도 아니야.", "남쪽 말랑 들판의 슬라임을 화염구로 5마리 녹여 와. 불 조절 연습이야. 태우지 말고 녹여!" },
@@ -270,6 +282,16 @@ function AdventureConfig.jobOf(class: string, step: number): number
 		end
 	end
 	return job
+end
+
+-- 저장된 기록(stats)으로 배운 기술이 있는지: 1차 기술(Move), 2차 기술(Awake). 모험과 대결, 화면이 모두 이것으로 확인합니다
+-- move와 awake는 웨이브 방식일 때 연 기술, boughtAwake는 보석으로 산 기술입니다
+function AdventureConfig.skills(class: string, stats: any): (boolean, boolean)
+	if not AdventureConfig.Classes[class] then
+		return false, false -- 아직 이야기가 없는 직업 (해적)
+	end
+	local job = AdventureConfig.jobOf(class, stats.step)
+	return stats.boughtAwake == true or stats.move == true or job >= 1, stats.boughtAwake == true or stats.awake == true or job >= 2
 end
 
 -- 전직한 이름. 아직이면 nil

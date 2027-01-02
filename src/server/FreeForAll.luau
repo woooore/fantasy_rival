@@ -102,6 +102,10 @@ local function spawn(s, e)
 			model:WaitForChild("HumanoidRootPart")
 			model:PivotTo(pickSpot(s))
 			local f = Combat.newFighter(s.match, e.team, model, class, e.player, e.player and Profile.look(e.player, class))
+			if e.player then
+				local move, awake = Profile.skills(e.player, class)
+				Combat.learn(f, move, awake, true)
+			end
 			model:SetAttribute("Label", e.name)
 			e.f = f
 			if s.match.live then

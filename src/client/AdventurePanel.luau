@@ -122,7 +122,7 @@ local function skillCard(x: number)
 	}
 end
 local moveCard, awakeCard = skillCard(28), skillCard(386)
-text(pages.Skills, { Position = UDim2.fromOffset(28, 306), Size = UDim2.fromOffset(704, 26), Text = "모험의 기술과 레벨은 플레이어와의 대결에는 쓰이지 않아요", TextSize = 15, TextColor3 = MUTED })
+text(pages.Skills, { Position = UDim2.fromOffset(28, 306), Size = UDim2.fromOffset(704, 26), Text = "배운 기술은 대결에서도 쓸 수 있어요 (조금 약하게). 레벨은 모험에서만 쓰여요", TextSize = 15, TextColor3 = MUTED })
 toPage("Skills", 28, 120, "이전", "Start")
 local trialButton = button(pages.Skills, {
 	Position = UDim2.fromOffset(160, BOTTOM), Size = UDim2.fromOffset(280, 64), TextSize = 17, TextWrapped = true, BackgroundColor3 = PINK, TextColor3 = Color3.new(1, 1, 1),
@@ -204,8 +204,7 @@ function Panel.update(visible: boolean, inMatch: boolean, isDown: boolean, curre
 	story.Text = Ui.t(cfg.Story)
 
 	local trialOn = player:GetAttribute("AwakeTrialOn") == true
-	local hasMove = stats.boughtAwake or stats.move or job >= 1
-	local hasAwake = stats.boughtAwake or stats.awake or job >= 2
+	local hasMove, hasAwake = AdventureConfig.skills(pickedClass, stats)
 	for i, card in { moveCard, awakeCard } do
 		local skill = if i == 1 then cfg.Move else cfg.Awake
 		local has = if i == 1 then hasMove else hasAwake
