@@ -477,8 +477,9 @@ local function hitTarget(shot, target, from: Vector3, head: boolean)
 end
 
 -- 날아가는 것 전부 (화살, 표창, 단검, 화염구, 얼음 덩어리, 검기, 총알, 갈고리). 바로 앞에서 맞으면 돌려주는 것이 없습니다
+-- origin을 주면 몸이 아니라 그 자리에서 나갑니다 (하늘에서 떨어지는 포탄)
 local function shoot(f, aim: Vector3, info): any?
-	local origin = f.root.Position + Vector3.new(0, 1.5, 0)
+	local origin = info.origin or f.root.Position + Vector3.new(0, 1.5, 0)
 	local delta = aim - origin
 	local dir = if delta.Magnitude > 0.5 then delta.Unit else f.root.CFrame.LookVector
 	nextArrowId += 1
@@ -492,7 +493,7 @@ local function shoot(f, aim: Vector3, info): any?
 	for _, target in f.match.fighters do
 		if target.team ~= f.team and Combat.isAlive(target) then
 			local offset = target.root.Position - f.root.Position
-			if offset.Magnitude < 3 and offset:Dot(dir) > 0 then
+			if not info.origin and offset.Magnitude < 3 and offset:Dot(dir) > 0 then
 				hitTarget(shot, target, origin, false)
 				explode(shot, target.root.Position, target)
 				fx(f, "ArrowEnd", shot.id, target.root.Position, true)
@@ -881,8 +882,10 @@ handlers.Gun = {
 		restAtLeast(f, "Secondary", slot.SwordRest)
 		f.busyUntil = now() + 0.1
 		fx(f, "Swing", f.model, "Gun", 0.35)
+		local boom = if empty and f.adventure then f.adventure.awake else nil -- 2차 전직: 여섯 번째 총알은 터집니다
 		shoot(f, aim, {
 			name = slot.Name, kind = "Bullet", gravity = 0, speed = slot.Speed, amount = slot.Damage, headMul = slot.HeadMul, vanish = true,
+			splash = boom and boom.Boom, splashRadius = boom and boom.Wide,
 		})
 	end,
 }
@@ -1058,6 +1061,28 @@ local function tryAdventureMove(f): boolean
 				end
 			end
 		end
+	elseif f.class == "Pirate" then
+		-- 조준한 곳에 빨간 표시가 뜨고, 잠시 뒤 하늘에서 포탄이 떨어집니다. 지붕이 있으면 지붕에서 터집니다
+		local from = f.root.Position + Vector3.new(0, 1.5, 0)
+		local offset = currentAim(f) - from
+		local spot = from + (if offset.Magnitude > moveCfg.Range then offset.Unit * moveCfg.Range else offset)
+		local path = spot - from
+		local wall = if path.Magnitude > 0.1 then Workspace:Raycast(from, path, mapParams) else nil
+		if wall then
+			spot = wall.Position + wall.Normal * 0.5
+		end
+		local ground = Workspace:Raycast(spot + Vector3.new(0, 0.5, 0), Vector3.new(0, -60, 0), mapParams)
+		if ground then
+			spot = ground.Position
+		end
+		fx(f, "Swing", f.model, "Cast", 0.45)
+		fx(f, "Mark", spot, moveCfg.Radius, moveCfg.Delay + 0.5)
+		after(f, moveCfg.Delay, function()
+			shoot(f, spot, {
+				name = moveName, kind = "Cannonball", gravity = 0, speed = 90, amount = moveCfg.Damage, radius = 1.4,
+				splash = moveCfg.Damage, splashRadius = moveCfg.Radius, origin = spot + Vector3.new(0, 45, 0),
+			})
+		end)
 	end
 	return true
 end

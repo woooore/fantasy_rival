@@ -1,4 +1,7 @@
 -- 밸런스 수치는 전부 여기에 있습니다. 숫자만 바꾸면 게임에 바로 반영됩니다.
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
 local Config = {}
 
 Config.Match = {
@@ -44,10 +47,9 @@ Config.Slots = { "Primary", "Secondary", "Skill1", "Skill2" }
 Config.Speed = { Warrior = 21.6, Archer = 19.8, Rogue = 19.8, Mage = 19.8, Pirate = 19.8 }
 Config.LobbySpeed = 24 -- 대기실에서 걷는 속도
 
-Config.Order = { "Warrior", "Archer", "Rogue", "Mage" }
--- 봇전과 과녁 연습에서 고를 수 있는 직업. 아래 Classes에 Soon = true인 직업은 "공개 예정"이라 여기에만 나옵니다
--- 정식으로 열 때는 Soon을 지우고 Config.Order에 넣습니다. AdventureConfig.Classes에 그 직업의 이야기도 있어야 합니다
-Config.PracticeOrder = { "Warrior", "Archer", "Rogue", "Mage", "Pirate" }
+Config.Order = { "Warrior", "Archer", "Rogue", "Mage", "Pirate" }
+-- 아래 Classes에 OpensAt(공개 시각)이 있는 직업은 그때까지 "공개 예정"이라 봇전과 과녁 연습에서만 고를 수 있습니다
+-- 시각이 되면 게임을 다시 올리지 않아도 대결과 모험에 저절로 열립니다 (Config.isSoon)
 
 Config.Classes = {
 	Warrior = {
@@ -157,7 +159,7 @@ Config.Classes = {
 		},
 	},
 	Pirate = {
-		Soon = true, -- 공개 예정: 플레이어와의 대결과 모험에서는 고를 수 없습니다
+		OpensAt = 1798974000, -- 2027년 1월 3일 저녁 8시 (한국 시간). 1970년부터 센 초. 스튜디오에서는 시험할 수 있게 늘 열려 있습니다
 		Name = "해적",
 		Desc = "리볼버와 해적칼. 밧줄로 날아다니고 갈고리로 끌어옵니다.",
 		Color = Color3.fromRGB(190, 60, 60),
@@ -189,6 +191,30 @@ Config.Classes = {
 		},
 	},
 }
+
+-- 공개될 때까지 남은 초. 이미 열렸으면 0
+function Config.opensIn(class: string): number
+	local at = Config.Classes[class].OpensAt
+	if not at or RunService:IsStudio() then
+		return 0
+	end
+	return math.max(0, at - Workspace:GetServerTimeNow())
+end
+
+function Config.isSoon(class: string): boolean
+	return Config.opensIn(class) > 0
+end
+
+-- 지금 대결과 모험에서 고를 수 있는 직업들
+function Config.openClasses(): { string }
+	local list = {}
+	for _, id in Config.Order do
+		if not Config.isSoon(id) then
+			table.insert(list, id)
+		end
+	end
+	return list
+end
 
 Config.ArrowGravity = 18
 Config.ArrowLife = 2.5

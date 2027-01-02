@@ -172,7 +172,7 @@ local function placeVillagers(s)
 end
 
 -- 세워 놓은 뒤에 실제 발바닥과 바닥을 재서, 묻히거나 떠 있으면 딱 맞게 옮깁니다
-local function plantVillagers(s)
+local function plantVillagers(s, slack: number)
 	for _, npc in s.npcs do
 		local foot = math.huge
 		for _, name in { "LeftFoot", "RightFoot" } do
@@ -185,7 +185,7 @@ local function plantVillagers(s)
 		local hit = Workspace:Raycast(at + Vector3.new(0, 5, 0), Vector3.new(0, -20, 0), Combat.mapParams)
 		if hit and foot < math.huge then
 			local gap = hit.Position.Y - foot
-			if math.abs(gap) > 0.05 and math.abs(gap) < 6 then
+			if math.abs(gap) > slack and math.abs(gap) < 6 then
 				npc.model:PivotTo(npc.model:GetPivot() + Vector3.new(0, gap, 0))
 				npc.position += Vector3.new(0, gap, 0)
 			end
@@ -542,11 +542,19 @@ local function spawnFoe(s, kind: string, at)
 				return
 			end
 			model.Parent = Workspace
-			model:PivotTo(CFrame.new(world(s, at) + Vector3.new(0, 3.6 * (info.Scale or 1), 0)))
+			model:PivotTo(CFrame.new(onGround(s, at) + Vector3.new(0, 3.6 * (info.Scale or 1), 0)))
 			local f = Combat.newFighter(s.match, 2, model, class, nil, info.Look, { hpMul = info.Health, dmgMul = info.Damage, boss = info.Boss })
 			f.kind = kind
 			if info.Scale then
 				model:ScaleTo(info.Scale) -- 무기와 장식을 붙인 뒤에 키워야 함께 커집니다
+				-- 다리 길이를 직접 재서 서 있는 높이를 맞춥니다. 커진 보스의 발이 땅에 묻히거나 뜨지 않게
+				local foot = model:FindFirstChild("LeftFoot") :: BasePart?
+				if foot then
+					local hip = (f.root.Position.Y - f.root.Size.Y / 2) - (foot.Position.Y - foot.Size.Y / 2)
+					if hip > info.Scale and hip < info.Scale * 3.5 then
+						f.hum.HipHeight = hip
+					end
+				end
 			end
 			model:SetAttribute("Label", info.Name)
 			local bot = Bot.new(f, info.Level)
@@ -615,6 +623,8 @@ local function stepFoes(s)
 				removeFoe(s, i)
 				s.foeAt = os.clock() + 4
 			end
+		elseif foe.bot.f.root.Position.Y < foe.bot.home.Y - 12 then
+			removeFoe(s, i) -- 땅 밑으로 떨어졌으면 치우고 다시 부릅니다
 		elseif flatDistance(here, foe.bot.home) > 130 or (foe.kind ~= wanted and flatDistance(here, foe.bot.home) > 70) then
 			removeFoe(s, i) -- 멀리 떠났으면 치웁니다. 돌아오면 다시 나옵니다
 		end
@@ -720,14 +730,14 @@ local function run(s)
 	if gone(s) then
 		return
 	end
-	plantVillagers(s)
+	plantVillagers(s, 0.05)
 	swapHero(s, homeSpot(s))
 	s.fought = true
 	s.match.live = true
 	state:SetAttribute("Phase", "Fight")
 	refresh(s)
 	s.announce("달빛 마을", 3)
-	local slowAt = 0
+	local slowAt, plantAt = 0, 0
 	while not gone(s) do
 		if s.change then
 			-- 직업을 바꾸면 그 직업의 이야기를 이어서 합니다
@@ -775,6 +785,10 @@ local function run(s)
 			state:SetAttribute("GuideName", name)
 			state:SetAttribute("Guide", at)
 		end
+		if t >= plantAt then
+			plantAt = t + 5
+			plantVillagers(s, 0.25) -- 땅이 늦게 만들어지거나 바뀌어도 마을 사람이 묻히지 않게 가끔 다시 잽니다
+		end
 		s.lastHealth = me.hum.Health
 		RunService.Heartbeat:Wait()
 	end
@@ -783,7 +797,7 @@ end
 ---------------------------------------------------------------- 바깥에서 부르는 함수
 function Adventure.start(player: Player, options: any): boolean
 	local class = type(options) == "table" and options.class
-	if type(class) == "string" and table.find(Config.Order, class) then
+	if type(class) == "string" and table.find(Config.Order, class) and not Config.isSoon(class) then
 		Lobby.picks[player] = class
 	end
 	local existing = sessions[player]

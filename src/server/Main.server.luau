@@ -37,7 +37,7 @@ end
 local actions = {}
 
 function actions.Pick(player: Player, class: any)
-	if type(class) == "string" and table.find(Config.Order, class) and Lobby.picks[player] ~= class then
+	if type(class) == "string" and table.find(Config.Order, class) and not Config.isSoon(class) and Lobby.picks[player] ~= class then
 		Lobby.picks[player] = class
 		Lobby.showWeapon(player)
 	end
@@ -103,7 +103,7 @@ end
 
 function actions.Trial(player: Player, itemId: any)
 	local ok, text, itemClass = Profile.startTrial(player, itemId, Lobby.picks[player])
-	if ok and itemClass and table.find(Config.Order, itemClass) then
+	if ok and itemClass and not Config.isSoon(itemClass) then
 		Lobby.picks[player] = itemClass
 		Lobby.showWeapon(player)
 	end
@@ -310,6 +310,20 @@ RunService.Heartbeat:Connect(function(dt)
 	Combat.step(dt)
 	Match.step()
 end)
+
+-- 공개 시각이 되면 서버에 있는 모두에게 알립니다
+for _, id in Config.Order do
+	if Config.isSoon(id) then
+		task.spawn(function()
+			while Config.isSoon(id) do
+				task.wait(math.min(10, Config.opensIn(id) + 0.1))
+			end
+			for _, player in Players:GetPlayers() do
+				toast(player, "🏴‍☠️ 새 직업 " .. Config.Classes[id].Name .. " 공개! 이제 대결과 모험에서도 고를 수 있어요")
+			end
+		end)
+	end
+end
 
 while true do
 	task.wait(0.3)

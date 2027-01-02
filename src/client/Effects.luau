@@ -317,6 +317,7 @@ local SHOTS = {
 	Fireball = { Color3.fromRGB(255, 130, 50), Vector3.new(1.6, 1.6, 1.6) },
 	Bullet = { Color3.fromRGB(255, 225, 130), Vector3.new(0.2, 0.2, 3) },
 	Hook = { Color3.fromRGB(175, 180, 195), Vector3.new(0.34, 0.34, 1.9) },
+	Cannonball = { Color3.fromRGB(45, 45, 52), Vector3.new(2.8, 2.8, 2.8) },
 }
 
 -- 갈고리 발 세 개. 끝이 뒤로 휘어 있습니다
@@ -369,8 +370,8 @@ end
 
 local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: string, gravity: number, effect: string?, shotForm: string?)
 	local color, size = (SHOTS[kind] or SHOTS.Arrow)[1], (SHOTS[kind] or SHOTS.Arrow)[2]
-	-- 얼음 덩어리와 폭탄 화살은 알아보기 쉽게 원래 모습을 지킵니다
-	local plain = kind == "Bomb" or kind == "IceBall"
+	-- 얼음 덩어리, 폭탄 화살, 갈고리, 포탄은 알아보기 쉽게 원래 모습을 지킵니다
+	local plain = kind == "Bomb" or kind == "IceBall" or kind == "Hook" or kind == "Cannonball"
 	local custom = if not plain then shotForm else nil
 	local skin = if not plain then ShotSkins.get(effect) else nil
 	if skin then
@@ -401,13 +402,16 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 		local palette = { Color3.fromRGB(255, 70, 70), Color3.fromRGB(255, 215, 65), Color3.fromRGB(70, 235, 110) }
 		color = palette[(id % 3) + 1]
 		size = Vector3.new(1.6, 1.6, 1.6)
+	elseif custom == "Banana" then
+		color = Color3.fromRGB(255, 220, 70)
+		size = Vector3.new(0.5, 0.5, 1.7)
 	elseif kind == "Wave" then
 		color = Color3.fromRGB(255, 200, 85)
 		size = Vector3.new(4.2, 0.35, 1.4)
 	end
 
 	local shaft = effectPart(size, CFrame.lookAt(origin, origin + velocity), color)
-	local width = if kind == "Fireball" then 0.7 elseif kind == "Shuriken" then 0.55 elseif kind == "Dagger" then 0.3 elseif kind == "IceBall" then 1.2 elseif kind == "Bomb" then 0.4 else 0.12
+	local width = if kind == "Fireball" then 0.7 elseif kind == "Shuriken" then 0.55 elseif kind == "Dagger" then 0.3 elseif kind == "IceBall" then 1.2 elseif kind == "Bomb" then 0.4 elseif kind == "Cannonball" then 1.2 else 0.12
 	local extra: Part? = nil
 	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 	a0.Position, a1.Position = Vector3.new(0, width, size.Z * 0.4), Vector3.new(0, -width, size.Z * 0.4)
@@ -453,6 +457,11 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 		shaft.Shape = Enum.PartType.Ball
 		extra = effectPart(Vector3.new(0.45, 2.1, 2.1), shaft.CFrame, Color3.fromRGB(255, 125, 195))
 		extra.Parent = shaft
+	elseif custom == "Banana" then
+		shaft.Material = Enum.Material.SmoothPlastic
+		extra = effectPart(Vector3.new(0.28, 0.28, 2.1), shaft.CFrame, Color3.fromRGB(110, 80, 40))
+		extra.Material = Enum.Material.SmoothPlastic
+		extra.Parent = shaft
 	elseif custom == "Signal" then
 		shaft.Shape = Enum.PartType.Ball
 		local light = Instance.new("PointLight")
@@ -482,6 +491,9 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 		light.Range = 14
 		light.Brightness = 2.5
 		light.Parent = shaft
+	elseif kind == "Cannonball" then
+		shaft.Shape = Enum.PartType.Ball
+		shaft.Material = Enum.Material.Metal
 	elseif kind == "Fireball" then
 		shaft.Shape = Enum.PartType.Ball
 		local light = Instance.new("PointLight")
@@ -764,6 +776,17 @@ function handlers.ArrowEnd(id: number, position: Vector3, vanish: boolean)
 			arrow.extra.CFrame = arrow.part.CFrame * CFrame.new(0, 0, if arrow.dagger then 1.4 else 0)
 		end
 		Debris:AddItem(arrow.part, 4)
+	end
+end
+
+-- 포탄이 떨어질 자리. 시간이 갈수록 안쪽 원이 차오릅니다
+function handlers.Mark(position: Vector3, radius: number, seconds: number)
+	for i, from in { radius * 2, 1 } do
+		local ring = effectPart(Vector3.new(0.3, from, from), CFrame.new(position + Vector3.new(0, 0.15 + i * 0.05, 0)) * CFrame.Angles(0, 0, rad(90)), Color3.fromRGB(255, 70, 50))
+		ring.Shape = Enum.PartType.Cylinder
+		ring.Transparency = if i == 1 then 0.75 else 0.5
+		TweenService:Create(ring, TweenInfo.new(seconds, Enum.EasingStyle.Linear), { Size = Vector3.new(0.3, radius * 2, radius * 2) }):Play()
+		Debris:AddItem(ring, seconds)
 	end
 end
 

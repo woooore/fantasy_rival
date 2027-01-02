@@ -350,10 +350,10 @@ for i, id in Items.Slots do
 	put(slotTabs[id], 352 + (i - 1) * 112, 70, 104, 42, 286 + (i - 1) * 93, 62, 87, 42)
 end
 for i, id in Config.Order do
-	classTabs[id] = button(frame, { Position = UDim2.fromOffset(352 + (i - 1) * 108, 122), Size = UDim2.fromOffset(100, 32), Text = Config.Classes[id].Name, TextSize = 15 }, function()
+	classTabs[id] = button(frame, { Position = UDim2.fromOffset(352 + (i - 1) * 86, 122), Size = UDim2.fromOffset(80, 32), Text = Config.Classes[id].Name, TextSize = 15 }, function()
 		choose(slot, id, if slot ~= "Weapon" then selected else nil)
 	end)
-	put(classTabs[id], 352 + (i - 1) * 108, 122, 100, 32, 286 + (i - 1) * 93, 110, 87, 38)
+	put(classTabs[id], 352 + (i - 1) * 86, 122, 80, 32, 286 + (i - 1) * 84, 110, 78, 38)
 end
 local classNote = text(frame, { Position = UDim2.fromOffset(788, 122), Size = UDim2.fromOffset(224, 32), TextSize = 13, Font = Enum.Font.Gotham, TextColor3 = MUTED, TextXAlignment = Enum.TextXAlignment.Right, Text = "외형만 바뀌고 피해량은 같아요" })
 

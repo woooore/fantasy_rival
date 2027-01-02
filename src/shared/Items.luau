@@ -34,6 +34,7 @@ Items.TrialDefaults = {
 	Archer = "Archer_Guitar",
 	Rogue = "Rogue_Stone",
 	Mage = "Mage_Boba",
+	Pirate = "Pirate_Banana",
 }
 
 Items.List = {
@@ -47,6 +48,7 @@ Items.List = {
 	{ Id = "Warrior_Ice", Slot = "Weapon", Class = "Warrior", Name = "서리 검", Gold = 300, Blade = rgb(150, 220, 255), Accent = rgb(235, 245, 255), Body = rgb(60, 110, 170), Material = M.Ice },
 	{ Id = "Archer_Leaf", Slot = "Weapon", Class = "Archer", Name = "숲의 활", Gold = 300, Blade = rgb(150, 210, 140), Accent = rgb(230, 215, 150), Body = rgb(70, 130, 65) },
 	{ Id = "Rogue_Venom", Slot = "Weapon", Class = "Rogue", Name = "맹독 단검", Gold = 300, Blade = rgb(130, 220, 90), Accent = rgb(50, 70, 45), Body = rgb(35, 50, 35) },
+	{ Id = "Pirate_Coral", Slot = "Weapon", Class = "Pirate", Name = "산호 해적칼", Gold = 300, Blade = rgb(255, 150, 130), Accent = rgb(255, 235, 215), Body = rgb(40, 120, 130) },
 	{ Id = "Mage_Sea", Slot = "Weapon", Class = "Mage", Name = "바다 지팡이", Gold = 300, Blade = rgb(70, 200, 230), Accent = rgb(235, 245, 255), Body = rgb(50, 95, 130) },
 
 	-- 이색/개그 유료 무기 스킨 (외형과 투사체 디자인이 통째로 바뀌며 성능은 동일)
@@ -82,6 +84,7 @@ Items.List = {
 	{ Id = "Hat_Crown", Slot = "Hat", Name = "왕의 왕관", Pass = 2136081832, Robux = 299, Shape = "Crown", Main = rgb(255, 205, 80), Accent = rgb(230, 50, 80), Style = "Star" },
 	{ Id = "Hat_Horns", Slot = "Hat", Name = "악마의 뿔", Pass = 2136069840, Robux = 249, Shape = "Horns", Main = rgb(60, 20, 30), Accent = rgb(255, 70, 40) },
 	{ Id = "Hat_Tiara", Slot = "Hat", Name = "반짝 티아라", Pass = 2135987952, Robux = 249, Shape = "Tiara", Main = rgb(255, 235, 245), Accent = rgb(255, 130, 190), Style = "Star" },
+	{ Id = "Hat_Bandana", Slot = "Hat", Name = "선원 두건", Gold = 400, Shape = "Bandana", Main = rgb(200, 45, 50), Accent = rgb(255, 245, 235) },
 	{ Id = "Hat_Ribbon", Slot = "Hat", Name = "분홍 리본", Gold = 400, Shape = "Ribbon", Main = rgb(255, 140, 185), Accent = rgb(255, 245, 250) },
 
 	-- 옷
@@ -91,6 +94,7 @@ Items.List = {
 	{ Id = "Armor_Fairy", Slot = "Armor", Name = "요정 날개 드레스", Pass = 2136223382, Robux = 499, Shape = "Dress", Wings = true, Main = rgb(190, 165, 255), Accent = rgb(130, 235, 225), Style = "Star" },
 	{ Id = "Armor_SkyDress", Slot = "Armor", Name = "하늘 리본 원피스", Gold = 800, Shape = "Dress", Main = rgb(140, 205, 255), Accent = rgb(255, 120, 165) },
 	{ Id = "Armor_BearHood", Slot = "Armor", Name = "곰돌이 후드티", Gold = 800, Shape = "Hoodie", Main = rgb(165, 115, 75), Accent = rgb(250, 225, 190) },
+	{ Id = "Armor_Sailor", Slot = "Armor", Name = "줄무늬 선원 옷", Gold = 800, Shape = "Sailor", Main = rgb(245, 245, 248), Accent = rgb(45, 80, 150) },
 	{ Id = "Armor_Robe", Slot = "Armor", Name = "별빛 로브", Pass = 2136269405, Robux = 399, Shape = "Robe", Main = rgb(45, 40, 100), Accent = rgb(255, 225, 130), Style = "Star" },
 
 	-- 오라 (몸 전체 효과)
@@ -118,6 +122,8 @@ Items.List = {
 	{ Id = "Rogue_Storm", Slot = "Weapon", Class = "Rogue", Name = "뇌전 단검", Draw = "Legendary", Effect = "Storm", Blade = rgb(140, 205, 255), Accent = rgb(255, 245, 150), Body = rgb(35, 45, 80), Style = "Thunder", Material = M.Neon },
 	{ Id = "Mage_Inferno", Slot = "Weapon", Class = "Mage", Name = "화염룡 지팡이", Draw = "Legendary", Form = "Dragon", Effect = "Inferno", Blade = rgb(255, 120, 35), Accent = rgb(150, 35, 25), Body = rgb(60, 22, 18), Style = "Fire" },
 	{ Id = "Mage_Storm", Slot = "Weapon", Class = "Mage", Name = "천둥 지팡이", Draw = "Legendary", Form = "Bolt", Effect = "Storm", Blade = rgb(140, 205, 255), Accent = rgb(255, 245, 130), Body = rgb(40, 50, 95), Style = "Thunder" },
+	{ Id = "Pirate_Galaxy", Slot = "Weapon", Class = "Pirate", Name = "은하 해적 세트", Draw = "Legendary", Blade = rgb(150, 110, 255), Accent = rgb(120, 230, 255), Body = rgb(30, 25, 70), Effect = "Galaxy", Style = "Galaxy", Material = M.Neon },
+	{ Id = "Pirate_Kraken", Slot = "Weapon", Class = "Pirate", Name = "크라켄의 분노", Draw = "Legendary", Form = "Kraken", Effect = "Kraken", Blade = rgb(70, 230, 200), Accent = rgb(140, 70, 190), Body = rgb(60, 30, 85), Style = "Ocean", Material = M.Neon },
 	{ Id = "Armor_Celestial", Slot = "Armor", Name = "천공의 갑옷", Draw = "Legendary", Shape = "Plate", Main = rgb(235, 238, 250), Accent = rgb(110, 200, 255), Style = "Galaxy" },
 	{ Id = "Aura_Galaxy", Slot = "Aura", Name = "은하수", Draw = "Legendary", Style = "Galaxy" },
 
@@ -125,6 +131,8 @@ Items.List = {
 	{ Id = "Warrior_Hammer", Slot = "Weapon", Class = "Warrior", Name = "노란 뿅망치", Draw = "Epic", Form = "ToyHammer", Blade = rgb(255, 215, 55), Accent = rgb(235, 65, 65), Body = rgb(225, 55, 55), Material = M.SmoothPlastic },
 	{ Id = "Archer_Cupid", Slot = "Weapon", Class = "Archer", Name = "큐피드 하트 활", Draw = "Epic", Form = "HeartBow", ShotForm = "Heart", Blade = rgb(255, 105, 160), Accent = rgb(255, 235, 245), Body = rgb(255, 140, 185), Style = "Blossom" },
 	{ Id = "Mage_Traffic", Slot = "Weapon", Class = "Mage", Name = "뽑아 온 신호등", Draw = "Epic", Form = "Traffic", ShotForm = "Signal", Blade = rgb(255, 75, 75), Accent = rgb(255, 215, 65), Body = rgb(55, 58, 66), Material = M.Metal },
+	{ Id = "Pirate_Banana", Slot = "Weapon", Class = "Pirate", Name = "바나나 권총", Draw = "Epic", Form = "Banana", ShotForm = "Banana", Blade = rgb(255, 220, 70), Accent = rgb(110, 80, 40), Body = rgb(255, 235, 130), Material = M.SmoothPlastic },
+	{ Id = "Pirate_Anchor", Slot = "Weapon", Class = "Pirate", Name = "거대 닻과 꼬마 대포", Draw = "Epic", Form = "Anchor", Blade = rgb(95, 105, 125), Accent = rgb(225, 180, 80), Body = rgb(60, 62, 72) },
 	{ Id = "Warrior_Blossom", Slot = "Weapon", Class = "Warrior", Name = "벚꽃 검", Draw = "Epic", Form = "Katana", Blade = rgb(255, 170, 205), Accent = rgb(255, 235, 240), Body = rgb(120, 60, 70), Style = "Blossom" },
 	{ Id = "Archer_Blossom", Slot = "Weapon", Class = "Archer", Name = "벚꽃 활", Draw = "Epic", Form = "Wing", Blade = rgb(255, 170, 205), Accent = rgb(255, 235, 240), Body = rgb(255, 170, 205), Style = "Blossom" },
 	{ Id = "Rogue_Blossom", Slot = "Weapon", Class = "Rogue", Name = "벚꽃 단검", Draw = "Epic", Form = "Sickle", Blade = rgb(255, 170, 205), Accent = rgb(255, 235, 240), Body = rgb(120, 60, 70), Style = "Blossom" },
@@ -133,6 +141,8 @@ Items.List = {
 	{ Id = "Hat_Halo", Slot = "Hat", Name = "천사의 고리", Draw = "Epic", Shape = "Halo", Main = rgb(255, 235, 150), Accent = rgb(255, 255, 255), Style = "Star" },
 	{ Id = "Hat_Fox", Slot = "Hat", Name = "여우 귀", Draw = "Epic", Shape = "Ears", Main = rgb(235, 125, 50), Accent = rgb(255, 240, 225) },
 	{ Id = "Hat_Flower", Slot = "Hat", Name = "꽃 화관", Draw = "Epic", Shape = "Flower", Main = rgb(255, 150, 185), Accent = rgb(200, 165, 255), Style = "Blossom" },
+	{ Id = "Hat_Captain", Slot = "Hat", Name = "붉은 선장 모자", Draw = "Epic", Shape = "Pirate", Main = rgb(150, 30, 40), Accent = rgb(255, 205, 80) },
+	{ Id = "Armor_Captain", Slot = "Armor", Name = "선장 코트", Draw = "Epic", Shape = "Coat", Main = rgb(150, 30, 40), Accent = rgb(255, 205, 80) },
 	{ Id = "Armor_BlossomDress", Slot = "Armor", Name = "벚꽃 드레스", Draw = "Epic", Shape = "Dress", Long = true, Main = rgb(255, 205, 220), Accent = rgb(235, 105, 150), Style = "Blossom" },
 	{ Id = "Armor_Blossom", Slot = "Armor", Name = "벚꽃 무사 갑옷", Draw = "Epic", Shape = "Plate", Main = rgb(150, 45, 80), Accent = rgb(255, 190, 215), Style = "Blossom" },
 	{ Id = "Aura_Blossom", Slot = "Aura", Name = "벚꽃잎", Draw = "Epic", Style = "Blossom" },
@@ -144,14 +154,17 @@ Items.List = {
 	{ Id = "Archer_Candy", Slot = "Weapon", Class = "Archer", Name = "사탕 활", Draw = "Rare", Form = "Stripe", Blade = rgb(255, 245, 250), Accent = rgb(255, 80, 110), Body = rgb(255, 245, 250), Material = M.SmoothPlastic },
 	{ Id = "Rogue_Candy", Slot = "Weapon", Class = "Rogue", Name = "사탕 단검", Draw = "Rare", Form = "Stripe", Blade = rgb(255, 245, 250), Accent = rgb(255, 80, 110), Body = rgb(255, 130, 160), Material = M.SmoothPlastic },
 	{ Id = "Mage_Candy", Slot = "Weapon", Class = "Mage", Name = "사탕 지팡이", Draw = "Rare", Form = "Stripe", Blade = rgb(255, 245, 250), Accent = rgb(255, 80, 110), Body = rgb(255, 130, 160), Material = M.SmoothPlastic },
+	{ Id = "Pirate_Candy", Slot = "Weapon", Class = "Pirate", Name = "사탕 해적칼", Draw = "Rare", Form = "Stripe", Blade = rgb(255, 245, 250), Accent = rgb(255, 80, 110), Body = rgb(255, 130, 160), Material = M.SmoothPlastic },
 	{ Id = "Warrior_Gold", Slot = "Weapon", Class = "Warrior", Name = "황금 검", Draw = "Rare", Blade = rgb(255, 215, 95), Accent = rgb(255, 245, 200), Body = rgb(130, 85, 30) },
 	{ Id = "Archer_Gold", Slot = "Weapon", Class = "Archer", Name = "황금 활", Draw = "Rare", Blade = rgb(255, 215, 95), Accent = rgb(255, 245, 200), Body = rgb(130, 85, 30) },
 	{ Id = "Rogue_Gold", Slot = "Weapon", Class = "Rogue", Name = "황금 단검", Draw = "Rare", Blade = rgb(255, 215, 95), Accent = rgb(255, 245, 200), Body = rgb(130, 85, 30) },
 	{ Id = "Mage_Gold", Slot = "Weapon", Class = "Mage", Name = "황금 지팡이", Draw = "Rare", Blade = rgb(255, 215, 95), Accent = rgb(255, 245, 200), Body = rgb(130, 85, 30) },
+	{ Id = "Pirate_Gold", Slot = "Weapon", Class = "Pirate", Name = "황금 해적칼", Draw = "Rare", Blade = rgb(255, 215, 95), Accent = rgb(255, 245, 200), Body = rgb(130, 85, 30) },
 	{ Id = "Warrior_Jungle", Slot = "Weapon", Class = "Warrior", Name = "정글 검", Draw = "Rare", Form = "Stripe", Blade = rgb(140, 175, 90), Accent = rgb(235, 200, 110), Body = rgb(75, 95, 50) },
 	{ Id = "Archer_Jungle", Slot = "Weapon", Class = "Archer", Name = "정글 활", Draw = "Rare", Form = "Stripe", Blade = rgb(140, 175, 90), Accent = rgb(235, 200, 110), Body = rgb(140, 175, 90) },
 	{ Id = "Rogue_Jungle", Slot = "Weapon", Class = "Rogue", Name = "정글 단검", Draw = "Rare", Form = "Stripe", Blade = rgb(140, 175, 90), Accent = rgb(235, 200, 110), Body = rgb(75, 95, 50) },
 	{ Id = "Mage_Jungle", Slot = "Weapon", Class = "Mage", Name = "정글 지팡이", Draw = "Rare", Form = "Stripe", Blade = rgb(140, 175, 90), Accent = rgb(235, 200, 110), Body = rgb(75, 95, 50) },
+	{ Id = "Pirate_Jungle", Slot = "Weapon", Class = "Pirate", Name = "정글 해적칼", Draw = "Rare", Form = "Stripe", Blade = rgb(140, 175, 90), Accent = rgb(235, 200, 110), Body = rgb(75, 95, 50) },
 	{ Id = "Hat_Straw", Slot = "Hat", Name = "밀짚모자", Draw = "Rare", Shape = "Straw", Main = rgb(230, 200, 120), Accent = rgb(200, 60, 50) },
 	{ Id = "Hat_Cat", Slot = "Hat", Name = "검은 고양이 귀", Draw = "Rare", Shape = "Ears", Main = rgb(40, 38, 48), Accent = rgb(255, 160, 185) },
 	{ Id = "Shield_Candy", Slot = "Shield", Name = "사탕 방패", Draw = "Rare", Body = rgb(255, 130, 160), Accent = rgb(255, 245, 250), Material = M.SmoothPlastic },

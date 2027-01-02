@@ -5,6 +5,7 @@ local TextService = game:GetService("TextService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Lang = require(ReplicatedStorage.Shared.Lang)
 
 local Ui = {}
@@ -146,8 +147,22 @@ function Ui.badge(button: GuiObject, words: string): TextLabel
 	Ui.round(badge, 7)
 	return badge
 end
-function Ui.soon(button: GuiObject)
-	Ui.badge(button, "공개 예정")
+-- 아직 공개 전인 직업의 단추. 남은 시간을 보여 주다가, 시각이 되면 딱지를 떼고 onOpen을 부릅니다
+function Ui.soon(button: GuiObject, class: string, onOpen: (() -> ())?)
+	local badge = Ui.badge(button, "공개 예정")
+	badge.Size = UDim2.fromOffset(104, 20)
+	task.spawn(function()
+		while Config.isSoon(class) do
+			local left = Config.opensIn(class)
+			badge.Text = Ui.t(if left >= 3600 then math.floor(left / 3600) .. "시간 뒤 공개" elseif left >= 60 then math.floor(left / 60) .. "분 뒤 공개" else "곧 공개!")
+			task.wait(math.min(5, left + 0.1))
+		end
+		badge.Text = Ui.t("새로 나옴!")
+		badge.Visible = Workspace:GetServerTimeNow() < Config.Classes[class].OpensAt + 14 * 86400 -- 두 주 동안만 새로 나온 표시를 합니다
+		if onOpen then
+			onOpen()
+		end
+	end)
 end
 
 -- 화면 크기에 맞춰 묶음별로 키우거나 줄입니다. 휴대폰은 글씨가 너무 작아지지 않게 덜 줄입니다

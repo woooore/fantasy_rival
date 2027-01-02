@@ -81,7 +81,7 @@ local function read(player: Player, value: any)
 		return if type(id) == "string" and Config.Classes[id] then id else nil
 	end
 	local class = known(v.class)
-	if class and not Config.Classes[class].Soon then
+	if class and not Config.isSoon(class) then
 		Lobby.picks[player] = class -- 공개 예정 직업은 연습에서만 쓰고, 대결과 모험에 쓰일 직업은 바꾸지 않습니다
 	end
 	return {
@@ -151,7 +151,7 @@ local function spawnPlayer(s)
 end
 
 local function spawnBot(s, me)
-	local class = s.options.foeClass or Config.PracticeOrder[rng:NextInteger(1, #Config.PracticeOrder)]
+	local class = s.options.foeClass or Config.Order[rng:NextInteger(1, #Config.Order)]
 	local model = Bot.createModel(class)
 	table.insert(s.models, model)
 	model.Parent = Workspace

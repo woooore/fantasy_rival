@@ -357,23 +357,67 @@ local function equipWeapon(holder: Model, model: Model, class: string, look)
 			emit(orb, style, 1.4)
 		end
 	elseif class == "Pirate" then
-		-- 오른손: 끝이 휘어 올라간 넓은 해적칼
-		add(right, "Handle", Vector3.new(0.28, 0.3, 0.95), CFrame.new(0, 0, 0), body, M.Wood)
-		add(right, "Pommel", Vector3.one * 0.4, CFrame.new(0, 0, 0.55), accent, M.Metal, BALL)
-		add(right, "Guard", Vector3.new(0.5, 1, 0.2), CFrame.new(0, 0, -0.52), accent, M.Metal)
-		add(right, "GuardBow", Vector3.new(0.2, 0.16, 1.1), CFrame.new(0, -0.45, 0), accent, M.Metal)
-		add(right, "Blade", Vector3.new(0.14, 0.6, 2.3), CFrame.new(0, 0, -1.75), blade, shine)
-		add(right, "BladeCurve", Vector3.new(0.14, 0.7, 1.15), CFrame.new(0, 0.1, -3.2) * CFrame.Angles(math.rad(12), 0, 0), blade, shine)
-		add(right, "BladeTip", Vector3.new(0.13, 0.46, 1), CFrame.new(0, 0.44, -4) * CFrame.Angles(math.rad(32), 0, 0), blade, shine)
-		-- 왼손: 리볼버. 팔을 앞으로 뻗으면 총구(-Y)가 앞을 봅니다
-		local dark = blade:Lerp(Color3.new(), 0.55)
-		add(left, "GunGrip", Vector3.new(0.32, 0.46, 0.95), CFrame.new(0, 0.12, 0.2) * CFrame.Angles(math.rad(-16), 0, 0), body, M.Wood)
-		add(left, "GunFrame", Vector3.new(0.34, 1, 0.5), CFrame.new(0, -0.45, -0.36), dark, M.Metal)
-		add(left, "GunDrum", Vector3.new(0.62, 0.66, 0.66), CFrame.new(0, -0.5, -0.36) * UPRIGHT, blade, M.Metal, CYL)
-		add(left, "GunBarrel", Vector3.new(1.5, 0.3, 0.3), CFrame.new(0, -1.6, -0.46) * UPRIGHT, dark, M.Metal, CYL)
-		add(left, "GunBand", Vector3.new(0.16, 0.4, 0.4), CFrame.new(0, -1.2, -0.46) * UPRIGHT, accent, M.Metal, CYL)
-		add(left, "Muzzle", Vector3.new(0.18, 0.42, 0.42), CFrame.new(0, -2.32, -0.46) * UPRIGHT, accent, M.Metal, CYL)
-		add(left, "GunHammer", Vector3.new(0.14, 0.34, 0.3), CFrame.new(0, 0.1, -0.66) * CFrame.Angles(math.rad(-25), 0, 0), accent, M.Metal)
+		if form == "Banana" then
+			-- 오른손은 껍질 벗긴 큰 바나나, 왼손은 바나나 권총!
+			for i = 0, 4 do
+				local bend = math.rad(-8 + i * 11)
+				add(right, if i == 2 then "Blade" else "Peel", Vector3.new(0.62 - math.abs(i - 1.5) * 0.07, 0.66 - math.abs(i - 1.5) * 0.07, 1.05), CFrame.new(0, i * i * 0.085, -0.1 - i * 0.86) * CFrame.Angles(bend, 0, 0), if i < 2 then blade else body, M.SmoothPlastic)
+			end
+			add(right, "Stem", Vector3.new(0.24, 0.24, 0.5), CFrame.new(0, 0.1, 0.62), accent, M.SmoothPlastic)
+			for _, side in { 1, -1 } do
+				add(right, "PeelFlap", Vector3.new(0.1, 0.5, 1.1), CFrame.new(side * 0.5, -0.1, -1.05) * CFrame.Angles(0, math.rad(side * 38), 0), blade, M.SmoothPlastic)
+			end
+			add(left, "GunGrip", Vector3.new(0.44, 0.46, 1), CFrame.new(0, 0.1, 0.15) * CFrame.Angles(math.rad(-16), 0, 0), blade, M.SmoothPlastic)
+			add(left, "GunFrame", Vector3.new(0.5, 1.1, 0.5), CFrame.new(0, -0.55, -0.38) * CFrame.Angles(math.rad(-8), 0, 0), blade, M.SmoothPlastic)
+			add(left, "GunBarrel", Vector3.new(0.42, 1.1, 0.42), CFrame.new(0, -1.5, -0.36) * CFrame.Angles(math.rad(8), 0, 0), blade, M.SmoothPlastic)
+			add(left, "Muzzle", Vector3.new(0.28, 0.32, 0.28), CFrame.new(0, -2.14, -0.26) * CFrame.Angles(math.rad(14), 0, 0), accent, M.SmoothPlastic)
+		elseif form == "Anchor" then
+			-- 오른손은 통째로 뽑아 온 닻, 왼손은 꼬마 대포
+			add(right, "Handle", Vector3.new(0.34, 0.34, 1.2), CFrame.new(0, 0, 0), accent, M.Fabric)
+			add(right, "Blade", Vector3.new(0.34, 0.42, 3.6), CFrame.new(0, 0, -2.2), blade, M.Metal)
+			add(right, "AnchorBar", Vector3.new(0.34, 1.9, 0.34), CFrame.new(0, 0, -1), body, M.Wood)
+			add(right, "AnchorRing", Vector3.one * 0.5, CFrame.new(0, 0, 0.75), accent, M.Metal, BALL)
+			for _, side in { 1, -1 } do
+				add(right, "AnchorArm", Vector3.new(0.36, 1.35, 0.42), CFrame.new(0, side * 0.62, -3.85) * CFrame.Angles(math.rad(side * 28), 0, 0), blade, M.Metal)
+				add(right, "AnchorTip", Vector3.new(0.5, 0.42, 0.9), CFrame.new(0, side * 1.28, -3.35) * CFrame.Angles(math.rad(side * 18), 0, 0), accent, M.Metal)
+			end
+			add(left, "GunGrip", Vector3.new(0.36, 0.46, 0.95), CFrame.new(0, 0.12, 0.2) * CFrame.Angles(math.rad(-16), 0, 0), accent, M.Wood)
+			add(left, "GunBarrel", Vector3.new(1.9, 0.86, 0.86), CFrame.new(0, -0.95, -0.5) * UPRIGHT, body, M.Metal, CYL)
+			for _, y in { -0.2, -1.1 } do
+				add(left, "GunBand", Vector3.new(0.18, 0.98, 0.98), CFrame.new(0, y, -0.5) * UPRIGHT, accent, M.Metal, CYL)
+			end
+			add(left, "Muzzle", Vector3.new(0.3, 1.08, 1.08), CFrame.new(0, -1.95, -0.5) * UPRIGHT, body, M.Metal, CYL)
+			add(left, "GunHole", Vector3.new(0.06, 0.66, 0.66), CFrame.new(0, -2.12, -0.5) * UPRIGHT, rgb(12, 12, 16), M.SmoothPlastic, CYL)
+		else
+			-- 오른손: 끝이 휘어 올라간 넓은 해적칼
+			add(right, "Handle", Vector3.new(0.28, 0.3, 0.95), CFrame.new(0, 0, 0), body, M.Wood)
+			add(right, "Pommel", Vector3.one * 0.4, CFrame.new(0, 0, 0.55), accent, M.Metal, BALL)
+			add(right, "Guard", Vector3.new(0.5, 1, 0.2), CFrame.new(0, 0, -0.52), accent, M.Metal)
+			add(right, "GuardBow", Vector3.new(0.2, 0.16, 1.1), CFrame.new(0, -0.45, 0), accent, M.Metal)
+			local main = add(right, "Blade", Vector3.new(0.14, 0.6, 2.3), CFrame.new(0, 0, -1.75), blade, shine)
+			add(right, "BladeCurve", Vector3.new(0.14, 0.7, 1.15), CFrame.new(0, 0.1, -3.2) * CFrame.Angles(math.rad(12), 0, 0), blade, shine)
+			add(right, "BladeTip", Vector3.new(0.13, 0.46, 1), CFrame.new(0, 0.44, -4) * CFrame.Angles(math.rad(32), 0, 0), blade, shine)
+			stripes(right, 0.66, -0.9, -3.4, 4)
+			if form == "Kraken" then
+				-- 칼등을 감은 문어 다리와 빨판
+				for i = 0, 6 do
+					local a = i * 0.95
+					add(right, "Tentacle", Vector3.one * (0.5 - i * 0.035), CFrame.new(math.cos(a) * 0.24, math.sin(a) * 0.42, -0.9 - i * 0.42), accent, M.SmoothPlastic, BALL)
+					add(right, "Sucker", Vector3.one * 0.17, CFrame.new(math.cos(a) * 0.45, math.sin(a) * 0.66, -0.9 - i * 0.42), rgb(255, 190, 220), M.Neon, BALL)
+				end
+			end
+			flow(main, style)
+			emit(main, style, 0.9)
+			-- 왼손: 리볼버. 팔을 앞으로 뻗으면 총구(-Y)가 앞을 봅니다
+			local dark = blade:Lerp(Color3.new(), 0.55)
+			add(left, "GunGrip", Vector3.new(0.32, 0.46, 0.95), CFrame.new(0, 0.12, 0.2) * CFrame.Angles(math.rad(-16), 0, 0), body, M.Wood)
+			add(left, "GunFrame", Vector3.new(0.34, 1, 0.5), CFrame.new(0, -0.45, -0.36), dark, M.Metal)
+			add(left, "GunDrum", Vector3.new(0.62, 0.66, 0.66), CFrame.new(0, -0.5, -0.36) * UPRIGHT, blade, M.Metal, CYL)
+			add(left, "GunBarrel", Vector3.new(1.5, 0.3, 0.3), CFrame.new(0, -1.6, -0.46) * UPRIGHT, dark, M.Metal, CYL)
+			add(left, "GunBand", Vector3.new(0.16, 0.4, 0.4), CFrame.new(0, -1.2, -0.46) * UPRIGHT, accent, M.Metal, CYL)
+			add(left, "Muzzle", Vector3.new(0.18, 0.42, 0.42), CFrame.new(0, -2.32, -0.46) * UPRIGHT, accent, M.Metal, CYL)
+			add(left, "GunHammer", Vector3.new(0.14, 0.34, 0.3), CFrame.new(0, 0.1, -0.66) * CFrame.Angles(math.rad(-25), 0, 0), accent, M.Metal)
+		end
 	end
 end
 
@@ -486,6 +530,16 @@ local function equipHat(holder: Model, model: Model, item)
 			add("TiaraPoint", Vector3.new(0.1, height, 0.08), CFrame.new(0, top * 0.72 + height / 2, 0) * turn, main, M.Metal)
 			local gem = add("TiaraGem", Vector3.one * (if i == 0 then 0.28 else 0.16), CFrame.new(0, top * 0.72 + height, -0.02) * turn, accent, M.Neon, BALL)
 			glow = if i == 0 then gem else glow
+		end
+	elseif item.Shape == "Bandana" then
+		-- 이마에 두르고 옆에서 묶은 두건
+		oval(add("BandanaTop", Vector3.new(w * 1.16, top * 1.35, w * 1.16), CFrame.new(0, top * 0.72, 0.02), main, M.Fabric))
+		add("BandanaBand", Vector3.new(0.3, w * 1.19, w * 1.19), CFrame.new(0, top * 0.66, 0) * UPRIGHT, main:Lerp(Color3.new(), 0.18), M.Fabric, CYL)
+		for i = -2, 2 do
+			add("BandanaDot", Vector3.one * 0.14, CFrame.new(0, top * 0.68, 0) * CFrame.Angles(0, math.rad(i * 26), 0) * CFrame.new(0, 0, -w * 0.59), accent, M.SmoothPlastic, BALL)
+		end
+		for _, side in { 1, -1 } do
+			add("BandanaTail", Vector3.new(0.22, 0.75, 0.1), CFrame.new(w * 0.52, top * 0.3, w * 0.34) * CFrame.Angles(math.rad(-18), 0, math.rad(20 + side * 16)), main, M.Fabric)
 		end
 	elseif item.Shape == "Pirate" then
 		-- 앞뒤 챙을 세운 해적 모자와 해골
@@ -600,6 +654,60 @@ local function equipHoodie(holder: Model, model: Model, chest: BasePart, item)
 	end
 end
 
+---------------------------------------------------------------- 해적 옷 (Coat: 금단추 선장 코트, Sailor: 줄무늬 선원 옷)
+local function equipPirate(holder: Model, model: Model, chest: BasePart, item)
+	local size, main, accent = chest.Size, item.Main, item.Accent
+	local coat = item.Shape == "Coat"
+	local white = rgb(248, 244, 236)
+	local body = Attach(holder, chest, "PirateBody", Vector3.new(size.X * 1.1, size.Y * 1.02, size.Z * 1.22), CFrame.identity, main, M.Fabric)
+	emit(body, item.Style, 0.6)
+	local hips = limbOf(model, "LowerTorso")
+	if coat then
+		-- 하얀 셔츠, 접힌 깃, 금단추
+		Attach(holder, chest, "CoatShirt", Vector3.new(size.X * 0.34, size.Y * 0.94, 0.1), CFrame.new(0, 0, -size.Z * 0.63), white, M.Fabric)
+		oval(Attach(holder, chest, "CoatScarf", Vector3.new(size.X * 0.34, size.Y * 0.44, 0.24), CFrame.new(0, size.Y * 0.3, -size.Z * 0.68), white, M.Fabric))
+		for _, side in { 1, -1 } do
+			Attach(holder, chest, "CoatLapel", Vector3.new(size.X * 0.15, size.Y * 0.98, 0.12), CFrame.new(side * size.X * 0.24, 0, -size.Z * 0.65) * CFrame.Angles(0, 0, math.rad(side * 5)), accent, M.Fabric)
+			for i = 0, 2 do
+				Attach(holder, chest, "CoatButton", Vector3.one * 0.17, CFrame.new(side * size.X * 0.4, size.Y * (0.26 - i * 0.27), -size.Z * 0.64), accent, M.Metal, BALL)
+			end
+		end
+	else
+		for i = 0, 3 do
+			Attach(holder, chest, "SailorStripe", Vector3.new(size.X * 1.12, size.Y * 0.12, size.Z * 1.24), CFrame.new(0, size.Y * (0.34 - i * 0.24), 0), accent, M.Fabric)
+		end
+		Attach(holder, chest, "SailorCollar", Vector3.new(size.X * 0.98, 0.16, size.Z * 1.3), CFrame.new(0, size.Y * 0.5, 0), accent, M.Fabric)
+		bow(holder, chest, CFrame.new(0, size.Y * 0.36, -size.Z * 0.7), 0.5, rgb(215, 55, 60), rgb(215, 55, 60))
+	end
+	local waist = hips or chest
+	local belt = if hips then hips.Size.Y * 0.28 else -size.Y * 0.44
+	Attach(holder, waist, "PirateBelt", Vector3.new(size.X * 1.14, 0.3, size.Z * 1.28), CFrame.new(0, belt, 0), if coat then LEATHER else rgb(215, 55, 60), M.Fabric)
+	if coat then
+		Attach(holder, waist, "BeltBuckle", Vector3.new(0.44, 0.4, 0.12), CFrame.new(0, belt, -size.Z * 0.66), accent, M.Metal)
+		-- 뒤로 길게 늘어지는 코트 자락
+		for _, side in { 1, -1 } do
+			local tail = CFrame.new(side * size.X * 0.3, belt - 1.05, size.Z * 0.62) * CFrame.Angles(math.rad(-9), 0, math.rad(side * 5))
+			Attach(holder, waist, "CoatTail", Vector3.new(size.X * 0.58, 2, 0.16), tail, main, M.Fabric)
+			Attach(holder, waist, "CoatTrim", Vector3.new(size.X * 0.58, 0.14, 0.2), tail * CFrame.new(0, -1, 0), accent, M.Fabric)
+		end
+	end
+	for _, side in { "Right", "Left" } do
+		for _, name in { "UpperArm", "LowerArm" } do
+			local arm = limbOf(model, side .. name)
+			if arm then
+				Attach(holder, arm, "PirateSleeve", arm.Size * Vector3.new(1.14, 1.02, 1.14), CFrame.identity, main, M.Fabric)
+				if not coat then
+					Attach(holder, arm, "SleeveStripe", arm.Size * Vector3.new(1.17, 0.18, 1.17), CFrame.identity, accent, M.Fabric)
+				elseif name == "LowerArm" then
+					Attach(holder, arm, "CoatCuff", Vector3.new(arm.Size.X * 1.3, 0.34, arm.Size.Z * 1.3), CFrame.new(0, -arm.Size.Y * 0.36, 0), accent, M.Fabric)
+				else
+					Attach(holder, arm, "Epaulette", Vector3.new(arm.Size.X * 1.4, 0.18, arm.Size.Z * 1.34), CFrame.new(0, arm.Size.Y * 0.5, 0), accent, M.Metal)
+				end
+			end
+		end
+	end
+end
+
 ---------------------------------------------------------------- 갑옷과 로브
 local function equipArmor(holder: Model, model: Model, item)
 	local chest = limbOf(model, "UpperTorso", "Torso")
@@ -610,6 +718,9 @@ local function equipArmor(holder: Model, model: Model, item)
 		return
 	elseif item.Shape == "Hoodie" then
 		equipHoodie(holder, model, chest, item)
+		return
+	elseif item.Shape == "Coat" or item.Shape == "Sailor" then
+		equipPirate(holder, model, chest, item)
 		return
 	end
 	local size, main, accent = chest.Size, item.Main, item.Accent

@@ -190,7 +190,8 @@ local function run(mode: string, teams: { Team }, size: number, arena, state: Fo
 	local function spawnFighter(t: number, index: number, count: number, player: Player?)
 		local side = (index - (count + 1) / 2) * 5
 		local spot = arena.model["Spawn" .. t].CFrame * CFrame.new(side, 3.2, 0)
-		local class = if player then Lobby.picks[player] or "Warrior" else Config.Order[rng:NextInteger(1, #Config.Order)]
+		local open = Config.openClasses()
+		local class = if player then Lobby.picks[player] or "Warrior" else open[rng:NextInteger(1, #open)]
 		local model: Model
 		if player then
 			player:LoadCharacterAsync()

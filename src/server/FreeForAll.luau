@@ -95,7 +95,8 @@ local function spawn(s, e)
 				class = Lobby.picks[e.player] or "Warrior"
 				model = e.player.Character
 			else
-				class = Config.Order[rng:NextInteger(1, #Config.Order)]
+				local open = Config.openClasses()
+				class = open[rng:NextInteger(1, #open)]
 				model = Bot.createModel(class)
 				model.Parent = Workspace
 			end

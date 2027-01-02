@@ -9,9 +9,9 @@ FLAT = dict(CanCollide=False, CanQuery=False)
 HALF, WATER = 168, 0
 STONE, DARK, WOOD, PLANK, CREAM = [.62,.61,.60], [.36,.36,.40], [.42,.28,.18], [.58,.42,.27], [.93,.87,.74]
 ROOFS = ([.70,.30,.24],[.28,.42,.62],[.36,.52,.34],[.56,.36,.56],[.72,.50,.24])
-LAKE, HILL, ROCKS, RUINS, CAMP, MEADOW, FOREST = (-112,-6), (112,-104), (122,4), (104,112), (-106,112), (0,112), (-20,-112)
+LAKE, HILL, ROCKS, RUINS, CAMP, MEADOW, FOREST, WRECK = (-112,-6), (112,-104), (122,4), (104,112), (-106,112), (0,112), (-20,-112), (-116,65)
 PLACES = {"Village":("달빛 마을",(0,0)), "Lake":("은빛 호수",LAKE), "Forest":("속삭이는 숲",FOREST), "Cliff":("영새 절벽",HILL),
-          "Rocks":("바위 언덕",ROCKS), "Ruins":("무너진 왕성",RUINS), "Camp":("산적 소굴",CAMP), "Meadow":("말랑 들판",MEADOW)}
+          "Rocks":("바위 언덕",ROCKS), "Ruins":("무너진 왕성",RUINS), "Camp":("산적 소굴",CAMP), "Meadow":("말랑 들판",MEADOW), "Wreck":("난파선 해변",WRECK)}
 ROADS = [[(-30,-4),(-62,-6)], [(-8,-34),(-14,-66),(-20,-92)], [(30,-22),(62,-52),(86,-74),(98,-90)], [(36,0),(88,4)],
          [(28,30),(62,72),(84,94)], [(-30,26),(-66,70),(-88,96)], [(0,36),(0,92)]]
 blocked = []     # 이미 무언가 놓인 자리 (x, z, 반지름)
@@ -101,6 +101,33 @@ def sign(pid, x, z):
     y = land.y(x, z); r = math.hypot(x, z)
     yaw = math.degrees(math.atan2(-x/r, -z/r))       # 앞면(-z)과 뒷면이 마을 쪽과 바깥쪽을 봅니다
     put("SignPost", x, y+2.6, z, [.7,7,.7], WOOD); put("PlaceSign_"+pid, x, y+5.4, z, [8.4,2.6,.6], PLANK, "WoodPlanks", yaw=yaw); blocked.append((x, z, 4))
+
+def wreck():
+    """난파선 해변. 다른 자리가 바뀌지 않게 맨 마지막에 만듭니다 (그 자리에 있던 나무와 꽃은 치웁니다)"""
+    x0, x1, z0, z1, y = WRECK[0]-22, WRECK[0]+22, WRECK[1]-9, WRECK[1]+9, 2.5
+    land.pad(x0, x1, z0, z1, y, blend=5); land.save("Village")
+    def clear(p):
+        x, _, z = p["properties"]["CFrame"][:3]
+        return p["name"] in ("Trunk","Leaves","Needles","Boulder","Flower","FlowerStem") and x0-6 < x < x1+6 and z0-14 < z < z1+6
+    m.parts[:] = [p for p in m.parts if not clear(p)]
+    OLD, RIB = [.36,.27,.20], [.28,.21,.16]
+    hx, hz = WRECK[0], WRECK[1]-17               # 물가에 기울어 박힌 선체 (길이는 x쪽)
+    tilt = math.radians(13); c, s = math.cos(tilt), math.sin(tilt); lean = [1,0,0, 0,c,-s, 0,s,c]
+    def hull(name, dx, dy, dz, size, col, mat="WoodPlanks", **k): put(name, hx+dx, 1.5+dy*c-dz*s, hz+dy*s+dz*c, size, col, mat, rot=lean, **k)
+    hull("WreckDeck", 0, 2.4, 0, [30,.8,9], PLANK); hull("WreckKeel", 0, -1.6, 0, [32,1.6,2], RIB)
+    for side in (1,-1):
+        hull("WreckHull", 0, .6, side*4.6, [32,4.6,1], OLD); hull("WreckRail", -4, 4.2, side*4.7, [20,.6,.7], RIB)
+        for k in range(6): hull("WreckRib", -13+k*5, 3.6, side*4.9, [.7,2.6,.7], RIB)
+    hull("WreckStern", -13, 5, 0, [6,5,9], OLD); hull("WreckStern", -13, 7.8, 0, [7,.7,10], RIB)
+    for k in (-1,1): hull("WreckWindow", -16.1, 5.2, k*2.4, [.3,2,2], [.45,1,.85], "Neon", **FLAT)
+    hull("WreckBow", 17.5, 2, 0, [4,3.6,5.5], OLD); hull("WreckBowsprit", 22, 4.6, 0, [9,.7,.7], RIB)
+    hull("WreckMast", 2, 12, 0, [1.3,19,1.3], RIB); hull("WreckYard", 2, 17, 0, [.8,.8,15], RIB); hull("WreckSail", 2.4, 12, -1.5, [.3,9,10], [.78,.76,.68], "Fabric", CanCollide=False, Transparency=.1)
+    hull("WreckFlag", 2.2, 20, 2, [.2,2.6,4], [.12,.11,.15], "Fabric", **FLAT)
+    for x, z in ((x0+3,z1-1),(x1-2,z1-2)): lantern(x, y, z)
+    for x, z, yaw in ((x1-5,z0+2,20),(x0+6,z0+1,-15)):
+        put("WreckCannon", x, y+1.3, z, [1.6,1.6,5], [.16,.16,.20], "Metal", yaw=yaw); put("WreckCart", x, y+.5, z+.4, [2.6,1,2.4], OLD, "WoodPlanks", yaw=yaw)
+    for x, z in ((x0+1.5,z0+5),(x1-1,z1-6)): put("Barrel", x, y+1.5, z, [2.4,3.2,2.4], PLANK, "WoodPlanks")
+    sign("Wreck", -66, 42)
 
 # ------------------------------------------------------------------ 만들기
 def build():
@@ -200,6 +227,12 @@ def build():
     for x, z in scatter(46, lambda x,z: within(MEADOW,42)(x,z) or (52 < math.hypot(x,z) < 70 and lake_d(x,z) > 1.3), 3.4, 1):
         put("Flower", x, land.y(x,z)+.9, z, [.9,.5,.9], rng.choice(([1,.5,.6],[1,.85,.35],[.75,.6,1],[1,1,1])), "Fabric", yaw=rng.uniform(0,90), **FLAT); put("FlowerStem", x, land.y(x,z)+.3, z, [.2,1.2,.2], [.35,.60,.30], "Grass", **FLAT)
     for n, x in (("Spawn1",-4),("Spawn2",4)): part(n, [x,G+.05,14], [5,.1,5], [.45,.75,1], "Neon", CanCollide=False, CanQuery=False, Transparency=.5)
+    # 해적 이야기 (2027-01-03에 더함): 선착장의 선장, 난파선 해변의 유령 해적과 금화
+    wreck()
+    npcs["Pirate"] = [-70, 2.3, -6, 1, .15]
+    spots = lambda pts: [[WRECK[0]+x, 2.5, WRECK[1]+z] for x, z in pts]
+    herds["Ghost"] = spots(((-15,3),(-7,-4),(2,5),(9,-4),(15,4))); herds["Morak"] = spots(((1,0),))
+    picks["Wreck"] = spots(((-17,-3),(-9,6),(-1,-6),(6,6),(13,-3),(17,2)))
     edges(HALF, HALF)
     data = {"npcs":npcs, "herds":herds, "picks":picks, "water":WATER, "places":{k:{"name":n, "at":[x, round(land.y(x,z),1), z]} for k, (n,(x,z)) in PLACES.items()}}
     data["places"]["Lake"]["at"] = [-80, 2.3, -6]     # 호수 한가운데 바닥 대신 선착장으로 안내합니다

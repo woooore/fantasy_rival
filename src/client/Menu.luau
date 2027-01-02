@@ -147,25 +147,31 @@ round(classPanel, 16)
 Ui.panel(classPanel)
 local classTitle = text(classPanel, { Position = UDim2.fromOffset(28, 16), Size = UDim2.fromOffset(724, 40), TextSize = 27, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = LEFT, TextTruncate = Enum.TextTruncate.AtEnd })
 local classButtons = {}
+local soonNotice -- 아래에서 정합니다
 local function pick(id: string)
+	if Config.isSoon(id) then
+		soonNotice(id)
+		return
+	end
 	picked = id
 	Remote:FireServer("Pick", id)
 end
 -- 공개 예정인 직업은 보이기만 하고, 누르면 어디서 써 볼 수 있는지 알려 줍니다
-local function soonNotice(id: string)
+function soonNotice(id: string)
 	Menu.toast(Config.Classes[id].Name .. "은 봇전과 과녁 연습에서 먼저 써 볼 수 있어요")
 end
-for i, id in Config.PracticeOrder do
-	local soon = Config.Classes[id].Soon
+for i, id in Config.Order do
 	local item = button(classPanel, { Position = UDim2.fromOffset(28 + (i - 1) * 147, 68), Size = UDim2.fromOffset(136, 62), Text = Config.Classes[id].Name, TextSize = 24, BackgroundColor3 = CARD, TextColor3 = MUTED }, function()
-		if soon then
+		if Config.isSoon(id) then
 			soonNotice(id)
 		else
 			pick(id)
 		end
 	end)
-	if soon then
-		Ui.soon(item)
+	if Config.Classes[id].OpensAt then
+		Ui.soon(item, id, function()
+			classButtons[id] = item
+		end)
 	else
 		classButtons[id] = item
 	end

@@ -25,6 +25,7 @@ local ABOUT = {
 	Archer = "멀리서 활쏘기",
 	Rogue = "빠르게 던지고 달리기",
 	Mage = "불과 얼음 마법",
+	Pirate = "총 쏘고 밧줄 타기",
 }
 local frame = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(760, 410), BackgroundColor3 = INK, BackgroundTransparency = 0.03, BorderSizePixel = 0, Visible = false, Active = true }, Ui.screen("FirstVisit", 15))
 round(frame, 16)
@@ -36,13 +37,18 @@ text(frame, { Position = UDim2.fromOffset(28, 60), Size = UDim2.fromOffset(704, 
 local picked = "Warrior"
 local cards = {}
 for i, id in Config.Order do
-	local card = button(frame, { Position = UDim2.fromOffset(28 + (i - 1) * 178, 102), Size = UDim2.fromOffset(170, 196), Text = "", BackgroundColor3 = CARD }, function()
-		picked = id
+	local card = button(frame, { Position = UDim2.fromOffset(28 + (i - 1) * 142, 102), Size = UDim2.fromOffset(136, 196), Text = "", BackgroundColor3 = CARD }, function()
+		if not Config.isSoon(id) then
+			picked = id
+		end
 	end)
-	local view = Shop.viewport(card, { Position = UDim2.fromOffset(10, 10), Size = UDim2.fromOffset(150, 104) })
-	text(card, { Position = UDim2.fromOffset(6, 118), Size = UDim2.fromOffset(158, 32), Text = Config.Classes[id].Name, TextSize = 25, Font = Enum.Font.GothamBlack })
-	text(card, { Position = UDim2.fromOffset(6, 152), Size = UDim2.fromOffset(158, 38), Text = ABOUT[id], TextSize = 15, TextWrapped = true, TextColor3 = MUTED })
+	local view = Shop.viewport(card, { Position = UDim2.fromOffset(10, 10), Size = UDim2.fromOffset(116, 104) })
+	text(card, { Position = UDim2.fromOffset(6, 118), Size = UDim2.fromOffset(124, 32), Text = Config.Classes[id].Name, TextSize = 25, Font = Enum.Font.GothamBlack })
+	text(card, { Position = UDim2.fromOffset(6, 152), Size = UDim2.fromOffset(124, 38), Text = ABOUT[id], TextSize = 15, TextWrapped = true, TextColor3 = MUTED })
 	cards[id] = { stroke = make("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = LINE, Thickness = 2 }, card), card = card, view = view }
+	if Config.Classes[id].OpensAt then
+		Ui.soon(card, id)
+	end
 end
 
 local done = false -- 모험을 떠났거나 둘러보기로 했음

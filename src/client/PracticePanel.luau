@@ -63,7 +63,7 @@ end
 
 ---------------------------------------------------------------- 1단계: 직업과 봇 난이도
 local classes, levels, maps = {}, {}, { { "Random", "무작위" } }
-for _, id in Config.PracticeOrder do
+for _, id in Config.Order do
 	table.insert(classes, { id, Config.Classes[id].Name })
 end
 for _, id in Config.BotOrder do
@@ -74,7 +74,7 @@ for _, id in Config.MapOrder do
 end
 label(first, 74, "내 직업")
 local classButtons = choices(first, 104, 76, #classes, classes, function(id)
-	if Config.Classes[id].Soon then
+	if Config.isSoon(id) then
 		preview = id
 	else
 		preview = nil
@@ -82,8 +82,8 @@ local classButtons = choices(first, 104, 76, #classes, classes, function(id)
 	end
 end)
 for id, item in classButtons do
-	if Config.Classes[id].Soon then
-		Ui.soon(item)
+	if Config.Classes[id].OpensAt then
+		Ui.soon(item, id)
 	end
 end
 local bots = Ui.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, first)

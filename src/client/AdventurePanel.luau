@@ -61,17 +61,18 @@ end
 
 ---------------------------------------------------------------- 시작: 직업과 이야기
 local classButtons = {}
-for i, id in Config.PracticeOrder do
-	local soon = Config.Classes[id].Soon
+for i, id in Config.Order do
 	local item = button(pages.Start, { Position = UDim2.fromOffset(28 + (i - 1) * 143, 72), Size = UDim2.fromOffset(132, 62), Text = Config.Classes[id].Name, TextSize = 24, BackgroundColor3 = CARD, TextColor3 = MUTED }, function()
-		if soon then
+		if Config.isSoon(id) then
 			Panel.onSoon(id)
 		else
 			Panel.onPick(id)
 		end
 	end)
-	if soon then
-		Ui.soon(item)
+	if Config.Classes[id].OpensAt then
+		Ui.soon(item, id, function()
+			classButtons[id] = item
+		end)
 	else
 		classButtons[id] = item
 	end

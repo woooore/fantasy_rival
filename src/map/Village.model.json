@@ -20564,41 +20564,6 @@
    "properties": {
     "Anchored": true,
     "Size": [
-     4.188944544322149,
-     3.071892665836243,
-     3.351155635457719
-    ],
-    "Color": [
-     0.5,
-     0.5,
-     0.53
-    ],
-    "Material": "Slate",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     -130.8456454234013,
-     3.145669686212754,
-     65.49958756206331,
-     0.677128,
-     0,
-     0.735866,
-     0,
-     1,
-     0,
-     -0.735866,
-     0,
-     0.677128
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "Boulder",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
      3.806534387047069,
      2.791458550501184,
      3.045227509637655
@@ -20624,41 +20589,6 @@
      -0.996839,
      0,
      0.079454
-    ]
-   },
-   "children": []
-  },
-  {
-   "name": "Boulder",
-   "className": "Part",
-   "properties": {
-    "Anchored": true,
-    "Size": [
-     4.94937660792301,
-     3.6295428458102075,
-     3.9595012863384076
-    ],
-    "Color": [
-     0.5,
-     0.5,
-     0.53
-    ],
-    "Material": "Slate",
-    "TopSurface": "Smooth",
-    "BottomSurface": "Smooth",
-    "CFrame": [
-     -90.59672841572642,
-     2.8950950170387966,
-     61.102158405857324,
-     0.998321,
-     0,
-     0.057932,
-     0,
-     1,
-     0,
-     -0.057932,
-     0,
-     0.998321
     ]
    },
    "children": []
@@ -24280,6 +24210,1442 @@
     "CanCollide": false,
     "CanQuery": false,
     "Transparency": 0.5
+   },
+   "children": []
+  },
+  {
+   "name": "WreckDeck",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     30,
+     0.8,
+     9
+    ],
+    "Color": [
+     0.58,
+     0.42,
+     0.27
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -116,
+     3.8384881554845647,
+     48.539882530425274,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckKeel",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     32,
+     1.6,
+     2
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -116,
+     -0.05899210365637653,
+     47.64007831304981,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckHull",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     32,
+     4.6,
+     1
+    ],
+    "Color": [
+     0.36,
+     0.27,
+     0.2
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -116,
+     1.0498471888893623,
+     52.6170729306184,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckRail",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     20,
+     0.6,
+     0.7
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -120,
+     4.535084316681822,
+     53.524333732734846,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckRib",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.7,
+     2.6,
+     0.7
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -129,
+     3.905472066941908,
+     53.584237113085564,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckRib",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.7,
+     2.6,
+     0.7
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -124,
+     3.905472066941908,
+     53.584237113085564,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckRib",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.7,
+     2.6,
+     0.7
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -119,
+     3.905472066941908,
+     53.584237113085564,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckRib",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.7,
+     2.6,
+     0.7
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -114,
+     3.905472066941908,
+     53.584237113085564,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckRib",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.7,
+     2.6,
+     0.7
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -109,
+     3.905472066941908,
+     53.584237113085564,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckRib",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.7,
+     2.6,
+     0.7
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -104,
+     3.905472066941908,
+     53.584237113085564,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckHull",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     32,
+     4.6,
+     1
+    ],
+    "Color": [
+     0.36,
+     0.27,
+     0.2
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -116,
+     3.11939688885292,
+     43.65286833459424,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckRail",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     20,
+     0.6,
+     0.7
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -120,
+     6.6496242275141535,
+     44.36525512375363,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckRib",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.7,
+     2.6,
+     0.7
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -129,
+     6.1099923995117855,
+     44.03541047819026,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckRib",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.7,
+     2.6,
+     0.7
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -124,
+     6.1099923995117855,
+     44.03541047819026,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckRib",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.7,
+     2.6,
+     0.7
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -119,
+     6.1099923995117855,
+     44.03541047819026,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckRib",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.7,
+     2.6,
+     0.7
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -114,
+     6.1099923995117855,
+     44.03541047819026,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckRib",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.7,
+     2.6,
+     0.7
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -109,
+     6.1099923995117855,
+     44.03541047819026,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckRib",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.7,
+     2.6,
+     0.7
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -104,
+     6.1099923995117855,
+     44.03541047819026,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckStern",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     6,
+     5,
+     9
+    ],
+    "Color": [
+     0.36,
+     0.27,
+     0.2
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -129,
+     6.371850323926176,
+     49.12475527171932,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckStern",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     7,
+     0.7,
+     10
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -129,
+     9.100086505324835,
+     49.75461822388215,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckWindow",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.3,
+     2,
+     2
+    ],
+    "Color": [
+     0.45,
+     1,
+     0.85
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -132.1,
+     7.106606867308499,
+     46.831257327103536,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "WreckWindow",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.3,
+     2,
+     2
+    ],
+    "Color": [
+     0.45,
+     1,
+     0.85
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -132.1,
+     6.026841806457948,
+     51.50823363807266,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "WreckBow",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     4,
+     3.6,
+     5.5
+    ],
+    "Color": [
+     0.36,
+     0.27,
+     0.2
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -98.5,
+     3.4487401295704707,
+     48.44990210868773,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckBowsprit",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     9,
+     0.7,
+     0.7
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -94,
+     5.982102298012082,
+     49.03477484998178,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckMast",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.3,
+     19,
+     1.3
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -114,
+     13.192440777422823,
+     50.699412652126384,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckYard",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.8,
+     0.8,
+     15
+    ],
+    "Color": [
+     0.28,
+     0.21,
+     0.16
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -114,
+     18.064291101349,
+     51.82416792384571,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckSail",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.3,
+     9,
+     10
+    ],
+    "Color": [
+     0.78,
+     0.76,
+     0.68
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -113.6,
+     13.52986735893862,
+     49.23785755494853,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ],
+    "CanCollide": false,
+    "Transparency": 0.1
+   },
+   "children": []
+  },
+  {
+   "name": "WreckFlag",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.2,
+     2.6,
+     4
+    ],
+    "Color": [
+     0.12,
+     0.11,
+     0.15
+    ],
+    "Material": "Fabric",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -113.8,
+     20.537499187016973,
+     54.447761216447766,
+     1,
+     0,
+     0,
+     0,
+     0.9743700647852352,
+     -0.224951054343865,
+     0,
+     0.224951054343865,
+     0.9743700647852352
+    ],
+    "CanCollide": false,
+    "CanQuery": false
+   },
+   "children": []
+  },
+  {
+   "name": "LampPost",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.5,
+     8,
+     0.5
+    ],
+    "Color": [
+     0.42,
+     0.28,
+     0.18
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -135,
+     6.5,
+     73,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "Lamp",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.3,
+     1.5,
+     1.3
+    ],
+    "Color": [
+     1,
+     0.82,
+     0.5
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -135,
+     10.9,
+     73,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": [
+    {
+     "name": "Light",
+     "className": "PointLight",
+     "properties": {
+      "Color": [
+       1,
+       0.8,
+       0.5
+      ],
+      "Range": 22,
+      "Brightness": 1.1
+     }
+    }
+   ]
+  },
+  {
+   "name": "LampPost",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.5,
+     8,
+     0.5
+    ],
+    "Color": [
+     0.42,
+     0.28,
+     0.18
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -96,
+     6.5,
+     72,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "Lamp",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.3,
+     1.5,
+     1.3
+    ],
+    "Color": [
+     1,
+     0.82,
+     0.5
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -96,
+     10.9,
+     72,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": [
+    {
+     "name": "Light",
+     "className": "PointLight",
+     "properties": {
+      "Color": [
+       1,
+       0.8,
+       0.5
+      ],
+      "Range": 22,
+      "Brightness": 1.1
+     }
+    }
+   ]
+  },
+  {
+   "name": "WreckCannon",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.6,
+     1.6,
+     5
+    ],
+    "Color": [
+     0.16,
+     0.16,
+     0.2
+    ],
+    "Material": "Metal",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -99,
+     3.8,
+     58,
+     0.939693,
+     0,
+     0.34202,
+     0,
+     1,
+     0,
+     -0.34202,
+     0,
+     0.939693
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckCart",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.6,
+     1,
+     2.4
+    ],
+    "Color": [
+     0.36,
+     0.27,
+     0.2
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -99,
+     3.0,
+     58.4,
+     0.939693,
+     0,
+     0.34202,
+     0,
+     1,
+     0,
+     -0.34202,
+     0,
+     0.939693
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckCannon",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.6,
+     1.6,
+     5
+    ],
+    "Color": [
+     0.16,
+     0.16,
+     0.2
+    ],
+    "Material": "Metal",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -132,
+     3.8,
+     57,
+     0.965926,
+     0,
+     -0.258819,
+     0,
+     1,
+     0,
+     0.258819,
+     0,
+     0.965926
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "WreckCart",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.6,
+     1,
+     2.4
+    ],
+    "Color": [
+     0.36,
+     0.27,
+     0.2
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -132,
+     3.0,
+     57.4,
+     0.965926,
+     0,
+     -0.258819,
+     0,
+     1,
+     0,
+     0.258819,
+     0,
+     0.965926
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "Barrel",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.4,
+     3.2,
+     2.4
+    ],
+    "Color": [
+     0.58,
+     0.42,
+     0.27
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -136.5,
+     4.0,
+     61,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "Barrel",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.4,
+     3.2,
+     2.4
+    ],
+    "Color": [
+     0.58,
+     0.42,
+     0.27
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -95,
+     4.0,
+     68,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "SignPost",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     0.7,
+     7,
+     0.7
+    ],
+    "Color": [
+     0.42,
+     0.28,
+     0.18
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -66,
+     4.848097191140624,
+     42,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "PlaceSign_Wreck",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     8.4,
+     2.6,
+     0.6
+    ],
+    "Color": [
+     0.58,
+     0.42,
+     0.27
+    ],
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -66,
+     7.648097191140624,
+     42,
+     -0.536875,
+     0,
+     0.843661,
+     0,
+     1,
+     0,
+     -0.843661,
+     0,
+     -0.536875
+    ]
    },
    "children": []
   },
