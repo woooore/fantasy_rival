@@ -145,11 +145,36 @@ local function floorY(at: Vector3, up: number): number?
 	return hit and hit.Position.Y
 end
 
+-- 네발 동물은 앞뒤와 좌우 땅 높이를 재서 몸을 기울이고, 튀어나온 땅에 다리가 묻히지 않게 조금 올립니다
+local function stand(c, pos: Vector3, ground: number): (number, CFrame)
+	local look = flat(c.align.CFrame.LookVector).Unit
+	local right = look:Cross(Vector3.yAxis)
+	local size = c.f.root.Size
+	local long, wide = size.Z * 0.35, size.X * 0.4
+	local function rise(offset: Vector3): number
+		local y = floorY(pos + offset, 3)
+		return if y and math.abs(y - ground) < 2 then y - ground else 0
+	end
+	local lf, rf = rise(look * long - right * wide), rise(look * long + right * wide)
+	local lb, rb = rise(-look * long - right * wide), rise(-look * long + right * wide)
+	local pitch, roll = (lf + rf - lb - rb) / 4, (rf + rb - lf - lb) / 4 -- 가운데에서 끝까지 오르는 높이
+	local lift = math.max(0, lf - pitch + roll, rf - pitch - roll, lb + pitch + roll, rb + pitch - roll)
+	local forward = (look * long + Vector3.new(0, pitch, 0)).Unit
+	local up = (right * wide + Vector3.new(0, roll, 0)).Unit:Cross(forward).Unit
+	return lift, CFrame.lookAt(Vector3.zero, forward, up)
+end
+
 -- 그쪽으로 갈 수 있는지: 벽, 절벽, 물가
 local function open(c, dir: Vector3): boolean
 	local pos = c.f.root.Position
-	if Workspace:Raycast(pos, dir * (c.half + 3), Combat.mapParams) and c.info.Move ~= "Fly" then
-		return false
+	if c.info.Move ~= "Fly" then
+		-- 가운데와 양옆을 모두 봅니다. 가운데만 보면 옆구리가 바위 속을 지나갑니다
+		local side = dir:Cross(Vector3.yAxis) * (c.f.root.Size.X / 2)
+		for k = -1, 1 do
+			if Workspace:Raycast(pos + side * k, dir * (c.f.root.Size.Z / 2 + 2), Combat.mapParams) then
+				return false
+			end
+		end
 	end
 	local y = floorY(pos + dir * 4, if c.info.Move == "Fly" then 30 else 5)
 	if not y then
@@ -259,6 +284,10 @@ function Creatures.step(c, hero)
 			want = ground + info.Height + math.sin(t * 1.6 + c.phase) * 1.5
 		elseif c.kind == "Slime" and velocity.Magnitude > 0 then
 			want += math.abs(math.sin(t * 6 + c.phase)) * 1.6 -- 통통
+		elseif not info.Move and c.kind ~= "Slime" then
+			local lift, tilt = stand(c, pos, ground)
+			want += lift
+			c.align.CFrame = tilt
 		end
 	end
 	c.mover.VectorVelocity = Vector3.new(velocity.X, math.clamp((want - pos.Y) * 7, -30, 30), velocity.Z)
