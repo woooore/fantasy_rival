@@ -53,15 +53,34 @@ local function parts(): (Model?, BasePart?, Humanoid?)
 	return character, root, hum
 end
 
+-- 대기실에서는 마우스가 가리키는 쪽으로 몸을 돌려 무기를 씁니다
+local function aimPoint(root: BasePart): Vector3
+	if player:GetAttribute("MatchId") then
+		return CameraRig.aimPoint(root)
+	end
+	local point = CameraRig.lobbyAim()
+	if not point then
+		return root.Position + root.CFrame.LookVector * 60
+	end
+	local to = Vector3.new(point.X, root.Position.Y, point.Z)
+	if (to - root.Position).Magnitude > 1 then
+		root.CFrame = CFrame.lookAt(root.Position, to)
+	end
+	return point
+end
+
 local function send(slot: string, down: boolean)
 	local _, root, hum = parts()
 	if not root or not hum or hum.Health <= 0 then
 		held[slot] = nil
 		return
 	end
+	if down and not player:GetAttribute("MatchId") and (slot ~= "Primary" or Menu.busy()) then
+		return -- 대기실에서는 기본 무기만. 창을 열어 둔 동안에는 쓰지 않습니다
+	end
 	if (down and not Menu.paused and not Talk.open) or held[slot] then
 		held[slot] = if down then true else nil
-		Remotes.Action:FireServer(slot, down, CameraRig.aimPoint(root))
+		Remotes.Action:FireServer(slot, down, aimPoint(root))
 	end
 end
 
@@ -117,11 +136,15 @@ RunService:BindToRenderStep("ArenaCamera", Enum.RenderPriority.Camera.Value + 1,
 		CameraRig.update(dt, if alive then root else nil, hum, center, Menu.paused or Talk.open)
 	else
 		CameraRig.lobby()
+		if hum then
+			hum.AutoRotate = next(held) == nil or CameraRig.lobbyAim() == nil -- 무기를 쓰는 동안에는 겨누는 쪽을 봅니다
+		end
 	end
+	Hud.lobby(id == nil and alive and not Menu.busy(), character)
 	-- 버튼을 누르고 연속으로 쏠 때 조준점이 따라오게 합니다
 	if root and alive and next(held) and os.clock() > aimAt then
 		aimAt = os.clock() + 0.05
-		Remotes.Action:FireServer("Aim", true, CameraRig.aimPoint(root))
+		Remotes.Action:FireServer("Aim", true, aimPoint(root))
 	end
 	Theme.update(state and state:GetAttribute("Map"))
 	Menu.update(state)

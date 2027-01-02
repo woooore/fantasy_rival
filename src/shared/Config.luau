@@ -40,7 +40,8 @@ Config.Draw = { Gold = 300, Gems = 50, Gems10 = 450, Pity = 30 }
 Config.Slots = { "Primary", "Secondary", "Skill1", "Skill2" }
 
 -- 이동속도. 붙어서 싸우는 전사만 조금 빠릅니다
-Config.Speed = { Warrior = 18, Archer = 16.5, Rogue = 16.5, Mage = 16.5, Pirate = 16.5 }
+Config.Speed = { Warrior = 21.6, Archer = 19.8, Rogue = 19.8, Mage = 19.8, Pirate = 19.8 }
+Config.LobbySpeed = 24 -- 대기실에서 걷는 속도
 
 Config.Order = { "Warrior", "Archer", "Rogue", "Mage" }
 -- 봇전과 과녁 연습에서 고를 수 있는 직업. 아래 Classes에 Soon = true인 직업은 "공개 예정"이라 여기에만 나옵니다

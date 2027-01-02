@@ -113,6 +113,20 @@ function CameraRig.update(dt: number, root: BasePart?, hum: Humanoid?, center: V
 	camera.CFrame = CFrame.new(pos) * turn
 end
 
+-- 대기실에서 겨누는 곳: 마우스가 가리키는 곳. 휴대폰과 게임패드는 캐릭터가 보는 쪽(nil)입니다
+function CameraRig.lobbyAim(): Vector3?
+	if not UserInputService.MouseEnabled or UserInputService:GetLastInputType().Name:sub(1, 7) == "Gamepad" then
+		return nil
+	end
+	local mouse = UserInputService:GetMouseLocation()
+	local ray = Workspace.CurrentCamera:ViewportPointToRay(mouse.X, mouse.Y)
+	local aimParams = RaycastParams.new()
+	aimParams.FilterType = Enum.RaycastFilterType.Exclude
+	aimParams.FilterDescendantsInstances = { player.Character :: Instance }
+	local hit = Workspace:Raycast(ray.Origin, ray.Direction * 300, aimParams)
+	return if hit then hit.Position else ray.Origin + ray.Direction * 300
+end
+
 -- 화면 가운데 조준점이 가리키는 월드 위치
 function CameraRig.aimPoint(root: BasePart): Vector3
 	local cf = Workspace.CurrentCamera.CFrame

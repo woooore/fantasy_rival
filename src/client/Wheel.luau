@@ -28,7 +28,8 @@ local function point(degrees: number, radius: number): Vector3
 	return Vector3.new(-math.sin(a), math.cos(a), 0) * radius
 end
 
-local function disc(radius: number): Model
+-- bulbs에는 둘레의 전구를 순서대로 담습니다
+local function disc(radius: number, bulbs: { BasePart }): Model
 	local model = Instance.new("Model")
 	model.Name = "PrizeWheel"
 	local function add(class: string, size: Vector3, at: CFrame, color: Color3, material: Enum.Material, shape: Enum.PartType?): any
@@ -53,7 +54,7 @@ local function disc(radius: number): Model
 			triangle((a + b) / 2, a, Vector3.zero, prize.Color)
 			triangle((a + b) / 2, b, Vector3.zero, prize.Color)
 			add("Part", Vector3.new((a - b).Magnitude + 0.2, radius * 0.06, 0.7), CFrame.Angles(0, 0, math.rad(middle)) * CFrame.new(0, (a + b).Magnitude / 2, 0), GOLD, Enum.Material.Metal)
-			add("Part", Vector3.one * radius * 0.07, CFrame.new(point(middle + STEP / 4, radius)) * CFrame.new(0, 0, -0.35), Color3.fromRGB(255, 244, 205), Enum.Material.Neon, Enum.PartType.Ball)
+			bulbs[#bulbs + 1] = add("Part", Vector3.one * radius * 0.07, CFrame.new(point(middle + STEP / 4, radius)) * CFrame.new(0, 0, -0.35), Color3.fromRGB(255, 244, 205), Enum.Material.Neon, Enum.PartType.Ball)
 		end
 	end
 	add("Part", Vector3.new(0.8, radius * 0.3, radius * 0.3), CFrame.Angles(0, math.rad(90), 0), GOLD, Enum.Material.Metal, Enum.PartType.Cylinder)
@@ -72,19 +73,69 @@ local function labels(parent: Instance)
 	end
 end
 
----------------------------------------------------------------- 대기실에 세워 둔 판 (천천히 돕니다)
-local stand: Model? = nil
-local standAt = CFrame.identity
+---------------------------------------------------------------- 대기실 한가운데에 세워 둔 판 (앞뒤로 하나씩, 천천히 돕니다)
+local stands: { { model: Model, at: CFrame, bulbs: { BasePart } } } = {}
+local sign, signTitle, signNote, sparkle, light
 task.spawn(function()
 	local spot = Workspace:WaitForChild("Lobby"):WaitForChild("WheelSpot") :: BasePart
-	local model = disc(5.8)
-	local face = make("Part", { Size = Vector3.new(11.6, 11.6, 0.05), CFrame = CFrame.new(0, 0, -0.3), Transparency = 1, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false }, model)
-	labels(make("SurfaceGui", { Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 50, LightInfluence = 0, Brightness = 1.2, MaxDistance = 140 }, face))
-	standAt = spot.CFrame
-	model:PivotTo(standAt)
-	model.Parent = Workspace
-	stand = model
+	for side = 0, 1 do
+		local bulbs = {}
+		local model = disc(5.8, bulbs)
+		local face = make("Part", { Size = Vector3.new(11.6, 11.6, 0.05), CFrame = CFrame.new(0, 0, -0.3), Transparency = 1, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false }, model)
+		labels(make("SurfaceGui", { Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 50, LightInfluence = 0, Brightness = 1.2, MaxDistance = 140 }, face))
+		local at = spot.CFrame * CFrame.Angles(0, math.pi * side, 0) * CFrame.new(0, 0, -1)
+		model:PivotTo(at)
+		model.Parent = Workspace
+		stands[side + 1] = { model = model, at = at, bulbs = bulbs }
+	end
+	-- 판 위의 커다란 간판
+	local board = make("BillboardGui", { Adornee = spot, Size = UDim2.fromScale(20, 6), StudsOffsetWorldSpace = Vector3.new(0, 11.2, 0), MaxDistance = 190, LightInfluence = 0, ResetOnSpawn = false }, player:WaitForChild("PlayerGui"))
+	signTitle = text(board, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.33), Size = UDim2.fromScale(0.9, 0.58), TextScaled = true, Font = Enum.Font.GothamBlack, TextStrokeTransparency = 0 })
+	signNote = text(board, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.8), Size = UDim2.fromScale(0.9, 0.3), TextScaled = true, Font = Enum.Font.GothamBlack, TextStrokeTransparency = 0.2 })
+	sparkle = make("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(GOLD, PINK), LightEmission = 1, Rate = 28, Lifetime = NumberRange.new(0.8, 1.6), Speed = NumberRange.new(2, 5),
+		SpreadAngle = Vector2.new(180, 180), Size = NumberSequence.new(0.9, 0), Rotation = NumberRange.new(0, 360), Enabled = false,
+	}, spot)
+	light = make("PointLight", { Color = GOLD, Range = 26, Brightness = 0 }, spot)
+	sign = board
 end)
+
+-- 오늘 무료로 돌릴 수 있으면 간판과 전구가 반짝이고, 이미 돌렸으면 조용해집니다
+local WARM, CYAN = Color3.fromRGB(255, 244, 205), Color3.fromRGB(70, 215, 255)
+local lastBeat, wasFree = -1, nil
+local function shine()
+	local today = os.time() // 86400
+	local free = (player:GetAttribute("SpinDay") or today) < today
+	for _, stand in stands do
+		stand.model:PivotTo(stand.at * CFrame.Angles(0, 0, os.clock() * (if free then 0.7 else 0.25)))
+	end
+	if not sign then
+		return
+	end
+	if free ~= wasFree then
+		wasFree = free
+		signTitle.Text = Ui.t(if free then "하루 1번 무료!" else "행운 돌림판")
+		signNote.Text = Ui.t(if free then "지금 바로 돌려 보세요" else "내일 또 무료로 돌릴 수 있어요")
+		signNote.TextColor3 = if free then Color3.new(1, 1, 1) else Color3.fromRGB(205, 210, 225)
+		signTitle.TextColor3 = Color3.new(1, 1, 1)
+		sparkle.Enabled = free
+	end
+	local wave = math.sin(os.clock() * 5) * 0.5 + 0.5
+	if free then
+		signTitle.TextColor3 = GOLD:Lerp(PINK, wave)
+		signTitle.Size = UDim2.fromScale(0.82 + wave * 0.18, 0.53 + wave * 0.12)
+	end
+	light.Brightness = if free then 1 + wave * 2 else 0.6
+	local beat = math.floor(os.clock() * 5)
+	if beat ~= lastBeat then
+		lastBeat = beat
+		for _, stand in stands do
+			for i, bulb in stand.bulbs do
+				bulb.Color = if not free then WARM elseif (i + beat) % 3 == 0 then PINK elseif (i + beat) % 3 == 1 then GOLD else CYAN
+			end
+		end
+	end
+end
 
 ---------------------------------------------------------------- 화면
 local gui = Ui.screen("Wheel", 6)
@@ -97,7 +148,7 @@ button(frame, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0,
 end)
 
 local view = Shop.viewport(frame, { Position = UDim2.fromOffset(20, 48), Size = UDim2.fromOffset(406, 406), BackgroundTransparency = 1 })
-local picture = disc(5)
+local picture = disc(5, {})
 picture.Parent = view
 do
 	local camera = view.CurrentCamera :: Camera
@@ -176,8 +227,11 @@ local function reveal(result: any)
 end
 
 function Wheel.update(open: boolean, inMatch: boolean)
-	if stand and not inMatch then
-		stand:PivotTo(standAt * CFrame.Angles(0, 0, os.clock() * 0.35))
+	if sign then
+		sign.Enabled = not inMatch and not open
+	end
+	if not inMatch then
+		shine()
 	end
 	if open and not frame.Visible then
 		prizeCard.Visible = false

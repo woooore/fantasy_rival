@@ -207,10 +207,20 @@ def lobby():
         p("GatePlaque_"+name[6:], [x,15.4,-38.3], [17,5,.4], INK, "Metal")
         p(name, [x,6.1,-41.4], [14,12.2,.6], col, "Neon", Transparency=.35)
         for k in range(3): glow("GateRing", [x,.09,-33.5+k*3.2], [9-k*2,.1,.5], col)
-    # 가운데 휴식 공간: 둥근 화단과 소파
-    for yaw in (0,45): p("LoungePlanter", [0,1,12], [9,2,9], WHITE, yaw=yaw); p("LoungeGrass", [0,2.05,12], [8,.2,8], [.38,.66,.36], "Grass", yaw=yaw); glow("LoungeGlow", [0,.12,12], [9.6,.16,9.6], WARM, yaw=yaw)
-    p("Trunk", [0,6,12], [1.1,8.5,1.1], [.48,.36,.27], "Wood")
-    for k,(w,y) in enumerate(((9.5,11),(8,13.6),(5,15.8))): p("Leaves", [0,y,12], [w,3,w], [.36+.05*k,.68,.36], "Grass", yaw=k*30)
+    # 한가운데: 행운 돌림판. 앞뒤 양쪽에서 보입니다. 판과 간판은 src/client/Wheel.luau가 WheelSpot에 세웁니다
+    GOLDEN = [.95,.78,.42]
+    for yaw in (0,45): p("WheelFloor", [0,.25,12], [15,.5,15], WHITE, yaw=yaw); glow("WheelFloorGlow", [0,.14,12], [15.8,.28,15.8], PINK, yaw=yaw)
+    p("WheelBase", [0,1.1,12], [10,1.2,4], INK, "Metal")
+    for z in (9.9,14.1): glow("WheelBaseGlow", [0,1.5,z], [10.1,.2,.2], GOLDEN)
+    p("WheelPole", [0,5.9,12], [1.6,8.6,1], INK, "Metal"); p("WheelSpot", [0,9.2,12], [11.6,11.6,.2], WHITE, Transparency=1, **GHOST)
+    for z in (10.9,13.1): glow("WheelPointer", [0,15.8,z], [1.5,1.5,.5], [1,.2,.3], rot=[.7071,-.7071,0, .7071,.7071,0, 0,0,1])
+    for sx in (1,-1):
+        p("WheelPost", [sx*8,4.3,12], [.9,8,.9], WHITE); glow("WheelBulb", [sx*8,8.9,12], [1.4,1.4,1.4], PINK if sx > 0 else CYAN, children=lamp([1,.85,.9],18,1))
+        for sz in (1,-1):
+            for k in range(2):
+                c = (PINK,CYAN,GOLDEN,VIOLET)[k*2+(sz>0)]; x, z = sx*(5.6+k*1.3), 12+sz*(3.2-k*.9)
+                p("WheelGift", [x,1.05+k*.2,z], [1.4,1.1+k*.4,1.4], [.55*v+.42 for v in c], yaw=k*17); glow("WheelRibbon", [x,1.07+k*.2,z], [.3,1.16+k*.4,1.46], WHITE, yaw=k*17)
+    # 돌림판 둘레의 소파
     for sx in (1,-1):
         for z in (4,24):
             p("SofaSeat", [sx*20,1.1,z], [11,1.4,4], [.30,.34,.44], "Fabric"); p("SofaBack", [sx*20,2.6,z+(1.6 if z > 10 else -1.6)], [11,2.6,.9], [.30,.34,.44], "Fabric")
@@ -255,14 +265,10 @@ def lobby():
         x, z, yaw = 47+k*(6.1+1.45), 38.6-2.5, k*60
         p("WardrobeDoor", [x,7.5,z], [5.8,8.9,.3], CREAM, "Wood", yaw=yaw); p("DoorMirror", [x-k*.2,7.5,z-.12], [4.4,7.4,.2], [.80,.90,.96], "Glass", yaw=yaw, Reflectance=.35)
         p("ClosetPodium", [47+k*8.6,.5,32.2], [3.6,.5,3.6], WHITE); glow("ClosetGlow", [47+k*8.6,.34,32.2], [4.1,.14,4.1], ROSE)
-    # 돌림판 자리: 받침대와 기둥, 빨간 화살표. 판은 src/client/Wheel.luau가 WheelSpot에 세웁니다
-    p("WheelFloor", [-47,.15,37], [22,.3,13], WHITE); glow("WheelFloorGlow", [-47,.1,37], [22.8,.2,13.8], PINK)
-    p("WheelBase", [-47,.9,42], [11,1.2,3.4], INK, "Metal"); glow("WheelBaseGlow", [-47,1.55,42], [11.2,.15,3.6], GOLDEN)
-    p("WheelPole", [-47,5.6,42.6], [1.6,8.6,1], INK, "Metal"); p("WheelSpot", [-47,8.9,41.4], [11.6,11.6,.2], WHITE, Transparency=1, **GHOST)
-    glow("WheelPointer", [-47,15.5,41], [1.5,1.5,.5], [1,.2,.3], rot=[.7071,-.7071,0, .7071,.7071,0, 0,0,1])
-    for sx in (1,-1):
-        p("WheelPost", [-47+sx*8.6,4,42], [.9,8,.9], WHITE); glow("WheelBulb", [-47+sx*8.6,8.6,42], [1.4,1.4,1.4], PINK if sx > 0 else CYAN, children=lamp([1,.85,.9],16,1))
-        for k in range(3): p("WheelGift", [-47+sx*(6.4+k*1.1),.85+(k==1)*.25,38.5+k*.9], [1.5,1.1+(k==1)*.5,1.5], soft((PINK,CYAN,GOLDEN)[k]), yaw=k*17); glow("WheelRibbon", [-47+sx*(6.4+k*1.1),.87+(k==1)*.25,38.5+k*.9], [.3,1.16+(k==1)*.5,1.56], WHITE, yaw=k*17)
+    # 구석 쉼터: 둥근 화단과 큰 나무
+    for yaw in (0,45): p("LoungePlanter", [-47,1,35], [9,2,9], WHITE, yaw=yaw); p("LoungeGrass", [-47,2.05,35], [8,.2,8], [.38,.66,.36], "Grass", yaw=yaw); glow("LoungeGlow", [-47,.12,35], [9.6,.16,9.6], WARM, yaw=yaw)
+    p("Trunk", [-47,6,35], [1.1,8.5,1.1], [.48,.36,.27], "Wood")
+    for k,(w,y) in enumerate(((9.5,11),(8,13.6),(5,15.8))): p("Leaves", [-47,y,35], [w,3,w], [.36+.05*k,.68,.36], "Grass", yaw=k*30)
     # 직업 고르는 곳: 빛나는 홀로그램 단상과 직업 화면 네 개
     p("ClassFloor", [-47,.15,10], [24,.3,30], WHITE); glow("ClassFloorGlow", [-47,.12,10], [24.8,.2,30.8], CYAN)
     for yaw in (0,45): p("ClassTable", [-47,1.1,10], [5.5,2.2,5.5], INK, "Metal", yaw=yaw); glow("ClassTableGlow", [-47,2.3,10], [4.8,.2,4.8], CYAN, yaw=yaw)

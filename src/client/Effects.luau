@@ -826,6 +826,7 @@ function handlers.Finisher(position: Vector3, finisherId: string?)
 	end
 end
 
+local PLAY_WORDS = { "퍽!", "콩!", "아야!", "톡!" } -- 대기실에서는 피해 숫자 대신 나옵니다
 function handlers.Hit(model: Model?, amount: number, kind: string)
 	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root then
@@ -833,11 +834,11 @@ function handlers.Hit(model: Model?, amount: number, kind: string)
 	end
 	local mine = model == player.Character
 	sound(if kind == "Block" then "Block" elseif kind == "Head" or kind == "Back" then "Head" else "Hit", root.Position)
-	if mine and kind ~= "Block" then
+	if mine and kind ~= "Block" and kind ~= "Play" then
 		CameraRig.shake(0.5)
 	end
 	local color = if kind == "Block" then Color3.fromRGB(170, 200, 255)
-		elseif kind == "Head" or kind == "Back" then Color3.fromRGB(255, 210, 70)
+		elseif kind == "Head" or kind == "Back" or kind == "Play" then Color3.fromRGB(255, 210, 70)
 		else Color3.fromRGB(255, 255, 255)
 	local anchor = Instance.new("Attachment")
 	anchor.Position = root.Position + Vector3.new(math.random() * 2 - 1, 2.5, math.random() * 2 - 1)
@@ -853,21 +854,21 @@ function handlers.Hit(model: Model?, amount: number, kind: string)
 	label.TextSize = if kind == "Head" or kind == "Back" or kind == "Heavy" then 30 else 23
 	label.TextColor3 = color
 	label.TextStrokeTransparency = 0.3
-	label.Text = Lang.t((if kind == "Block" then "막음 " elseif kind == "Head" then (if (model :: Model):GetAttribute("Target") then "명중! " else "머리! ") elseif kind == "Back" then "뒤치기! " else "") .. amount)
+	label.Text = Lang.t(if kind == "Play" then PLAY_WORDS[math.random(#PLAY_WORDS)] else (if kind == "Block" then "막음 " elseif kind == "Head" then (if (model :: Model):GetAttribute("Target") then "명중! " else "머리! ") elseif kind == "Back" then "뒤치기! " else "") .. amount)
 	label.Parent = gui
 	TweenService:Create(gui, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffset = Vector3.new(0, 2.5, 0) }):Play()
 	TweenService:Create(label, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 	Debris:AddItem(anchor, 0.8)
 
 	local flash = Instance.new("Highlight")
-	flash.FillColor = if kind == "Block" then Color3.fromRGB(120, 170, 255) else Color3.fromRGB(255, 70, 60)
+	flash.FillColor = if kind == "Block" then Color3.fromRGB(120, 170, 255) elseif kind == "Play" then Color3.fromRGB(255, 225, 120) else Color3.fromRGB(255, 70, 60)
 	flash.FillTransparency = 0.45
 	flash.OutlineTransparency = 1
 	flash.DepthMode = Enum.HighlightDepthMode.Occluded
 	flash.Adornee = model
 	flash.Parent = folder
 	Debris:AddItem(flash, 0.1)
-	if Effects.onHit then
+	if Effects.onHit and kind ~= "Play" then
 		Effects.onHit(mine, kind)
 	end
 end

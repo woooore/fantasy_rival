@@ -173,6 +173,41 @@ function Hud.hit(mine: boolean, kind: string)
 	end
 end
 
+---------------------------------------------------------------- 대기실: 무기 쓰기 안내 (휴대폰은 점프 단추 옆의 단추)
+local playHint = if touch then nil else text(gui, {
+	AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.fromOffset(330, 34), Text = "왼쪽 클릭: 무기 쓰기 (안 다쳐요)", TextSize = 17,
+	BackgroundTransparency = 0.35, BackgroundColor3 = INK, Visible = false,
+})
+local playButton: TextButton? = nil
+if playHint then
+	round(playHint, 9)
+	scaled(playHint)
+else
+	local view = Workspace.CurrentCamera.ViewportSize
+	local phone = math.min(view.X, view.Y) <= 500 -- 태블릿은 점프 단추가 더 큽니다
+	local item = make("TextButton", {
+		AnchorPoint = Vector2.new(1, 1), Position = if phone then UDim2.new(1, -112, 1, -22) else UDim2.new(1, -190, 1, -96), Size = UDim2.fromOffset(74, 74),
+		BackgroundColor3 = INK, BackgroundTransparency = 0.25, BorderSizePixel = 0, AutoButtonColor = false, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextSize = 17, Text = "공격", Visible = false,
+	}, gui)
+	round(item, 37)
+	make("UIStroke", { Color = GOLD, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, item)
+	item.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch and Hud.onSlot then
+			Hud.onSlot("Primary", true)
+		end
+	end)
+	item.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch and Hud.onSlot then
+			Hud.onSlot("Primary", false)
+		end
+	end)
+	playButton = item
+end
+function Hud.lobby(on: boolean, character: Model?)
+	local item = (playHint or playButton) :: GuiObject
+	item.Visible = on and character ~= nil
+end
+
 ---------------------------------------------------------------- 머리 위 이름과 체력 (적은 빨강, 우리 팀은 파랑)
 local plates = {}
 local ALLY, ENEMY = Color3.fromRGB(110, 185, 255), Color3.fromRGB(226, 84, 74)
@@ -273,7 +308,7 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 
 	local camPos = Workspace.CurrentCamera.CFrame.Position
 	for _, child in Workspace:GetChildren() do
-		if child:IsA("Model") and child ~= character and (child:GetAttribute("Class") or child:GetAttribute("Creature")) then
+		if state and child:IsA("Model") and child ~= character and (child:GetAttribute("Class") or child:GetAttribute("Creature")) then
 			local root = child:FindFirstChild("HumanoidRootPart") :: BasePart?
 			if root and (root.Position - camPos).Magnitude <= 260 then
 				plate(child)
@@ -283,7 +318,7 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 	for model, item in plates do
 		local other = model:FindFirstChildOfClass("Humanoid")
 		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not model.Parent or not other or (root and (root.Position - camPos).Magnitude > 280) then
+		if not state or not model.Parent or not other or (root and (root.Position - camPos).Magnitude > 280) then
 			item.board:Destroy()
 			plates[model] = nil
 		else
@@ -301,11 +336,11 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 	end
 
 	local class = character and Config.Classes[character:GetAttribute("Class") or ""]
-	combat.Visible = class ~= nil and hum ~= nil and hum.Health > 0
-	if not character or not class or not hum then
+	combat.Visible = state ~= nil and class ~= nil and hum ~= nil and hum.Health > 0
+	if not state or not character or not class or not hum then
 		return 0
 	end
-	guide.Visible = not touch and state ~= nil and state:GetAttribute("Mode") == "Practice"
+	guide.Visible = not touch and state:GetAttribute("Mode") == "Practice"
 	if guide.Visible then
 		guideTitle.Text = Ui.t(class.Name .. "  체력 " .. class.Health)
 		describe(character:GetAttribute("Class"))

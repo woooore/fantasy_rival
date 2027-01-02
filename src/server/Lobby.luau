@@ -3,7 +3,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Cosmetics = require(ReplicatedStorage.Shared.Cosmetics)
+local Combat = require(script.Parent.Combat)
 local Profile = require(script.Parent.Profile)
 local Remotes = ReplicatedStorage.Remotes
 
@@ -15,12 +17,39 @@ local function inMatch(player: Player): boolean
 	return player:GetAttribute("MatchId") ~= nil
 end
 
--- 고른 직업의 무기를 대기실에서도 들고 다니게 합니다
+-- 대기실 장난: 모두가 서로 다른 편이라 누구에게나 무기를 휘두를 수 있습니다. 피해는 없습니다
+local playground = Combat.newMatch({})
+playground.play, playground.live = true, true
+local function stopPlaying(f)
+	Combat.remove(f)
+	local i = table.find(playground.players, f.player)
+	if i then
+		table.remove(playground.players, i)
+	end
+end
+
+-- 대전에 들어갔거나 나간 사람을 뺍니다. Combat.step보다 먼저 부릅니다
+function Lobby.step()
+	for i = #playground.fighters, 1, -1 do
+		local f = playground.fighters[i]
+		if f.player.Parent ~= Players or inMatch(f.player) or f.player.Character ~= f.model then
+			stopPlaying(f)
+		end
+	end
+end
+
+-- 고른 직업의 무기를 대기실에서도 들고 다니고 쓸 수 있게 합니다
 function Lobby.showWeapon(player: Player)
 	local character = player.Character
 	if character and not inMatch(player) then
 		local class = Lobby.picks[player] or "Warrior"
-		Cosmetics.apply(character, class, Profile.look(player, class))
+		local old = Combat.fighterOf(player)
+		if old then
+			stopPlaying(old)
+		end
+		character:SetAttribute("DrawStart", nil)
+		Combat.newFighter(playground, player.UserId, character, class, player, Profile.look(player, class))
+		table.insert(playground.players, player)
 	end
 end
 
@@ -44,7 +73,7 @@ function Lobby.spawn(player: Player)
 	Lobby.showWeapon(player)
 	local hum = character:WaitForChild("Humanoid", 5) :: Humanoid?
 	if hum then
-		hum.WalkSpeed = 20
+		hum.WalkSpeed = Config.LobbySpeed
 		hum.Died:Once(function()
 			task.wait(2)
 			if player.Character == character then
@@ -164,8 +193,7 @@ function Lobby.setup()
 	local wardrobe = lobby:WaitForChild("Wardrobe") :: BasePart
 	floating(wardrobe, "내 옷장", 10)
 	prompt(wardrobe, "옷장 열기", "Closet")
-	local wheel = lobby:WaitForChild("WheelSpot") :: BasePart -- 돌아가는 판은 화면 쪽 Wheel.luau가 여기에 세웁니다
-	floating(wheel, "행운 돌림판", 9)
+	local wheel = lobby:WaitForChild("WheelSpot") :: BasePart -- 돌아가는 판과 위의 무료 간판은 화면 쪽 Wheel.luau가 여기에 세웁니다
 	prompt(wheel, "돌림판 돌리기", "Wheel")
 	local bigScreen = lobby:WaitForChild("BigScreen") :: BasePart
 	write(bigScreen, "FANTASY RIVAL", "여러 사람과 함께 대기실을 쓰고 겨뤄 보세요")

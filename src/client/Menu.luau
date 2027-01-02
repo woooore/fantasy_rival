@@ -224,6 +224,11 @@ local pauseButton = button(gui, { AnchorPoint = Vector2.new(1, 0), Position = UD
 end)
 Ui.scaled(pauseButton)
 
+-- 대기실에서 창을 열어 둔 상태인지
+function Menu.busy(): boolean
+	return open ~= nil
+end
+
 function Menu.toggle()
 	if player:GetAttribute("MatchId") then
 		Menu.paused = not Menu.paused
@@ -283,7 +288,8 @@ function Menu.update(state: Instance?)
 	local today = os.time() // 86400
 	local freeSpin = (player:GetAttribute("SpinDay") or today) < today
 	wheelButton.Text = Ui.t(if freeSpin then "돌림판 · 무료 1번!" else "돌림판")
-	wheelButton.BackgroundColor3, wheelButton.BackgroundTransparency = if freeSpin then PINK else INK, if freeSpin then 0 else 0.15
+	local glow = math.sin(os.clock() * 5) * 0.5 + 0.5 -- 무료로 돌릴 수 있으면 반짝입니다
+	wheelButton.BackgroundColor3, wheelButton.BackgroundTransparency = if freeSpin then PINK:Lerp(GOLD, glow) else INK, if freeSpin then 0 else 0.15
 	Welcome.update(not inMatch and open == nil and queued == nil)
 	-- 개인전에서 쓰러지면 다시 나올 때까지 직업을 바꿀 수 있습니다
 	local respawnAt = if phase == "Fight" then player:GetAttribute("RespawnAt") else nil

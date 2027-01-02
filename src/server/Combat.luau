@@ -16,7 +16,7 @@ local handlers = {}
 
 local mapParams = RaycastParams.new()
 mapParams.FilterType = Enum.RaycastFilterType.Include
-mapParams.FilterDescendantsInstances = { Workspace:WaitForChild("Arenas"), Workspace.Terrain }
+mapParams.FilterDescendantsInstances = { Workspace:WaitForChild("Arenas"), Workspace:WaitForChild("Lobby"), Workspace.Terrain }
 mapParams.IgnoreWater = true
 Combat.mapParams = mapParams
 
@@ -48,6 +48,7 @@ function Combat.newMatch(players: { Player })
 		fighters = {},
 		arrows = {},
 		live = false, -- 라운드 진행 중일 때만 공격 가능
+		play = false, -- 대기실: 무기를 휘두를 수만 있고 피해는 없습니다
 		token = 0, -- 라운드가 바뀌면 이전 라운드의 지연 공격을 무효로 만듭니다
 	}
 	table.insert(matches, match)
@@ -100,11 +101,13 @@ function Combat.newFighter(match, team: number, model: Model, class: string, pla
 	local cfg = Config.Classes[class]
 	local hum = model:WaitForChild("Humanoid") :: Humanoid
 	local maxHp = math.max(10, math.round(cfg.Health * (if advOptions and advOptions.hpMul then advOptions.hpMul else 1)))
-	hum.MaxHealth = maxHp
-	hum.Health = maxHp
-	hum.WalkSpeed = 0
 	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
-	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	if not match.play then -- 대기실에서는 체력이 없고 이름표도 로블록스 것을 그대로 씁니다
+		hum.MaxHealth = maxHp
+		hum.Health = maxHp
+		hum.WalkSpeed = 0
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	end
 	model:SetAttribute("Team", team)
 	model:SetAttribute("Class", class)
 	Cosmetics.apply(model, class, look)
@@ -290,6 +293,9 @@ local function damage(attacker, weapon: string, target, amount: number, from: Ve
 		return false
 	elseif (target.safeUntil or 0) > now() then
 		return true -- 개인전에서 막 나온 사람은 막은 것처럼 기절이나 감속도 받지 않습니다
+	elseif target.match.play then
+		fx(target, "Hit", target.model, 0, "Play") -- 대기실 장난: 맞은 표시만 나고 아무 일도 없습니다
+		return true
 	end
 	amount *= (attacker and attacker.dmgMul or 1)
 	local blocked = false
@@ -1044,6 +1050,9 @@ end
 
 -- 플레이어와 봇이 똑같이 사용하는 입력 함수
 function Combat.input(f, slotName: string, down: boolean, aim: Vector3?)
+	if f.match.play and slotName ~= "Primary" then
+		return -- 대기실에서 E는 문과 상점을 여는 키라서 기본 무기만 씁니다
+	end
 	if slotName == "Skill3" then
 		if aim then
 			f.aim = aim
@@ -1093,7 +1102,7 @@ local function stepFighter(f, dt: number)
 		end
 	end
 
-	local speed = Config.Speed[f.class]
+	local speed = if f.match.play then Config.LobbySpeed else Config.Speed[f.class]
 	if f.maxGuard then
 		local shield = slots.Secondary
 		local can = f.hold.Secondary and t >= f.guardBrokenUntil and t >= f.stunUntil and t >= f.busyUntil

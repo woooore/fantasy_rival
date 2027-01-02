@@ -285,6 +285,7 @@ Players.PlayerRemoving:Connect(function(player)
 end)
 
 RunService.Heartbeat:Connect(function(dt)
+	Lobby.step()
 	Combat.step(dt)
 	Match.step()
 end)
