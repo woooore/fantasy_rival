@@ -34,6 +34,34 @@ UserInputService.InputChanged:Connect(function(input, processed)
 	end
 end)
 
+-- 벽에 막히면 그 앞에서 멈춥니다
+local function reach(from: Vector3, offset: Vector3): Vector3
+	local hit = Workspace:Raycast(from, offset, params)
+	return from + offset.Unit * (if hit then math.max(0, hit.Distance - 0.5) else offset.Magnitude)
+end
+
+-- 카메라가 내 캐릭터에 가까워질수록 내 화면에서만 캐릭터를 비춰 보이게 합니다
+local FADE_FROM, FADE_TO = 7, 3.5
+local faded: Model? = nil
+local function fade(character: Model?, value: number)
+	if faded and (faded ~= character or value <= 0) then
+		for _, item in faded:GetDescendants() do
+			if item:IsA("BasePart") or item:IsA("Decal") then
+				item.LocalTransparencyModifier = 0
+			end
+		end
+		faded = nil
+	end
+	if character and value > 0 then
+		faded = character
+		for _, item in character:GetDescendants() do
+			if item:IsA("BasePart") or item:IsA("Decal") then
+				item.LocalTransparencyModifier = value
+			end
+		end
+	end
+end
+
 function CameraRig.start(root: BasePart)
 	local look = root.CFrame.LookVector
 	yaw, pitch = math.atan2(-look.X, -look.Z), math.rad(-8)
@@ -41,6 +69,7 @@ function CameraRig.start(root: BasePart)
 end
 
 function CameraRig.stop()
+	fade(nil, 0)
 	if active then
 		active = false
 		stick = Vector2.zero
@@ -101,10 +130,11 @@ function CameraRig.update(dt: number, root: BasePart?, hum: Humanoid?, center: V
 	end
 	local turn = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 	local pivot = root.Position + Vector3.new(0, 2, 0)
-	local offset = turn:VectorToWorldSpace(Vector3.new(2.2, 0.8, 11 - zoom * 3))
-	local hit = Workspace:Raycast(pivot, offset, params)
-	local distance = if hit then math.max(0.6, hit.Distance - 0.5) else offset.Magnitude
-	local pos = pivot + offset.Unit * distance
+	-- 어깨 옆으로 먼저 나간 다음 뒤로 물러납니다. 등 뒤가 벽이어도 어깨너머 자리를 지켜서 뒤통수가 조준점을 가리지 않습니다
+	local shoulder = reach(pivot, turn:VectorToWorldSpace(Vector3.new(2.2, 0.8, 0)))
+	local pos = reach(shoulder, turn:VectorToWorldSpace(Vector3.new(0, 0, 11 - zoom * 3)))
+	local gap = (pos - pivot).Magnitude
+	fade(root.Parent :: Model, if gap < 1.5 then 1 else math.clamp((FADE_FROM - gap) / (FADE_FROM - FADE_TO), 0, 1) * 0.85)
 	if shake > 0.01 then
 		pos += Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * shake
 		shake *= math.exp(-10 * dt)
