@@ -12,9 +12,9 @@ local Bot = require(Server.Bot)
 local Arenas = require(Server.Arenas)
 
 local PAIRS, ROUNDS = {}, {}
-for i, a in Config.PracticeOrder do
-	for j = i + 1, #Config.PracticeOrder do
-		table.insert(PAIRS, { a, Config.PracticeOrder[j] })
+for i, a in Config.Order do
+	for j = i + 1, #Config.Order do
+		table.insert(PAIRS, { a, Config.Order[j] })
 		table.insert(ROUNDS, 10)
 	end
 end
