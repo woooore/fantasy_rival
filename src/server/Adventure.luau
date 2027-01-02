@@ -530,6 +530,28 @@ local function removeFoe(s, i: number)
 	foe.bot.f.model:Destroy()
 end
 
+-- 몸을 키운 보스는 로블록스가 정한 높이로 서면 발이 땅에 묻힙니다. 엉덩이부터 발바닥까지를 직접 재서 맞춥니다.
+-- 바닥을 기준으로 재면 계단이나 돌 옆에서 값이 흔들리므로 몸 길이만 봅니다
+local function plantFoe(s, f, scale: number)
+	for _ = 1, 12 do
+		if s.closed or not Combat.isAlive(f) then
+			return
+		end
+		local foot = math.huge
+		for _, name in { "LeftFoot", "RightFoot" } do
+			local part = f.model:FindFirstChild(name)
+			if part then
+				foot = math.min(foot, part.Position.Y - part.Size.Y / 2)
+			end
+		end
+		local hip = f.root.Position.Y - f.root.Size.Y / 2 - foot
+		if hip > scale * 1.9 and hip < scale * 2.5 and math.abs(hip - f.hum.HipHeight) > 0.03 then
+			f.hum.HipHeight = hip
+		end
+		task.wait(0.25)
+	end
+end
+
 local function spawnFoe(s, kind: string, at)
 	s.foePending += 1
 	task.spawn(function()
@@ -547,16 +569,11 @@ local function spawnFoe(s, kind: string, at)
 			f.kind = kind
 			if info.Scale then
 				model:ScaleTo(info.Scale) -- 무기와 장식을 붙인 뒤에 키워야 함께 커집니다
-				-- 다리 길이를 직접 재서 서 있는 높이를 맞춥니다. 커진 보스의 발이 땅에 묻히거나 뜨지 않게
-				local foot = model:FindFirstChild("LeftFoot") :: BasePart?
-				if foot then
-					local hip = (f.root.Position.Y - f.root.Size.Y / 2) - (foot.Position.Y - foot.Size.Y / 2)
-					if hip > info.Scale and hip < info.Scale * 3.5 then
-						f.hum.HipHeight = hip
-					end
-				end
 			end
 			model:SetAttribute("Label", info.Name)
+			if info.Scale then
+				task.spawn(plantFoe, s, f, info.Scale)
+			end
 			local bot = Bot.new(f, info.Level)
 			bot.home, bot.sight = world(s, at), if info.Boss then 55 else 34
 			table.insert(s.foes, { bot = bot, kind = kind, at = at, slamAt = os.clock() + 6 })
