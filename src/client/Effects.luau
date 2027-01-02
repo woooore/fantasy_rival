@@ -310,7 +310,7 @@ end
 ---------------------------------------------------------------- 화살
 local SHOTS = {
 	Arrow = { Color3.fromRGB(235, 220, 180), Vector3.new(0.14, 0.14, 2.8) },
-	Frost = { Color3.fromRGB(120, 210, 255), Vector3.new(0.18, 0.18, 2.8) },
+	Bomb = { Color3.fromRGB(255, 120, 40), Vector3.new(0.2, 0.2, 3.2) },
 	Shuriken = { Color3.fromRGB(120, 245, 255), Vector3.new(2.6, 0.16, 0.55) },
 	Dagger = { Color3.fromRGB(255, 205, 120), Vector3.new(0.16, 0.5, 2) },
 	IceBall = { Color3.fromRGB(150, 225, 255), Vector3.new(2.7, 2.7, 2.7) },
@@ -341,12 +341,38 @@ local function hookClaws(shaft: Part): (cf: CFrame) -> ()
 	end
 end
 
+-- 폭탄 화살 앞에 달린 까만 폭탄과 깜빡이는 심지
+local function bombHead(shaft: Part): (cf: CFrame) -> ()
+	shaft.Color, shaft.Material = Color3.fromRGB(120, 78, 42), Enum.Material.Wood
+	local bomb = effectPart(Vector3.one * 1.3, shaft.CFrame, Color3.fromRGB(38, 36, 46))
+	bomb.Shape = Enum.PartType.Ball
+	bomb.Material = Enum.Material.Metal
+	bomb.Parent = shaft
+	local band = effectPart(Vector3.new(1.36, 1.36, 0.26), shaft.CFrame, Color3.fromRGB(235, 60, 45))
+	band.Material = Enum.Material.SmoothPlastic
+	band.Parent = shaft
+	local spark = effectPart(Vector3.one * 0.45, shaft.CFrame, Color3.fromRGB(255, 220, 90))
+	spark.Shape = Enum.PartType.Ball
+	spark.Parent = shaft
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(255, 160, 60)
+	light.Range = 14
+	light.Brightness = 3
+	light.Parent = spark
+	return function(cf)
+		bomb.CFrame = cf * CFrame.new(0, 0, -1.6)
+		band.CFrame = bomb.CFrame
+		spark.CFrame = cf * CFrame.new(0, 0.85, -1.6)
+		spark.Size = Vector3.one * (0.45 + 0.25 * math.sin(os.clock() * 40))
+	end
+end
+
 local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: string, gravity: number, effect: string?, shotForm: string?)
 	local color, size = (SHOTS[kind] or SHOTS.Arrow)[1], (SHOTS[kind] or SHOTS.Arrow)[2]
-	-- 느려지게 하는 얼음 기술은 알아보기 쉽게 원래 모습을 지킵니다
-	local icy = kind == "Frost" or kind == "IceBall"
-	local custom = if not icy then shotForm else nil
-	local skin = if not icy then ShotSkins.get(effect) else nil
+	-- 얼음 덩어리와 폭탄 화살은 알아보기 쉽게 원래 모습을 지킵니다
+	local plain = kind == "Bomb" or kind == "IceBall"
+	local custom = if not plain then shotForm else nil
+	local skin = if not plain then ShotSkins.get(effect) else nil
 	if skin then
 		color = skin.Second
 	end
@@ -381,7 +407,7 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 	end
 
 	local shaft = effectPart(size, CFrame.lookAt(origin, origin + velocity), color)
-	local width = if kind == "Fireball" then 0.7 elseif kind == "Shuriken" then 0.55 elseif kind == "Dagger" then 0.3 elseif kind == "IceBall" then 1.2 else 0.12
+	local width = if kind == "Fireball" then 0.7 elseif kind == "Shuriken" then 0.55 elseif kind == "Dagger" then 0.3 elseif kind == "IceBall" then 1.2 elseif kind == "Bomb" then 0.4 else 0.12
 	local extra: Part? = nil
 	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 	a0.Position, a1.Position = Vector3.new(0, width, size.Z * 0.4), Vector3.new(0, -width, size.Z * 0.4)
@@ -483,6 +509,8 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 	if kind == "Hook" then
 		shaft.Material = Enum.Material.Metal
 		skinUpdate = hookClaws(shaft)
+	elseif kind == "Bomb" then
+		skinUpdate = bombHead(shaft)
 	end
 	arrows[id] = {
 		skinParts = skinParts, skinUpdate = skinUpdate, effect = if skin then effect else nil, boom = kind == "Fireball",

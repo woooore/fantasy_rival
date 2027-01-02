@@ -478,7 +478,7 @@ local function shoot(f, aim: Vector3, info): any?
 	local shot = {
 		id = nextArrowId, owner = f, pos = origin, vel = dir * info.speed, life = info.life or Config.ArrowLife, radius = info.radius,
 		amount = info.amount, gravity = info.gravity, headMul = info.headMul, backMul = info.backMul, frost = info.frost,
-		splash = info.splash, splashRadius = info.splashRadius, name = info.name, pull = info.pull, vanish = info.vanish,
+		splash = info.splash, splashRadius = info.splashRadius, name = info.name, pull = info.pull, vanish = info.vanish, near = info.near,
 	}
 	fx(f, "Arrow", shot.id, origin, shot.vel, info.kind, info.gravity, f.effect, f.shotForm)
 	-- 바로 앞에 붙은 적은 겹쳐서 지나갈 수 있어 따로 처리
@@ -495,6 +495,20 @@ local function shoot(f, aim: Vector3, info): any?
 	end
 	table.insert(f.match.arrows, shot)
 	return shot
+end
+
+-- 폭탄 화살이 적을 스쳐 지나가는 순간의 위치. 아직 다가가는 중이거나 사이가 벽으로 막혔으면 nil
+local function passing(shot, dir: Vector3, reach: number): Vector3?
+	for _, target in shot.owner.match.fighters do
+		if target.team ~= shot.owner.team and Combat.isAlive(target) then
+			local along = (target.root.Position - shot.pos):Dot(dir)
+			local point = shot.pos + dir * math.max(along, 0)
+			if along > -1 and along < reach and (target.root.Position - point).Magnitude <= shot.near and exposed(point, target) then
+				return point
+			end
+		end
+	end
+	return nil
 end
 
 local function stepArrow(shot, dt: number): boolean
@@ -532,6 +546,12 @@ local function stepArrow(shot, dt: number): boolean
 			end
 		end
 		fx(shot.owner, "ArrowEnd", shot.id, hit.Position, true)
+		return true
+	end
+	local near = if shot.near and reach > 0.01 then passing(shot, move.Unit, reach) else nil
+	if near then
+		explode(shot, near, nil)
+		fx(shot.owner, "ArrowEnd", shot.id, near, true)
 		return true
 	end
 	if wall then
@@ -704,13 +724,16 @@ handlers.SuperJump = {
 	end,
 }
 
-handlers.FrostArrow = {
+handlers.BombArrow = {
 	use = function(f, slotName, slot, aim)
 		cancelDraw(f)
 		setCooldown(f, slotName, slot.Cooldown)
 		setCooldown(f, "Primary", 0.3)
 		fx(f, "Swing", f.model, "Shoot", 0.3)
-		shoot(f, aim, { name = slot.Name, kind = "Frost", gravity = Config.ArrowGravity, speed = slot.Speed, amount = slot.Damage, frost = slot })
+		shoot(f, aim, {
+			name = slot.Name, kind = "Bomb", gravity = Config.ArrowGravity, speed = slot.Speed, amount = slot.Damage,
+			splash = slot.Splash, splashRadius = slot.SplashRadius, near = slot.Near,
+		})
 	end,
 }
 

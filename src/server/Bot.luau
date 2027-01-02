@@ -194,7 +194,7 @@ function Bot:archer(target, targetPos: Vector3, dist: number, sees: boolean, _t:
 			self:press("Secondary")
 		elseif dist < 15 and self:can("Skill1") then
 			self:press("Skill1")
-		elseif dist < 32 and self:can("Skill2") then
+		elseif dist < 45 and self:can("Skill2") then
 			self:press("Skill2", self:aimAt(target, slots.Skill2.Speed, Config.ArrowGravity))
 		elseif f.drawStart then
 			local drawn = Workspace:GetServerTimeNow() - f.drawStart

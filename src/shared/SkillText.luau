@@ -39,8 +39,8 @@ local WRITE = {
 	SuperJump = function(s)
 		return "아주 높이 점프\n" .. wait(s)
 	end,
-	FrostArrow = function(s)
-		return "피해 " .. s.Damage .. ", " .. n(s.SlowTime) .. "초 느려짐\n" .. wait(s)
+	BombArrow = function(s)
+		return "피해 " .. s.Damage .. ", 주변 폭발 " .. s.Splash .. "\n" .. wait(s)
 	end,
 	Throw = function(s)
 		return "피해 " .. s.Damage .. ", 머리 " .. n(s.HeadMul) .. "배" .. (if s.BackMul then ", 등 " .. n(s.BackMul) .. "배" else "") .. "\n" .. every(s.Cooldown)

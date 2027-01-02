@@ -80,7 +80,7 @@ Config.Classes = {
 	},
 	Archer = {
 		Name = "궁수",
-		Desc = "높이 뛰어올라 멀리서 쏘고, 붙으면 활로 후려칩니다.",
+		Desc = "높이 뛰어올라 멀리서 쏘고, 폭탄 화살로 주변까지 터뜨립니다.",
 		Color = Color3.fromRGB(88, 170, 96),
 		Health = 100,
 		Slots = {
@@ -100,8 +100,9 @@ Config.Classes = {
 				Up = 102, Speed = 44, Duration = 0.9,
 			},
 			Skill2 = {
-				Kind = "FrostArrow", Name = "서리 화살", Cooldown = 13,
-				Damage = 12, Speed = 190, SlowMul = 0.55, SlowTime = 2,
+				-- 맞거나 땅에 닿으면 터집니다. 적의 Near 안쪽을 스쳐 지나가도 터져서, 조금 빗나가도 피해가 들어갑니다
+				Kind = "BombArrow", Name = "폭탄 화살", Cooldown = 8,
+				Damage = 22, Splash = 16, SplashRadius = 10, Near = 5, Speed = 190,
 			},
 		},
 	},

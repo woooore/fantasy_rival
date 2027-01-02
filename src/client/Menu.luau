@@ -63,7 +63,7 @@ local home = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparenc
 local function show(screen: string?)
 	open = screen
 end
--- 왼쪽은 놀 거리, 오른쪽은 꾸미기. 옷장은 대기실에 있는 진짜 옷장으로 엽니다
+-- 왼쪽은 놀 거리, 오른쪽은 꾸미기. 옷장은 대기실에 있는 진짜 옷장으로도 열 수 있습니다
 local function column(anchor: Vector2, position: UDim2, width: number, height: number): Frame
 	local item = make("Frame", { AnchorPoint = anchor, Position = position, Size = UDim2.fromOffset(width, height), BackgroundTransparency = 1 }, home)
 	Ui.scaled(item)
@@ -86,7 +86,7 @@ menuButton(side, 198, 200, "Target", "과녁 연습")
 local recommend = Ui.badge(adventureButton, "추천!")
 recommend.Position = UDim2.new(1, -40, 0, -9) -- 위쪽 단추의 글씨를 가리지 않게 오른쪽 끝에
 local recommendStroke = make("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = GOLD, Thickness = 3 }, adventureButton)
-local style = column(Vector2.new(1, 0), UDim2.new(1, -20, 0, 64), 220, 294)
+local style = column(Vector2.new(1, 0), UDim2.new(1, -20, 0, 64), 220, 326)
 local purse = text(style, {
 	Size = UDim2.fromOffset(168, 44), BackgroundTransparency = 0.15, BackgroundColor3 = INK, TextColor3 = GOLD, TextScaled = true, Font = Enum.Font.GothamBlack,
 })
@@ -99,15 +99,17 @@ end)
 Deals.card(style, UDim2.fromOffset(0, 56), UDim2.fromOffset(220, 106), function()
 	show("Deals")
 end)
-local function half(x: number, y: number, screen: string, words: string): TextButton
-	local item = menuButton(style, y, 105, screen, words)
-	item.Position = UDim2.fromOffset(x, y)
+-- 휴대폰의 점프 단추와 겹치지 않게 세 줄을 낮게 쌓습니다
+local function small(x: number, y: number, width: number, screen: string, words: string): TextButton
+	local item = menuButton(style, y, width, screen, words)
+	item.Position, item.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(width, 46)
 	return item
 end
-half(0, 172, "Shop", "상점")
-half(115, 172, "Class", "직업")
-half(0, 238, "Draw", "뽑기")
-local wheelButton = half(115, 238, "Wheel", "돌림판")
+small(0, 172, 105, "Closet", "옷장")
+small(115, 172, 105, "Shop", "상점")
+small(0, 226, 105, "Class", "직업")
+small(115, 226, 105, "Draw", "뽑기")
+local wheelButton = small(0, 280, 220, "Wheel", "돌림판")
 Ui.size(wheelButton, 18)
 
 -- 내가 PVP 상대를 찾는 중일 때 상단 바
