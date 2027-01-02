@@ -328,6 +328,12 @@ function Hud.update(dt: number, state: Instance?, character: Model?, hum: Humano
 	for name, slot in slots do
 		local info = class.Slots[name]
 		local remain = (character:GetAttribute("CD_" .. name) or 0) - t
+		if info.Mag then -- 리볼버는 남은 총알을 보여 줍니다
+			local ammo = character:GetAttribute("Ammo") or info.Mag
+			slot.label.Text = Ui.t(if ammo > 0 then info.Name .. "  " .. ammo .. "발" else "장전 중")
+			slot.cover.Size = UDim2.fromScale(1, if ammo == 0 then math.clamp(remain / info.Reload, 0, 1) else 0)
+			continue
+		end
 		local long = info.Cooldown and info.Cooldown > 2
 		slot.label.Text = Ui.t(if long and remain > info.Cooldown + 0.05 then "사용 중" elseif long and remain > 0 then string.format("%.1f", remain) else info.Name)
 		slot.cover.Size = UDim2.fromScale(1, if (long or info.Kind == "Throw") and remain > 0 then math.clamp(remain / info.Cooldown, 0, 1) else 0)

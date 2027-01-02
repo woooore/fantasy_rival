@@ -304,6 +304,8 @@ def target_range():
     # 벽 타기와 슈퍼 점프를 해볼 수 있는 단
     part("Block", [-20,5,-28], [14,10,10], [.32,.36,.46], "SmoothPlastic"); part("BlockTop", [-20,10.1,-28], [14.4,.2,10.4], CYAN, "Neon")
     part("Block", [-8.5,2.5,-29], [8,5,8], [.42,.46,.56], "SmoothPlastic")
+    # 해적의 밧줄을 걸어 볼 높은 지붕
+    part("Block", [22,12,-28], [12,24,10], [.32,.36,.46], "SmoothPlastic"); part("BlockTop", [22,24.1,-28], [12.4,.2,10.4], PINK, "Neon")
     for n, x, yaw in (("Spawn1",-50,-90),("Spawn2",50,90)): part(n, [x,.05,0], [7,.1,8], CYAN, "Neon", yaw=yaw, CanCollide=False, CanQuery=False, Transparency=.4)
 
 if __name__ == "__main__":

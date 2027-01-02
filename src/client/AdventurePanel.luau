@@ -21,6 +21,7 @@ local LEFT, RIGHT, TOP = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right, En
 local Panel = {}
 Panel.onPick = function(_class: string) end
 Panel.onClose = function() end
+Panel.onSoon = function(_class: string) end -- 공개 예정 직업을 눌렀을 때
 
 -- 보석이 모자라면 보석 사기 창을 열고 false
 local function afford(price: number): boolean
@@ -60,10 +61,20 @@ end
 
 ---------------------------------------------------------------- 시작: 직업과 이야기
 local classButtons = {}
-for i, id in Config.Order do
-	classButtons[id] = button(pages.Start, { Position = UDim2.fromOffset(28 + (i - 1) * 179, 72), Size = UDim2.fromOffset(167, 62), Text = Config.Classes[id].Name, TextSize = 24 }, function()
-		Panel.onPick(id)
+for i, id in Config.PracticeOrder do
+	local soon = Config.Classes[id].Soon
+	local item = button(pages.Start, { Position = UDim2.fromOffset(28 + (i - 1) * 143, 72), Size = UDim2.fromOffset(132, 62), Text = Config.Classes[id].Name, TextSize = 24, BackgroundColor3 = CARD, TextColor3 = MUTED }, function()
+		if soon then
+			Panel.onSoon(id)
+		else
+			Panel.onPick(id)
+		end
 	end)
+	if soon then
+		Ui.soon(item)
+	else
+		classButtons[id] = item
+	end
 end
 local storyCard = make("Frame", { Position = UDim2.fromOffset(28, 148), Size = UDim2.fromOffset(704, 180), BackgroundColor3 = CARD, BorderSizePixel = 0 }, pages.Start)
 round(storyCard, 12)

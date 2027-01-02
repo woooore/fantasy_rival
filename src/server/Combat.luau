@@ -151,6 +151,11 @@ function Combat.newFighter(match, team: number, model: Model, class: string, pla
 		guardBrokenUntil = 0,
 		invisibleUntil = 0,
 	}
+	local mag = cfg.Slots.Primary.Mag
+	if mag then
+		f.ammo, f.refillAt = mag, 0
+		model:SetAttribute("Ammo", mag)
+	end
 	if shield then
 		model:SetAttribute("Guard", shield)
 		model:SetAttribute("MaxGuard", shield)
@@ -205,6 +210,13 @@ end
 local function setCooldown(f, slot: string, seconds: number)
 	f.ready[slot] = now() + seconds
 	f.model:SetAttribute("CD_" .. slot, f.ready[slot])
+end
+
+-- 이미 더 오래 쉬는 중이면 그대로 둡니다
+local function restAtLeast(f, slot: string, seconds: number)
+	if (f.ready[slot] or 0) < now() + seconds then
+		setCooldown(f, slot, seconds)
+	end
 end
 
 local function isReady(f, slot: string): boolean
@@ -405,6 +417,20 @@ local function explode(shot, position: Vector3, direct)
 	end
 end
 
+-- 갈고리에 맞은 상대를 던진 사람 앞으로 끌어옵니다
+local function reel(f, target, slot)
+	if target.isTarget then
+		return
+	end
+	local offset = f.root.Position - target.root.Position
+	local seconds = math.clamp((offset.Magnitude - slot.Near) / slot.PullSpeed, 0, 1)
+	stun(target, seconds + slot.Stun)
+	if seconds > 0.02 then
+		push(target, offset.Unit * slot.PullSpeed, seconds, "Reel")
+	end
+	fx(f, "Reel", f.model, target.model, math.max(seconds, 0.15))
+end
+
 local function hitTarget(shot, target, from: Vector3, head: boolean)
 	local mul, kind = 1, "Arrow"
 	if head and shot.headMul then
@@ -417,6 +443,9 @@ local function hitTarget(shot, target, from: Vector3, head: boolean)
 	local blocked = damage(shot.owner, shot.name, target, shot.amount * mul, from, kind)
 	if shot.frost and not blocked then
 		slow(target, shot.frost.SlowMul, shot.frost.SlowTime)
+	end
+	if shot.pull and not blocked and Combat.isAlive(target) and Combat.isAlive(shot.owner) then
+		reel(shot.owner, target, shot.pull)
 	end
 	-- 도적 모험 각성: 명중 시 주변 적에게 연쇄 충격 피해
 	if not blocked and shot.owner.adventure and shot.owner.adventure.awake and shot.owner.class == "Rogue" then
@@ -434,16 +463,16 @@ local function hitTarget(shot, target, from: Vector3, head: boolean)
 	end
 end
 
--- 날아가는 것 전부 (화살, 표창, 단검, 화염구, 얼음 덩어리, 검기)
-local function shoot(f, aim: Vector3, info)
+-- 날아가는 것 전부 (화살, 표창, 단검, 화염구, 얼음 덩어리, 검기, 총알, 갈고리). 바로 앞에서 맞으면 돌려주는 것이 없습니다
+local function shoot(f, aim: Vector3, info): any?
 	local origin = f.root.Position + Vector3.new(0, 1.5, 0)
 	local delta = aim - origin
 	local dir = if delta.Magnitude > 0.5 then delta.Unit else f.root.CFrame.LookVector
 	nextArrowId += 1
 	local shot = {
-		id = nextArrowId, owner = f, pos = origin, vel = dir * info.speed, life = Config.ArrowLife, radius = info.radius,
+		id = nextArrowId, owner = f, pos = origin, vel = dir * info.speed, life = info.life or Config.ArrowLife, radius = info.radius,
 		amount = info.amount, gravity = info.gravity, headMul = info.headMul, backMul = info.backMul, frost = info.frost,
-		splash = info.splash, splashRadius = info.splashRadius, name = info.name,
+		splash = info.splash, splashRadius = info.splashRadius, name = info.name, pull = info.pull, vanish = info.vanish,
 	}
 	fx(f, "Arrow", shot.id, origin, shot.vel, info.kind, info.gravity, f.effect, f.shotForm)
 	-- 바로 앞에 붙은 적은 겹쳐서 지나갈 수 있어 따로 처리
@@ -454,11 +483,12 @@ local function shoot(f, aim: Vector3, info)
 				hitTarget(shot, target, origin, false)
 				explode(shot, target.root.Position, target)
 				fx(f, "ArrowEnd", shot.id, target.root.Position, true)
-				return
+				return nil
 			end
 		end
 	end
 	table.insert(f.match.arrows, shot)
+	return shot
 end
 
 local function stepArrow(shot, dt: number): boolean
@@ -500,7 +530,7 @@ local function stepArrow(shot, dt: number): boolean
 	end
 	if wall then
 		explode(shot, wall.Position + wall.Normal * 0.5, nil)
-		fx(shot.owner, "ArrowEnd", shot.id, wall.Position, shot.splash ~= nil or shot.radius ~= nil)
+		fx(shot.owner, "ArrowEnd", shot.id, wall.Position, shot.splash ~= nil or shot.radius ~= nil or shot.vanish == true)
 		return true
 	end
 	shot.pos += move
@@ -800,6 +830,123 @@ handlers.IceBall = {
 	end,
 }
 
+---------------------------------------------------------------- 해적
+handlers.Gun = {
+	repeats = true,
+	use = function(f, slotName, slot, aim)
+		if f.ammo <= 0 then
+			f.ammo = slot.Mag
+		end
+		f.ammo -= 1
+		f.model:SetAttribute("Ammo", f.ammo)
+		local empty = f.ammo == 0
+		f.refillAt = now() + (if empty then slot.Reload else slot.IdleReload)
+		setCooldown(f, slotName, if empty then slot.Reload else slot.Interval)
+		restAtLeast(f, "Secondary", slot.SwordRest)
+		f.busyUntil = now() + 0.1
+		fx(f, "Swing", f.model, "Gun", 0.35)
+		shoot(f, aim, {
+			name = slot.Name, kind = "Bullet", gravity = 0, speed = slot.Speed, amount = slot.Damage, headMul = slot.HeadMul, vanish = true,
+		})
+	end,
+}
+
+handlers.Cutlass = {
+	repeats = true,
+	use = function(f, slotName, slot)
+		f.combo = f.combo % 2 + 1 -- 왼쪽, 오른쪽으로 번갈아 벱니다
+		setCooldown(f, slotName, slot.Cooldown)
+		restAtLeast(f, "Primary", slot.GunRest)
+		f.busyUntil = now() + slot.Windup + 0.1
+		fx(f, "Swing", f.model, "Sword" .. f.combo, 0.45)
+		after(f, slot.Windup, function()
+			sweep(f, slot, slot.Damage, "Melee")
+		end)
+	end,
+}
+
+-- 밧줄이 걸리는 곳. 맵 둘레의 안 보이는 벽은 지나가지만, 몸은 그 벽까지만 갑니다
+local function ropePoint(f, aim: Vector3, range: number): (Vector3, boolean)
+	local from = f.root.Position + HEAD
+	local delta = aim - from
+	local dir = if delta.Magnitude > 0.5 then delta.Unit else f.root.CFrame.LookVector
+	local start, left, stop = from, range, nil
+	for _ = 1, 4 do
+		local hit = if left > 0 then Workspace:Raycast(start, dir * left, mapParams) else nil
+		if not hit then
+			break
+		elseif hit.Instance.Transparency < 1 then
+			return stop or hit.Position, true
+		end
+		stop = stop or hit.Position
+		start = hit.Position + dir * 0.05
+		left -= hit.Distance + 0.05
+	end
+	return from + dir * range, false
+end
+
+-- 발밑에 땅이 없거나 막 뛰어오르는 중인지
+local function airborne(f): boolean
+	return f.root.AssemblyLinearVelocity.Y > 12
+		or Workspace:Blockcast(CFrame.new(f.root.Position), Vector3.new(1.6, 0.4, 1.6), Vector3.new(0, -4, 0), mapParams) == nil
+end
+
+handlers.Rope = {
+	use = function(f, slotName, slot, aim)
+		local point, caught = ropePoint(f, aim, slot.Range)
+		if not caught then
+			setCooldown(f, slotName, slot.Miss)
+			fx(f, "Rope", f.model, point, 0.1, false)
+			return
+		end
+		setCooldown(f, slotName, slot.Cooldown)
+		local sky = point.Y - f.root.Position.Y >= slot.SkyHeight and airborne(f)
+		local far = (point - f.root.Position).Magnitude
+		fx(f, "Rope", f.model, point, if sky then 0.45 else far / slot.Speed, true)
+		after(f, slot.Throw, function()
+			local offset = point - f.root.Position
+			if offset.Magnitude < 1 then
+				return
+			end
+			if sky then
+				-- 걸린 곳보다 더 높이 올라가면서 그 위를 넘어갑니다
+				local gravity = Workspace.Gravity
+				local high, away = math.max(0, offset.Y), flat(offset).Magnitude
+				local reach = away / slot.Speed -- 아무리 빨라도 걸리는 시간. 멀면 도착할 때까지 안 떨어지게 더 세게 솟습니다
+				local up = math.sqrt(2 * gravity * (high + slot.Over))
+				if reach > 0.1 then
+					up = math.max(up, (high + 6) / reach + gravity * reach / 2)
+				end
+				up = math.clamp(up, 90, slot.MaxUp)
+				local time = up / gravity
+				local speed = math.clamp(away / time, 24, slot.Speed)
+				local ahead = flatUnit(offset, flatUnit(f.root.CFrame.LookVector, Vector3.zAxis))
+				push(f, ahead * speed + Vector3.new(0, up, 0), math.max((away + 7) / speed, time), "Launch")
+				fx(f, "Leap", f.model)
+			else
+				push(f, offset.Unit * slot.Speed, math.clamp((offset.Magnitude - 2.5) / slot.Speed, 0.08, 1), "Rope")
+			end
+		end)
+	end,
+}
+
+handlers.Hook = {
+	use = function(f, slotName, slot)
+		setCooldown(f, slotName, slot.Cooldown)
+		f.busyUntil = now() + slot.Windup + 0.1
+		fx(f, "Swing", f.model, "Throw", 0.4)
+		after(f, slot.Windup, function()
+			local shot = shoot(f, currentAim(f), {
+				name = slot.Name, kind = "Hook", gravity = 0, speed = slot.Speed, amount = slot.Damage,
+				radius = slot.Radius, life = slot.Range / slot.Speed, pull = slot,
+			})
+			if shot then
+				fx(f, "Chain", f.model, shot.id)
+			end
+		end)
+	end,
+}
+
 -- 솔로 모험 전용 특수 이동기 (F 키 / Skill3). PVP와 일반 연습에서는 절대 실행되지 않습니다
 local function tryAdventureMove(f): boolean
 	if not f.adventure or not f.adventure.move or not f.match.live or not Combat.isAlive(f) then
@@ -933,6 +1080,10 @@ end
 local function stepFighter(f, dt: number)
 	local t = now()
 	local slots = f.cfg.Slots
+	if f.ammo and f.ammo < slots.Primary.Mag and t >= f.refillAt then
+		f.ammo = slots.Primary.Mag
+		f.model:SetAttribute("Ammo", f.ammo)
+	end
 	for _, name in Config.Slots do
 		local handler = handlers[slots[name].Kind]
 		if (f.buffer[name] or 0) > t or (handler.repeats and f.hold[name]) then

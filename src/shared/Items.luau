@@ -42,6 +42,7 @@ Items.List = {
 	{ Id = "Archer_Basic", Slot = "Weapon", Class = "Archer", Name = "사냥꾼의 활", Gold = 0, Blade = rgb(200, 205, 215), Accent = rgb(85, 55, 35), Body = rgb(120, 75, 40) },
 	{ Id = "Rogue_Basic", Slot = "Weapon", Class = "Rogue", Name = "쌍단검", Gold = 0, Blade = rgb(200, 205, 215), Accent = rgb(220, 175, 80), Body = rgb(45, 35, 60) },
 	{ Id = "Mage_Basic", Slot = "Weapon", Class = "Mage", Name = "견습 지팡이", Gold = 0, Blade = rgb(255, 140, 60), Accent = rgb(220, 175, 80), Body = rgb(95, 65, 45) },
+	{ Id = "Pirate_Basic", Slot = "Weapon", Class = "Pirate", Name = "리볼버와 해적칼", Gold = 0, Blade = rgb(205, 210, 220), Accent = rgb(225, 180, 80), Body = rgb(105, 62, 38) },
 	-- 골드로 사는 무기
 	{ Id = "Warrior_Ice", Slot = "Weapon", Class = "Warrior", Name = "서리 검", Gold = 300, Blade = rgb(150, 220, 255), Accent = rgb(235, 245, 255), Body = rgb(60, 110, 170), Material = M.Ice },
 	{ Id = "Archer_Leaf", Slot = "Weapon", Class = "Archer", Name = "숲의 활", Gold = 300, Blade = rgb(150, 210, 140), Accent = rgb(230, 215, 150), Body = rgb(70, 130, 65) },

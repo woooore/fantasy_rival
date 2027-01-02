@@ -40,9 +40,12 @@ Config.Draw = { Gold = 300, Gems = 50, Gems10 = 450, Pity = 30 }
 Config.Slots = { "Primary", "Secondary", "Skill1", "Skill2" }
 
 -- 이동속도. 붙어서 싸우는 전사만 조금 빠릅니다
-Config.Speed = { Warrior = 18, Archer = 16.5, Rogue = 16.5, Mage = 16.5 }
+Config.Speed = { Warrior = 18, Archer = 16.5, Rogue = 16.5, Mage = 16.5, Pirate = 16.5 }
 
 Config.Order = { "Warrior", "Archer", "Rogue", "Mage" }
+-- 봇전과 과녁 연습에서 고를 수 있는 직업. 아래 Classes에 Soon = true인 직업은 "공개 예정"이라 여기에만 나옵니다
+-- 정식으로 열 때는 Soon을 지우고 Config.Order에 넣습니다. AdventureConfig.Classes에 그 직업의 이야기도 있어야 합니다
+Config.PracticeOrder = { "Warrior", "Archer", "Rogue", "Mage", "Pirate" }
 
 Config.Classes = {
 	Warrior = {
@@ -147,6 +150,38 @@ Config.Classes = {
 				-- 크고 느린 얼음 덩어리. 맞으면 3초 동안 절반 속도가 됩니다
 				Kind = "IceBall", Name = "얼음 덩어리", Cooldown = 10,
 				Damage = 16, Speed = 70, Gravity = 8, Radius = 1.7, Windup = 0.25, SlowMul = 0.5, SlowTime = 3,
+			},
+		},
+	},
+	Pirate = {
+		Soon = true, -- 공개 예정: 플레이어와의 대결과 모험에서는 고를 수 없습니다
+		Name = "해적",
+		Desc = "리볼버와 해적칼. 밧줄로 날아다니고 갈고리로 끌어옵니다.",
+		Color = Color3.fromRGB(190, 60, 60),
+		Health = 105,
+		Slots = {
+			-- 총과 칼은 서로 잠깐 쉬게 합니다 (SwordRest, GunRest). 둘을 같이 눌러도 피해가 두 배가 되지 않습니다
+			Primary = {
+				Kind = "Gun", Name = "리볼버",
+				Damage = 10, Interval = 0.45, Speed = 320, HeadMul = 1.25,
+				Mag = 6, Reload = 1.6, -- 여섯 발을 다 쏘면 장전
+				IdleReload = 2.5, -- 이만큼 안 쏘면 저절로 채움
+				SwordRest = 0.45,
+			},
+			Secondary = {
+				Kind = "Cutlass", Name = "해적칼", Cooldown = 0.7,
+				Damage = 14, Windup = 0.14, Swing = 0.16, Range = 7.5, ArcDegrees = 110, GunRest = 0.7,
+			},
+			Skill1 = {
+				-- 조준한 곳에 밧줄을 걸고 날아갑니다. 공중에서 SkyHeight보다 높은 곳에 걸면 그 위로 Over만큼 더 솟아오릅니다
+				Kind = "Rope", Name = "밧줄 타기", Cooldown = 8, Range = 75, Speed = 85, Throw = 0.1,
+				SkyHeight = 8, Over = 14, MaxUp = 140,
+				Miss = 1, -- 아무 데도 안 걸렸을 때의 대기시간
+			},
+			Skill2 = {
+				-- 맞은 상대를 Near만큼 앞까지 끌어오고, 다 끌려온 뒤 Stun초 동안 멈추게 합니다
+				Kind = "Hook", Name = "갈고리 던지기", Cooldown = 11,
+				Damage = 12, Speed = 110, Range = 48, Radius = 1.3, Windup = 0.18, PullSpeed = 80, Near = 5, Stun = 0.45,
 			},
 		},
 	},

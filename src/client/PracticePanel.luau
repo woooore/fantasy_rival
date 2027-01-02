@@ -18,6 +18,9 @@ local Panel = {}
 Panel.onPick = function(_class: string) end
 Panel.onClose = function() end
 local foe, mine, level, map = "Bot", "Warrior", "Easy", "Random"
+-- 공개 예정 직업은 여기서만 고르고, 대결과 모험에서 쓰는 직업(Menu의 picked)은 그대로 둡니다
+local preview: string? = nil
+local lastPicked: string? = nil
 local step = 1
 local down, shown = false, false
 
@@ -60,7 +63,7 @@ end
 
 ---------------------------------------------------------------- 1단계: 직업과 봇 난이도
 local classes, levels, maps = {}, {}, { { "Random", "무작위" } }
-for _, id in Config.Order do
+for _, id in Config.PracticeOrder do
 	table.insert(classes, { id, Config.Classes[id].Name })
 end
 for _, id in Config.BotOrder do
@@ -70,9 +73,19 @@ for _, id in Config.MapOrder do
 	table.insert(maps, { id, Config.Maps[id].Name })
 end
 label(first, 74, "내 직업")
-local classButtons = choices(first, 104, 76, 4, classes, function(id)
-	Panel.onPick(id)
+local classButtons = choices(first, 104, 76, #classes, classes, function(id)
+	if Config.Classes[id].Soon then
+		preview = id
+	else
+		preview = nil
+		Panel.onPick(id)
+	end
 end)
+for id, item in classButtons do
+	if Config.Classes[id].Soon then
+		Ui.soon(item)
+	end
+end
 local bots = Ui.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, first)
 local levelLabel = label(bots, 196, "봇 난이도")
 local levelButtons = choices(bots, 226, 76, 3, levels, function(id)
@@ -150,7 +163,10 @@ function Panel.update(visible: boolean, inMatch: boolean, isDown: boolean, picke
 		return
 	end
 	foe = if mode == "Target" then "Target" else "Bot"
-	mine = picked
+	if picked ~= lastPicked then
+		preview, lastPicked = nil, picked -- 다른 화면에서 직업을 바꿨으면 그 직업을 따릅니다
+	end
+	mine = preview or picked
 	Panel.playing = inMatch
 	local versusBot = foe == "Bot"
 	first.Visible, second.Visible = step == 1, step == 2

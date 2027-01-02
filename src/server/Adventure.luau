@@ -779,7 +779,7 @@ end
 ---------------------------------------------------------------- 바깥에서 부르는 함수
 function Adventure.start(player: Player, options: any): boolean
 	local class = type(options) == "table" and options.class
-	if type(class) == "string" and Config.Classes[class] then
+	if type(class) == "string" and table.find(Config.Order, class) then
 		Lobby.picks[player] = class
 	end
 	local existing = sessions[player]

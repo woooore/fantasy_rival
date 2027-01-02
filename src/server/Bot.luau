@@ -258,6 +258,32 @@ function Bot:mage(target, targetPos: Vector3, dist: number, sees: boolean, _t: n
 	return self:kite(targetPos, 36)
 end
 
+function Bot:pirate(target, targetPos: Vector3, dist: number, sees: boolean, _t: number): Vector3
+	local f = self.f
+	local slots = f.cfg.Slots
+	if not sees then
+		return self:follow(targetPos)
+	end
+	local above = targetPos.Y - f.root.Position.Y > 6
+	local melee = target.class == "Warrior" -- 칼 든 전사는 끌어오지 않고, 붙으면 밧줄로 달아납니다
+	if melee and dist < 11 and self:can("Skill1") then
+		local away = -flat(targetPos - f.root.Position)
+		local dir = if away.Magnitude > 0.1 then away.Unit else Vector3.xAxis
+		self:press("Skill1", f.root.Position + dir * 38 - Vector3.new(0, 3.2, 0))
+	elseif dist < slots.Secondary.Range - 1 and not above then
+		if self:can("Secondary") then
+			self:press("Secondary")
+		end
+	elseif not melee and dist > 10 and dist < slots.Skill2.Range - 8 and self:can("Skill2") then
+		self:press("Skill2", self:aimAt(target, slots.Skill2.Speed, 0))
+	elseif above and dist < slots.Skill1.Range - 10 and self:can("Skill1") then
+		self:press("Skill1", targetPos - Vector3.new(0, 3.2, 0)) -- 상대 발밑에 밧줄을 걸고 날아갑니다
+	elseif dist < 85 and self:can("Primary") then
+		self:press("Primary", self:aimAt(target, slots.Primary.Speed, 0))
+	end
+	return self:kite(targetPos, if melee then 34 else 20)
+end
+
 -- 살아 있는 상대 중 가장 가까운 적. 투명한 적은 뒤로 미룹니다
 function Bot:chooseTarget()
 	local best, bestScore = nil, math.huge
@@ -352,6 +378,7 @@ function Bot:update()
 	local think = if f.class == "Archer" then self.archer
 		elseif f.class == "Rogue" then self.rogue
 		elseif f.class == "Mage" then self.mage
+		elseif f.class == "Pirate" then self.pirate
 		else self.warrior
 	local move = think(self, target, targetPos, dist, sees, t)
 	-- 벽에 걸렸으면 점프

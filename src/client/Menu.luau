@@ -130,10 +130,24 @@ local function pick(id: string)
 	picked = id
 	Remote:FireServer("Pick", id)
 end
-for i, id in Config.Order do
-	classButtons[id] = button(classPanel, { Position = UDim2.fromOffset(28 + (i - 1) * 184, 68), Size = UDim2.fromOffset(172, 62), Text = Config.Classes[id].Name, TextSize = 24 }, function()
-		pick(id)
+-- 공개 예정인 직업은 보이기만 하고, 누르면 어디서 써 볼 수 있는지 알려 줍니다
+local function soonNotice(id: string)
+	Menu.toast(Config.Classes[id].Name .. "은 봇전과 과녁 연습에서 먼저 써 볼 수 있어요")
+end
+for i, id in Config.PracticeOrder do
+	local soon = Config.Classes[id].Soon
+	local item = button(classPanel, { Position = UDim2.fromOffset(28 + (i - 1) * 147, 68), Size = UDim2.fromOffset(136, 62), Text = Config.Classes[id].Name, TextSize = 24, BackgroundColor3 = CARD, TextColor3 = MUTED }, function()
+		if soon then
+			soonNotice(id)
+		else
+			pick(id)
+		end
 	end)
+	if soon then
+		Ui.soon(item)
+	else
+		classButtons[id] = item
+	end
 end
 local classNote = text(classPanel, { Position = UDim2.fromOffset(28, 140), Size = UDim2.fromOffset(724, 26), TextSize = 17, Font = Enum.Font.GothamMedium, TextColor3 = MUTED, TextXAlignment = LEFT })
 local describe = SkillInfo.new(classPanel, 28, 176, 350, 2, 374, 88, 18)
@@ -187,6 +201,7 @@ Practice.onClose = function()
 	show(nil)
 end
 Adventure.onPick = pick
+Adventure.onSoon = soonNotice
 Adventure.onClose = function()
 	Menu.paused = false
 	show(nil)

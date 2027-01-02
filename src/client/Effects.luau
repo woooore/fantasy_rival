@@ -37,6 +37,7 @@ local SOUNDS = {
 	Slam = { "impact_explosion_03.mp3", 1.4, 0.13 },
 	Explode = { "impact_explosion_03.mp3", 1.8, 0.09 },
 	Ice = { "impact_explosion_03.mp3", 2.6, 0.09 },
+	Gun = { "impact_explosion_03.mp3", 3.4, 0.1 },
 	Break = { "impact_explosion_03.mp3", 2.2, 0.12 },
 }
 
@@ -203,6 +204,8 @@ function Effects.updateRigs(dt: number)
 			r, l = arm(55, 5), arm(55, -5)
 		elseif class == "Mage" then
 			l = arm(20, 0)
+		elseif class == "Pirate" then
+			r, l = arm(50, 5), arm(64, -5)
 		elseif class == "Archer" then
 			r, l = arm(10, 0), arm(50, 0)
 		end
@@ -231,6 +234,10 @@ function Effects.updateRigs(dt: number)
 			elseif swing.kind == "ThrowLeft" then
 				l = if p < 0.35 then arm(150, 40) else arm(75, -25)
 				snap = 1 - math.exp(-34 * dt)
+			elseif swing.kind == "Gun" then
+				-- 총을 앞으로 겨눈 채 쏠 때마다 위로 튕깁니다
+				l = if p < 0.3 then arm(118, -6) else arm(90, -6)
+				snap = 1 - math.exp(-40 * dt)
 			elseif swing.kind == "Charge" then
 				l = arm(88, -75)
 				snap = 1 - math.exp(-40 * dt)
@@ -308,7 +315,31 @@ local SHOTS = {
 	Dagger = { Color3.fromRGB(255, 205, 120), Vector3.new(0.16, 0.5, 2) },
 	IceBall = { Color3.fromRGB(150, 225, 255), Vector3.new(2.7, 2.7, 2.7) },
 	Fireball = { Color3.fromRGB(255, 130, 50), Vector3.new(1.6, 1.6, 1.6) },
+	Bullet = { Color3.fromRGB(255, 225, 130), Vector3.new(0.2, 0.2, 3) },
+	Hook = { Color3.fromRGB(175, 180, 195), Vector3.new(0.34, 0.34, 1.9) },
 }
+
+-- 갈고리 발 세 개. 끝이 뒤로 휘어 있습니다
+local function hookClaws(shaft: Part): (cf: CFrame) -> ()
+	local claws = {}
+	for i = 0, 2 do
+		local turn = CFrame.Angles(0, 0, rad(i * 120))
+		for _, piece in {
+			{ Vector3.new(0.24, 0.8, 0.24), CFrame.new(0, 0.42, -0.85) * CFrame.Angles(rad(-25), 0, 0) },
+			{ Vector3.new(0.2, 0.2, 0.75), CFrame.new(0, 0.85, -0.5) * CFrame.Angles(rad(-18), 0, 0) },
+		} do
+			local part = effectPart(piece[1], shaft.CFrame, shaft.Color)
+			part.Material = Enum.Material.Metal
+			part.Parent = shaft
+			table.insert(claws, { part = part, offset = turn * piece[2] })
+		end
+	end
+	return function(cf)
+		for _, claw in claws do
+			claw.part.CFrame = cf * claw.offset
+		end
+	end
+end
 
 local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: string, gravity: number, effect: string?, shotForm: string?)
 	local color, size = (SHOTS[kind] or SHOTS.Arrow)[1], (SHOTS[kind] or SHOTS.Arrow)[2]
@@ -438,7 +469,7 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 	trail.Attachment0, trail.Attachment1 = a0, a1
 	trail.Color = ColorSequence.new(color)
 	trail.Transparency = NumberSequence.new(0.35, 1)
-	trail.Lifetime = if kind == "IceBall" then 0.45 elseif kind == "Shuriken" or kind == "Dagger" then 0.32 else 0.22
+	trail.Lifetime = if kind == "IceBall" then 0.45 elseif kind == "Shuriken" or kind == "Dagger" then 0.32 elseif kind == "Bullet" then 0.08 else 0.22
 	trail.FaceCamera = true
 	trail.LightEmission = if custom == "Stone" or custom == "Boba" then 0.15 else 0.6
 	trail.Parent = shaft
@@ -448,6 +479,10 @@ local function addArrow(id: number, origin: Vector3, velocity: Vector3, kind: st
 		trail.Lifetime = 0.4
 		skinParts, skinUpdate = ShotSkins.dress(shaft, effect, effectPart)
 		ShotSkins.muzzle(origin, velocity, effect, effectPart)
+	end
+	if kind == "Hook" then
+		shaft.Material = Enum.Material.Metal
+		skinUpdate = hookClaws(shaft)
 	end
 	arrows[id] = {
 		skinParts = skinParts, skinUpdate = skinUpdate, effect = if skin then effect else nil, boom = kind == "Fireball",
@@ -501,7 +536,20 @@ function handlers.Swing(model: Model?, kind: string, duration: number)
 	rig.swing = { kind = kind, start = os.clock(), time = time, pose = if effect then SWINGS[kind .. effect] else nil }
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if root then
-		sound(if kind == "Shoot" or kind:sub(1, 5) == "Throw" then "Shoot" elseif kind == "Charge" then "Dash" else "Swing", root.Position)
+		sound(if kind == "Gun" then "Gun" elseif kind == "Shoot" or kind:sub(1, 5) == "Throw" then "Shoot" elseif kind == "Charge" then "Dash" else "Swing", root.Position)
+	end
+	if kind == "Gun" then
+		-- 총구의 불꽃
+		local muzzle = model:FindFirstChild("Muzzle", true) :: BasePart?
+		if muzzle then
+			local flash = effectPart(Vector3.one * 0.9, CFrame.new(muzzle.Position), Color3.fromRGB(255, 205, 95))
+			flash.Shape = Enum.PartType.Ball
+			local light = Instance.new("PointLight")
+			light.Color, light.Range, light.Brightness = flash.Color, 10, 3
+			light.Parent = flash
+			TweenService:Create(flash, TweenInfo.new(0.1), { Size = Vector3.one * 0.2, Transparency = 1 }):Play()
+			Debris:AddItem(flash, 0.12)
+		end
 	end
 	if kind:sub(1, 5) == "Sword" or kind == "Bash" then
 		local blade = model:FindFirstChild(if kind == "Bash" then "LimbTip" else "Blade", true) :: BasePart?
@@ -537,6 +585,65 @@ function handlers.Swing(model: Model?, kind: string, duration: number)
 end
 
 handlers.Arrow = addArrow
+
+---------------------------------------------------------------- 해적의 밧줄과 갈고리
+-- 오른손에서 to에 붙인 점까지 줄을 잇습니다. to가 없어지거나 seconds가 지나면 사라집니다
+local function tie(model: Model?, to: BasePart?, color: Color3, seconds: number): BasePart?
+	local hand = model and (model:FindFirstChild("RightHand") or model:FindFirstChild("Right Arm")) :: BasePart?
+	if not hand or not to then
+		return nil
+	end
+	local a, b, beam = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
+	a.Parent, b.Parent = hand, to
+	beam.Attachment0, beam.Attachment1 = a, b
+	beam.Width0, beam.Width1 = 0.22, 0.22
+	beam.Segments = 1
+	beam.FaceCamera = true
+	beam.Color = ColorSequence.new(color)
+	beam.Transparency = NumberSequence.new(0)
+	beam.LightInfluence = 0.4
+	beam.Parent = b
+	Debris:AddItem(a, seconds)
+	Debris:AddItem(b, seconds)
+	return hand
+end
+
+-- seconds: 손을 떠난 밧줄이 걸린 뒤 남아 있는 시간. caught가 아니면 던졌다가 되돌아옵니다
+function handlers.Rope(model: Model?, point: Vector3, seconds: number, caught: boolean)
+	local hook = effectPart(Vector3.new(0.34, 0.34, 1.5), CFrame.new(point), Color3.fromRGB(175, 180, 195))
+	hook.Material = Enum.Material.Metal
+	local hand = tie(model, hook, Color3.fromRGB(190, 145, 85), seconds + 0.3)
+	if not hand or (point - hand.Position).Magnitude < 0.5 then
+		hook:Destroy()
+		return
+	end
+	hook.CFrame = CFrame.lookAt(hand.Position, point)
+	TweenService:Create(hook, TweenInfo.new(0.1), { Position = point }):Play()
+	if not caught then
+		task.delay(0.12, function()
+			if hook.Parent and hand.Parent then
+				TweenService:Create(hook, TweenInfo.new(0.2), { Position = hand.Position }):Play()
+			end
+		end)
+	end
+	Debris:AddItem(hook, seconds + 0.3)
+	sound("Dash", hand.Position)
+end
+
+-- 날아가는 갈고리와 손을 잇는 쇠사슬
+function handlers.Chain(model: Model?, id: number)
+	local arrow = arrows[id]
+	if arrow then
+		tie(model, arrow.part, Color3.fromRGB(165, 170, 185), 2)
+	end
+end
+
+function handlers.Reel(model: Model?, target: Model?, seconds: number)
+	local root = target and target:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if tie(model, root, Color3.fromRGB(165, 170, 185), seconds + 0.1) and root then
+		sound("Break", root.Position)
+	end
+end
 handlers.Kill = KillFeed.add
 
 function handlers.Explode(position: Vector3, radius: number, effect: string?)

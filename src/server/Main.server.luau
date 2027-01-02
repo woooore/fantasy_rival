@@ -37,7 +37,7 @@ end
 local actions = {}
 
 function actions.Pick(player: Player, class: any)
-	if type(class) == "string" and Config.Classes[class] and Lobby.picks[player] ~= class then
+	if type(class) == "string" and table.find(Config.Order, class) and Lobby.picks[player] ~= class then
 		Lobby.picks[player] = class
 		Lobby.showWeapon(player)
 	end
@@ -103,7 +103,7 @@ end
 
 function actions.Trial(player: Player, itemId: any)
 	local ok, text, itemClass = Profile.startTrial(player, itemId, Lobby.picks[player])
-	if ok and itemClass and Config.Classes[itemClass] then
+	if ok and itemClass and table.find(Config.Order, itemClass) then
 		Lobby.picks[player] = itemClass
 		Lobby.showWeapon(player)
 	end

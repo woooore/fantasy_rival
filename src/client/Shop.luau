@@ -33,7 +33,7 @@ local function decode(name: string): any
 end
 
 ---------------------------------------------------------------- 마네킹
-local HOLD = { Warrior = { 65, 0 }, Archer = { 20, 80 }, Rogue = { 35, 35 }, Mage = { 75, 0 } }
+local HOLD = { Warrior = { 65, 0 }, Archer = { 20, 80 }, Rogue = { 35, 35 }, Mage = { 75, 0 }, Pirate = { 65, 85 } }
 local function mannequin(class: string): Model
 	local model = Instance.new("Model")
 	local cloth, skin = Color3.fromRGB(74, 70, 88), Color3.fromRGB(225, 185, 150)
@@ -136,7 +136,7 @@ local function icon(view: ViewportFrame, item, aspect: number)
 		local model = body:FindFirstChild("Weapon") :: Model
 		local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
 		for _, part in model:GetChildren() do
-			if not part:IsA("BasePart") or (part.Position.X < 0) ~= left then
+			if not part:IsA("BasePart") or (part.Position.X < 0) ~= left or part.Name:sub(1, 3) == "Hat" then
 				part:Destroy()
 				continue
 			end

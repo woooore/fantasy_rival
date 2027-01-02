@@ -61,6 +61,18 @@ local WRITE = {
 	Blink = function(s)
 		return "가는 방향으로 순간이동\n" .. wait(s)
 	end,
+	Gun = function(s)
+		return "피해 " .. s.Damage .. ", 머리 " .. n(s.HeadMul) .. "배\n" .. s.Mag .. "발 쏘면 " .. n(s.Reload) .. "초 장전"
+	end,
+	Cutlass = function(s)
+		return "피해 " .. s.Damage .. "\n" .. every(s.Cooldown)
+	end,
+	Rope = function(s)
+		return "걸린 곳으로 날아가기\n점프해서 높은 곳에 걸면 하늘로!\n" .. wait(s)
+	end,
+	Hook = function(s)
+		return "피해 " .. s.Damage .. ", 맞으면 끌어옴\n" .. wait(s)
+	end,
 	IceBall = function(s)
 		return "피해 " .. s.Damage .. ", " .. n(s.SlowTime) .. "초 느려짐\n" .. wait(s)
 	end,

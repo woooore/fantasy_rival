@@ -921,6 +921,76 @@
    "children": []
   },
   {
+   "name": "Block",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     12,
+     24,
+     10
+    ],
+    "Color": [
+     0.32,
+     0.36,
+     0.46
+    ],
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     22,
+     12,
+     -28,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
+   "name": "BlockTop",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     12.4,
+     0.2,
+     10.4
+    ],
+    "Color": [
+     1,
+     0.35,
+     0.65
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     22,
+     24.1,
+     -28,
+     1.0,
+     0,
+     0.0,
+     0,
+     1,
+     0,
+     -0.0,
+     0,
+     1.0
+    ]
+   },
+   "children": []
+  },
+  {
    "name": "Spawn1",
    "className": "Part",
    "properties": {

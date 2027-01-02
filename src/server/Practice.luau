@@ -80,8 +80,12 @@ local function read(player: Player, value: any)
 	local function known(id: any): string?
 		return if type(id) == "string" and Config.Classes[id] then id else nil
 	end
-	Lobby.picks[player] = known(v.class) or Lobby.picks[player]
+	local class = known(v.class)
+	if class and not Config.Classes[class].Soon then
+		Lobby.picks[player] = class -- 공개 예정 직업은 연습에서만 쓰고, 대결과 모험에 쓰일 직업은 바꾸지 않습니다
+	end
 	return {
+		class = class,
 		target = v.foe == "Target",
 		foeClass = known(v.foeClass),
 		level = if type(v.level) == "string" and Config.Bots[v.level] then v.level else "Easy",
@@ -133,7 +137,7 @@ local function clear(s)
 end
 
 local function spawnPlayer(s)
-	local class = Lobby.picks[s.player] or "Warrior"
+	local class = s.options.class or Lobby.picks[s.player] or "Warrior"
 	s.player:LoadCharacterAsync()
 	local model = s.player.Character :: Model
 	local root = model:WaitForChild("HumanoidRootPart") :: BasePart
@@ -145,7 +149,7 @@ local function spawnPlayer(s)
 end
 
 local function spawnBot(s, me)
-	local class = s.options.foeClass or Config.Order[rng:NextInteger(1, #Config.Order)]
+	local class = s.options.foeClass or Config.PracticeOrder[rng:NextInteger(1, #Config.PracticeOrder)]
 	local model = Bot.createModel(class)
 	table.insert(s.models, model)
 	model.Parent = Workspace

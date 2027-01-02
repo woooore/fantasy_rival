@@ -356,6 +356,24 @@ local function equipWeapon(holder: Model, model: Model, class: string, look)
 			flow(orb, style)
 			emit(orb, style, 1.4)
 		end
+	elseif class == "Pirate" then
+		-- 오른손: 끝이 휘어 올라간 넓은 해적칼
+		add(right, "Handle", Vector3.new(0.28, 0.3, 0.95), CFrame.new(0, 0, 0), body, M.Wood)
+		add(right, "Pommel", Vector3.one * 0.4, CFrame.new(0, 0, 0.55), accent, M.Metal, BALL)
+		add(right, "Guard", Vector3.new(0.5, 1, 0.2), CFrame.new(0, 0, -0.52), accent, M.Metal)
+		add(right, "GuardBow", Vector3.new(0.2, 0.16, 1.1), CFrame.new(0, -0.45, 0), accent, M.Metal)
+		add(right, "Blade", Vector3.new(0.14, 0.6, 2.3), CFrame.new(0, 0, -1.75), blade, shine)
+		add(right, "BladeCurve", Vector3.new(0.14, 0.7, 1.15), CFrame.new(0, 0.1, -3.2) * CFrame.Angles(math.rad(12), 0, 0), blade, shine)
+		add(right, "BladeTip", Vector3.new(0.13, 0.46, 1), CFrame.new(0, 0.44, -4) * CFrame.Angles(math.rad(32), 0, 0), blade, shine)
+		-- 왼손: 리볼버. 팔을 앞으로 뻗으면 총구(-Y)가 앞을 봅니다
+		local dark = blade:Lerp(Color3.new(), 0.55)
+		add(left, "GunGrip", Vector3.new(0.32, 0.46, 0.95), CFrame.new(0, 0.12, 0.2) * CFrame.Angles(math.rad(-16), 0, 0), body, M.Wood)
+		add(left, "GunFrame", Vector3.new(0.34, 1, 0.5), CFrame.new(0, -0.45, -0.36), dark, M.Metal)
+		add(left, "GunDrum", Vector3.new(0.62, 0.66, 0.66), CFrame.new(0, -0.5, -0.36) * UPRIGHT, blade, M.Metal, CYL)
+		add(left, "GunBarrel", Vector3.new(1.5, 0.3, 0.3), CFrame.new(0, -1.6, -0.46) * UPRIGHT, dark, M.Metal, CYL)
+		add(left, "GunBand", Vector3.new(0.16, 0.4, 0.4), CFrame.new(0, -1.2, -0.46) * UPRIGHT, accent, M.Metal, CYL)
+		add(left, "Muzzle", Vector3.new(0.18, 0.42, 0.42), CFrame.new(0, -2.32, -0.46) * UPRIGHT, accent, M.Metal, CYL)
+		add(left, "GunHammer", Vector3.new(0.14, 0.34, 0.3), CFrame.new(0, 0.1, -0.66) * CFrame.Angles(math.rad(-25), 0, 0), accent, M.Metal)
 	end
 end
 
@@ -378,6 +396,7 @@ local function bow(holder: Model, limb: BasePart, at: CFrame, scale: number, mai
 end
 
 ---------------------------------------------------------------- 모자
+local PIRATE_HAT = { Shape = "Pirate", Main = rgb(38, 34, 46), Accent = rgb(225, 180, 80) }
 local function equipHat(holder: Model, model: Model, item)
 	local head = limbOf(model, "Head")
 	if not head then
@@ -467,6 +486,26 @@ local function equipHat(holder: Model, model: Model, item)
 			add("TiaraPoint", Vector3.new(0.1, height, 0.08), CFrame.new(0, top * 0.72 + height / 2, 0) * turn, main, M.Metal)
 			local gem = add("TiaraGem", Vector3.one * (if i == 0 then 0.28 else 0.16), CFrame.new(0, top * 0.72 + height, -0.02) * turn, accent, M.Neon, BALL)
 			glow = if i == 0 then gem else glow
+		end
+	elseif item.Shape == "Pirate" then
+		-- 앞뒤 챙을 세운 해적 모자와 해골
+		oval(add("HatCrown", Vector3.new(w * 1.3, 1.1, w * 1.25), CFrame.new(0, top + 0.12, 0), main, M.Fabric))
+		for _, side in { 1, -1 } do
+			local flap = CFrame.new(0, top + 0.3, side * w * 0.62) * CFrame.Angles(math.rad(side * 14), 0, 0)
+			add("HatFlap", Vector3.new(w * 1.5, 0.74, 0.14), flap, main, M.Fabric)
+			add("HatTrim", Vector3.new(w * 1.54, 0.1, 0.18), flap * CFrame.new(0, 0.39, 0), accent, M.Metal)
+			for _, out in { 1, -1 } do
+				local wing = flap * CFrame.new(out * w * 0.86, -0.06, side * -0.1) * CFrame.Angles(0, math.rad(out * side * 24), math.rad(out * -16))
+				add("HatFlap", Vector3.new(w * 0.52, 0.56, 0.14), wing, main, M.Fabric)
+				add("HatTrim", Vector3.new(w * 0.52, 0.1, 0.18), wing * CFrame.new(0, 0.3, 0), accent, M.Metal)
+			end
+		end
+		local face = CFrame.new(0, top + 0.32, -w * 0.62 - 0.1) * CFrame.Angles(math.rad(-14), 0, 0)
+		local white = rgb(240, 238, 230)
+		oval(add("HatSkull", Vector3.new(0.42, 0.38, 0.16), face, white, M.SmoothPlastic))
+		add("HatJaw", Vector3.new(0.22, 0.16, 0.12), face * CFrame.new(0, -0.2, 0), white, M.SmoothPlastic)
+		for _, side in { 1, -1 } do
+			add("HatEye", Vector3.one * 0.11, face * CFrame.new(side * 0.09, 0, -0.06), rgb(20, 18, 24), M.SmoothPlastic, BALL)
 		end
 	end
 	if glow then
@@ -670,6 +709,9 @@ function Cosmetics.apply(model: Model, class: string, look: { [string]: string? 
 	local holder = Instance.new("Model")
 	holder.Name = "Weapon"
 	equipWeapon(holder, model, class, wear)
+	if class == "Pirate" and not wear.Hat then
+		equipHat(holder, model, PIRATE_HAT) -- 모자를 안 골랐으면 해적 모자를 씁니다
+	end
 	for slot, equip in { Hat = equipHat, Armor = equipArmor, Aura = equipAura } do
 		local item = wear[slot] and Items.ById[wear[slot]]
 		if item and item.Slot == slot then
